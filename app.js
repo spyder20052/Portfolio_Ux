@@ -27,7 +27,7 @@ function boot() {
   // (dont initContact → overlay d'envoi) tournent quand même.
   const safe = (fn) => { try { fn(); } catch (e) { console.error('[init]', fn.name, e); } };
   if (!REDUCE) safe(initLenis);
-  [initCursor, initMagnetic, initMicro, initHero, initNavScroll, initSectionBackgrounds,
+  [initCursor, initMagnetic, initMicro, initNHero, initHero, initNavScroll, initSectionBackgrounds,
     initManifesto, initWorkBento, initReveals, initSplitReveals, initCounters, initClickParticles,
     initFooterWave, initDecor, initFeatureMedia, initInkLife, initImageZoom, initMoodshot,
     initShowcase, initProjets, initContact, initAbout, initMenu, initPageTransition].forEach(safe);
@@ -140,6 +140,79 @@ function initManifesto() {
       });
     });
     return () => split.revert();
+  });
+}
+
+/* ---------- HERO « DIMENSIONS » (preview) : spotlight curseur révèle les univers ---------- */
+function initNHero() {
+  const sec = document.querySelector('.nhero');
+  if (!sec) return;
+  const media = sec.querySelector('.nhero__media');
+  const alt = document.getElementById('nhero-alt');
+  const ring = document.getElementById('nhero-ring');
+  const uni = document.getElementById('nhero-uni');
+  const roleEl = sec.querySelector('.nhero__role');
+  const hint = document.getElementById('nhero-hint');
+  const ROLES = ['Designer graphique', 'Développeur web', 'Directeur artistique'];
+  const UNIS = [
+    { src: '/profil2.webp', label: 'Minecraft' },
+    { src: '/profil3.webp', label: 'Crayon' },
+    { src: '/profil4.webp', label: 'Pixel' },
+  ];
+
+  // Intro
+  if (!REDUCE) {
+    gsap.from('.nhero__media', { autoAlpha: 0, scale: 1.07, duration: 1.2, ease: 'power3.out' });
+    gsap.from(['.nhero__avail', '.nhero__word', '.nhero__roles', '.nhero__lead', '.nhero__cta'],
+      { yPercent: 60, autoAlpha: 0, duration: 0.95, ease: 'power3.out', stagger: 0.09, delay: 0.15 });
+    gsap.from(['.nhero__hint', '.nhero__scroll'], { autoAlpha: 0, duration: 0.8, delay: 1, stagger: 0.1 });
+  }
+
+  // Métiers qui défilent
+  let ri = 0;
+  const swapRole = () => {
+    ri = (ri + 1) % ROLES.length;
+    if (!roleEl) return;
+    gsap.to(roleEl, { yPercent: -100, autoAlpha: 0, duration: 0.25, ease: 'power2.in', onComplete: () => {
+      roleEl.textContent = ROLES[ri];
+      gsap.fromTo(roleEl, { yPercent: 100, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.35, ease: 'power2.out' });
+    } });
+  };
+  const roleTimer = setInterval(swapRole, 2800);
+
+  // Sans souris (mobile/tactile) ou reduced-motion : pas de spotlight, portrait réel plein cadre
+  if (REDUCE || !FINE) { sec.style.setProperty('--r', '0px'); clearInterval(roleTimer); if (!REDUCE) setInterval(swapRole, 2800); return; }
+
+  // Univers alternatif qui change dessous (Minecraft → Crayon → Pixel)
+  let ui = 0;
+  if (alt) alt.src = UNIS[0].src;
+  if (uni) uni.textContent = UNIS[0].label;
+  setInterval(() => {
+    ui = (ui + 1) % UNIS.length;
+    if (alt) alt.src = UNIS[ui].src;
+    if (uni) uni.textContent = UNIS[ui].label;
+  }, 2600);
+
+  // Spotlight qui suit le curseur (trou dans le portrait réel → révèle l'univers dessous)
+  const ringX = gsap.quickTo(ring, 'x', { duration: 0.22, ease: 'power2' });
+  const ringY = gsap.quickTo(ring, 'y', { duration: 0.22, ease: 'power2' });
+  media.addEventListener('pointerenter', () => {
+    gsap.to(sec, { '--r': '180px', duration: 0.4, ease: 'power2.out' });
+    gsap.to([ring, uni], { autoAlpha: 1, duration: 0.3 });
+    if (hint) gsap.to(hint, { autoAlpha: 0, duration: 0.3 });
+  });
+  media.addEventListener('pointermove', (e) => {
+    const r = media.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    sec.style.setProperty('--mx', x + 'px');   // suivi instantané du trou
+    sec.style.setProperty('--my', y + 'px');
+    ringX(e.clientX); ringY(e.clientY);
+    if (uni) gsap.set(uni, { x: x + 20, y: y + 18 });
+  });
+  media.addEventListener('pointerleave', () => {
+    active = false;
+    gsap.to(sec, { '--r': '0px', duration: 0.5, ease: 'power2.out' });
+    gsap.to([ring, uni], { autoAlpha: 0, duration: 0.3 });
   });
 }
 

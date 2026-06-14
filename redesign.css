@@ -889,3 +889,69 @@ html.is-transitioning #cursor-dot, html.is-transitioning #cursor-ring { opacity:
 .send-ov__sub { font-family: var(--font-mono); font-size: clamp(0.78rem, 3vw, 0.88rem); color: var(--paper-dim, rgba(255, 255, 255, 0.58)); margin: 0; line-height: 1.5; }
 .send-ov.is-error .pp-main { fill: #ff6b6b; }
 .send-ov.is-error .send-ov__glow { background: radial-gradient(circle, rgba(255, 107, 107, 0.28), transparent 62%); }
+
+/* ============================================================
+   HERO « DIMENSIONS » (preview) — portrait + spotlight curseur
+   ============================================================ */
+.nhero {
+  --mx: 70%; --my: 42%; --r: 0px;
+  position: relative; min-height: 100vh; overflow: hidden; display: flex; align-items: center;
+}
+/* Portrait à droite (~62%) */
+.nhero__media { position: absolute; inset: 0 0 0 36%; z-index: 0; overflow: hidden; }
+.nhero__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 16%; }
+.nhero__alt { filter: saturate(1.08) contrast(1.02); }
+/* le portrait réel a un TROU au curseur → révèle l'univers alternatif dessous */
+.nhero__real {
+  -webkit-mask: radial-gradient(circle var(--r) at var(--mx) var(--my), transparent 0, transparent calc(var(--r) - 34px), #000 var(--r));
+          mask: radial-gradient(circle var(--r) at var(--mx) var(--my), transparent 0, transparent calc(var(--r) - 34px), #000 var(--r));
+}
+/* fond fondu : le portrait se dissout dans le noir côté gauche + bas */
+.nhero__scrim {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, var(--ink) 4%, rgba(10,10,11,0.5) 26%, transparent 54%),
+    linear-gradient(0deg, var(--ink) 0%, transparent 26%);
+}
+.nhero__uni {
+  position: absolute; top: 0; left: 0; z-index: 3; padding: 5px 13px; border-radius: 999px;
+  border: 1px solid var(--line); background: rgba(10,10,11,0.65); color: var(--accent);
+  font-size: 0.7rem; letter-spacing: 0.08em; pointer-events: none; opacity: 0; white-space: nowrap;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.nhero__ring {
+  position: fixed; top: 0; left: 0; width: 150px; height: 150px; border-radius: 50%;
+  border: 1.5px solid rgba(200,241,53,0.7); transform: translate(-50%, -50%);
+  pointer-events: none; opacity: 0; z-index: 4; box-shadow: 0 0 40px rgba(200,241,53,0.25);
+}
+
+/* Panneau texte à gauche */
+.nhero__panel { position: relative; z-index: 2; max-width: 640px; padding-block: 12vh; }
+.nhero__avail { display: inline-flex; align-items: center; gap: 9px; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--paper-dim); }
+.nhero__avail i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: nhPulse 2s infinite; }
+@keyframes nhPulse { 0% { box-shadow: 0 0 0 0 rgba(200,241,53,0.5); } 70% { box-shadow: 0 0 0 9px rgba(200,241,53,0); } 100% { box-shadow: 0 0 0 0 rgba(200,241,53,0); } }
+.nhero__title { font-family: var(--font-display); font-weight: 600; font-size: clamp(3.4rem, 8.5vw, 8.6rem); line-height: 0.9; letter-spacing: -0.035em; margin: 16px 0 0; }
+.nhero__word { display: block; }
+.nhero__word--out { color: transparent; -webkit-text-stroke: 1.6px var(--paper); text-stroke: 1.6px var(--paper); transition: -webkit-text-stroke 0.3s; }
+.nhero:hover .nhero__word--out { -webkit-text-stroke-color: var(--accent); }
+.nhero__roles { display: flex; align-items: center; gap: 12px; margin-top: 20px; }
+.nhero__roles-pre { color: var(--accent); }
+.nhero__role { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.1rem, 2vw, 1.5rem); color: var(--paper); }
+.nhero__lead { max-width: 38ch; margin-top: 18px; color: var(--paper-dim); line-height: 1.55; }
+.nhero__cta { display: flex; gap: 14px; margin-top: 30px; flex-wrap: wrap; }
+.nhero__hint { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); color: var(--paper-dim); font-size: 0.68rem; letter-spacing: 0.14em; opacity: 0.7; pointer-events: none; }
+.nhero__scroll { position: absolute; right: 30px; bottom: 26px; display: flex; align-items: center; gap: 8px; color: var(--paper-dim); font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; }
+.nhero__scroll i { width: 1px; height: 30px; background: linear-gradient(var(--accent), transparent); display: block; }
+
+/* Tablette / téléphone : portrait en fond plein, panneau par-dessus (pas de spotlight) */
+@media (max-width: 900px) {
+  .nhero { align-items: flex-end; }
+  .nhero__media { inset: 0; }
+  .nhero__media img { object-position: center 12%; }
+  .nhero__scrim { background: linear-gradient(0deg, var(--ink) 8%, rgba(10,10,11,0.55) 42%, rgba(10,10,11,0.25) 100%); }
+  .nhero__real { -webkit-mask: none; mask: none; }
+  .nhero__alt { display: none; }
+  .nhero__panel { padding-bottom: 13vh; }
+  .nhero__lead { max-width: 90%; }
+  .nhero__ring, .nhero__uni, .nhero__hint { display: none; }
+}
