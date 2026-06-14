@@ -23,31 +23,14 @@ function boot() {
   document.documentElement.classList.remove('is-loading');
   gsap.to('body', { opacity: 1, duration: 0.4, ease: 'power2.out' });
 
-  if (!REDUCE) initLenis();
-  initCursor();
-  initMagnetic();
-  initMicro();
-  initHero();
-  initNavScroll();
-  initSectionBackgrounds();
-  initManifesto();
-  initWorkBento();
-  initReveals();
-  initSplitReveals();
-  initCounters();
-  initClickParticles();
-  initFooterWave();
-  initDecor();
-  initFeatureMedia();
-  initInkLife();
-  initImageZoom();
-  initMoodshot();
-  initShowcase();
-  initProjets();
-  initContact();
-  initAbout();
-  initMenu();
-  initPageTransition();
+  // Chaque init est isolé : si l'un plante (parfois sur certains mobiles), les autres
+  // (dont initContact → overlay d'envoi) tournent quand même.
+  const safe = (fn) => { try { fn(); } catch (e) { console.error('[init]', fn.name, e); } };
+  if (!REDUCE) safe(initLenis);
+  [initCursor, initMagnetic, initMicro, initHero, initNavScroll, initSectionBackgrounds,
+    initManifesto, initWorkBento, initReveals, initSplitReveals, initCounters, initClickParticles,
+    initFooterWave, initDecor, initFeatureMedia, initInkLife, initImageZoom, initMoodshot,
+    initShowcase, initProjets, initContact, initAbout, initMenu, initPageTransition].forEach(safe);
 
   // Recalcule les positions des pins une fois polices + images chargées
   // (évite les éléments pinnés décalés / qui débordent en bas)
@@ -1185,7 +1168,7 @@ function initContact() {
   const closeOverlay = () => {
     if (!ov) return;
     if (procTL) procTL.kill();
-    gsap.to(ov, { autoAlpha: 0, duration: 0.35, onComplete: () => { ov.classList.remove('is-on', 'is-error'); ov.setAttribute('aria-hidden', 'true'); } });
+    ov.classList.remove('is-on', 'is-error'); ov.setAttribute('aria-hidden', 'true'); // visibilité = CSS
     if (window.__lenis) window.__lenis.start();
   };
   if (ov) {
@@ -1203,8 +1186,7 @@ function initContact() {
     gsap.set(check, { autoAlpha: 0 });
     gsap.set(plane, { autoAlpha: 1, x: 0, y: 0, rotation: 0, scale: 1 });
     gsap.set(trails, { autoAlpha: 0, x: 0, scaleX: 1 });
-    if (REDUCE) { gsap.set(ov, { autoAlpha: 1 }); gsap.set(ovCard, { autoAlpha: 1, scale: 1, y: 0 }); return; }
-    gsap.to(ov, { autoAlpha: 1, duration: 0.3 });
+    if (REDUCE) { gsap.set(ovCard, { autoAlpha: 1, scale: 1, y: 0 }); return; } // l'overlay est visible via CSS (.is-on)
     gsap.fromTo(ovCard, { autoAlpha: 0, scale: 0.9, y: 24 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.5, ease: 'back.out(1.5)' });
     procTL = gsap.timeline({ repeat: -1, yoyo: true }).to(plane, { y: -6, rotation: -4, duration: 0.7, ease: 'sine.inOut' });
   };

@@ -843,18 +843,21 @@ html.is-transitioning #cursor-dot, html.is-transitioning #cursor-ring { opacity:
 }
 
 @media (max-width: 768px) {
-  .projets__window { width: clamp(130px, 38vw, 220px); right: clamp(6px, 3vw, 20px); }
+  .projets__window { display: none; } /* fenêtre retirée sur téléphone */
 }
 
 /* ============================================================
    OVERLAY ENVOI : avion en papier qui s'envole → check « Message envoyé »
    ============================================================ */
 .send-ov {
-  position: fixed; inset: 0; z-index: 9500; display: none; place-items: center; padding: 24px;
-  background: rgba(8, 8, 10, 0.72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  opacity: 0;
+  position: fixed; inset: 0; z-index: 9500;
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+  background: rgba(8, 8, 10, 0.82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+  overflow-y: auto; /* sécurité si la carte dépasse sur petit écran */
 }
-.send-ov.is-on { display: grid; }
+.send-ov.is-on { opacity: 1; visibility: visible; pointer-events: auto; }
 .send-ov__card {
   position: relative; width: min(420px, 92vw);
   background: var(--ink-2, #111114); border: 1px solid var(--line, rgba(255, 255, 255, 0.08));
