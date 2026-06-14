@@ -14,6 +14,8 @@
     #transition{position:fixed;inset:0;z-index:9000;visibility:visible;pointer-events:none;}
     #transition>svg{position:absolute;inset:0;width:100%;height:100%;}
     #transition-path{fill:#111114;}
+    /* overlay d'envoi caché dès le 1er rendu (évite le flash avant le chargement du CSS) */
+    .send-ov{position:fixed;inset:0;opacity:0;visibility:hidden;}
   </style>
   <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
