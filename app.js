@@ -39,6 +39,7 @@ function boot() {
   initFooterWave();
   initDecor();
   initFeatureMedia();
+  initInkLife();
   initImageZoom();
   initMoodshot();
   initShowcase();
@@ -819,6 +820,13 @@ function initImageZoom() {
       if (fade) fade.style.opacity = gsap.utils.clamp(0, 1, (self.progress - 0.93) / 0.07);
     },
   });
+
+  // Parallaxe des textes : le titre s'élève, le label descend → profondeur contre la scène
+  const title = sec.querySelector('.zoom__title');
+  const label = sec.querySelector('.zoom__label');
+  const pxScroll = { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: true };
+  if (title) gsap.fromTo(title, { yPercent: 60 }, { yPercent: -70, ease: 'none', scrollTrigger: pxScroll });
+  if (label) gsap.fromTo(label, { yPercent: -40 }, { yPercent: 50, ease: 'none', scrollTrigger: pxScroll });
 }
 
 /* ---------- Médias encadrés (GIFs) : reveal clip + parallaxe interne + tilt ---------- */
@@ -853,23 +861,81 @@ function initFeatureMedia() {
   });
 }
 
+/* ---------- ENCRE VIVANTE : une signature animée par page ---------- */
+function initInkLife() {
+  const win = document.querySelector('.projets__window'); // Projets
+  if (!win) return;
+  const shape = win.querySelector('.projets__window-shape');
+  const bubble = win.querySelector('.projets__bubble');
+  const bubbleText = win.querySelector('.projets__bubble-text');
+  const GIF_DURATION = 3.9;  // s — une boucle de fleche-verte
+  const SWAP = 4.6;          // s entre deux messages
+  // Messages de provocation (reverse psychology) qui défilent tant qu'on n'a pas cliqué
+  const MSGS = [
+    'Scroll, ne me clique pas',
+    'Surtout, ne clique pas ici',
+    'Y\'a rien à voir, continue',
+    'T\'es sûr de toi, là ?',
+    'Bon… clique, juste pour voir',
+    'Je te défie de me cliquer',
+    'Non non, ne touche pas à ça',
+  ];
+  let idx = 0, cycle, freeze, wiggle, playing = false;
+
+  const setMsg = (i) => { if (bubbleText) bubbleText.textContent = MSGS[i % MSGS.length]; };
+  // La bulle « pop » avec une petite rotation → du caractère
+  const popBubble = () => gsap.fromTo(bubble,
+    { opacity: 0, y: 7, scale: 0.82, rotation: -4 },
+    { opacity: 1, y: 0, scale: 1, rotation: 0, duration: 0.42, ease: 'back.out(2.2)' });
+  const nextMsg = () => {
+    idx++;
+    gsap.to(bubble, { opacity: 0, y: 5, scale: 0.9, duration: 0.22, ease: 'power2.in', onComplete: () => { setMsg(idx); popBubble(); } });
+    cycle = gsap.delayedCall(SWAP, nextMsg);
+  };
+  const startProvoking = () => {
+    playing = false;
+    setMsg(idx);
+    gsap.set(bubble, { display: 'block' });
+    popBubble();
+    cycle = gsap.delayedCall(SWAP, nextMsg);
+    // frétillement permanent → la fenêtre a l'air vivante, ça appelle au clic
+    if (shape) wiggle = gsap.to(shape, { rotation: 2.5, duration: 1.5, ease: 'sine.inOut', yoyo: true, repeat: -1, transformOrigin: '50% 78%' });
+  };
+  const stopProvoking = () => {
+    if (cycle) cycle.kill();
+    if (wiggle) { wiggle.kill(); gsap.to(shape, { rotation: 0, duration: 0.25 }); }
+    gsap.to(bubble, { opacity: 0, y: 5, scale: 0.9, duration: 0.22, onComplete: () => gsap.set(bubble, { display: 'none' }) });
+  };
+
+  // Clic : petit punch satisfaisant, le gif joue UNE fois (rejoué du début), fige, puis ça reprend.
+  const play = () => {
+    if (!shape || playing) return; // on ignore les clics pendant la lecture
+    playing = true;
+    stopProvoking();
+    gsap.fromTo(win, { scale: 0.9 }, { scale: 1, duration: 0.6, ease: 'elastic.out(1, 0.55)' });
+    if (freeze) freeze.kill();
+    const g = `url("/GIF/fleche-verte.gif?t=${Date.now()}")`;
+    shape.style.webkitMaskImage = g; shape.style.maskImage = g;
+    freeze = gsap.delayedCall(GIF_DURATION, () => {
+      const s = 'url("/fenetre-still.png")';
+      shape.style.webkitMaskImage = s; shape.style.maskImage = s; // fige
+      startProvoking(); // les provocations reprennent
+    });
+  };
+  win.addEventListener('click', play);
+  win.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(); } });
+
+  if (REDUCE) { gsap.set(win, { opacity: 1, scale: 1 }); setMsg(0); gsap.set(bubble, { opacity: 1 }); return; }
+
+  gsap.fromTo(win,
+    { opacity: 0, scale: 0.7 },
+    { opacity: 1, scale: 1, duration: 0.9, ease: 'back.out(1.4)', delay: 0.5, onComplete: startProvoking });
+}
+
 /* ---------- Footer : vague qui rebondit élastiquement à l'arrivée (doc2) ---------- */
 /* ---------- Déco : illustration du footer + chien qui court le long de la navbar ---------- */
 function initDecor() {
-  // Illustration placée à côté du slogan du footer (statique, bien alignée)
-  const footer = document.querySelector('.footer');
-  const slogan = footer && footer.querySelector('.footer__slogan');
-  if (slogan && !footer.querySelector('.footer__art')) {
-    const art = document.createElement('img');
-    art.className = 'footer__art'; art.src = '/footer.png'; art.alt = ''; art.loading = 'lazy';
-    art.setAttribute('aria-hidden', 'true');
-    const row = document.createElement('div');
-    row.className = 'footer__hero';
-    slogan.parentNode.insertBefore(row, slogan);
-    row.appendChild(slogan);
-    row.appendChild(art);
-  }
-  // Chien (court sur place dans le gif) qui traverse la ligne verte du footer → il « avance »
+  // Chien qui court le long de la ligne verte du footer (va-et-vient, comme à l'origine)
   const wave = document.querySelector('.footer__wave');
   if (wave && !wave.querySelector('.footer__pet')) {
     const pet = document.createElement('img');
@@ -886,14 +952,12 @@ function initDecor() {
         const sr = svg.getBoundingClientRect(), wr = wave.getBoundingClientRect();
         const lineL = sr.left - wr.left;          // début exact de la ligne (relatif à la vague)
         const lineR = lineL + sr.width - PETW;    // fin exacte (le chien reste dessus)
-        // Timeline explicite : il regarde toujours dans le sens où il court (jamais à l'envers)
         gsap.timeline({ repeat: -1 })
           .set(pet, { x: lineL, scaleX: 1 })
           .to(pet, { x: lineR, duration: 26, ease: 'none' })   // → vers la droite, face à droite
           .set(pet, { scaleX: -1 })
           .to(pet, { x: lineL, duration: 26, ease: 'none' });  // ← vers la gauche, face à gauche
       };
-      // On démarre quand le footer est visible (mise en page prête → bornes correctes)
       new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) run(); }), { threshold: 0.1 }).observe(wave);
     }
   }
@@ -1126,45 +1190,51 @@ function initContact() {
   });
 }
 
-/* ---------- Transitions de page (doc12) : rideau MorphSVG + logotype ---------- */
+/* ---------- Transitions de page : rideau MorphSVG + cercle-vert (loader universel) ---------- */
 function initPageTransition() {
   const overlay = document.getElementById('transition');
   const path = document.getElementById('transition-path');
   const logo = document.getElementById('transition-logo');
   if (!overlay || !path) return;
+  const html = document.documentElement;
   const covered = 'M0 0 H100 V100 Q50 122 0 100 Z'; // couvre tout, bord bas convexe
   const open = 'M0 0 H100 V0 Q50 0 0 0 Z';           // retiré en haut
 
-  // bfcache (retour arrière mobile) : la page peut être restaurée avec le rideau
-  // figé en position « couvert ». On le rouvre dès qu'elle réapparaît.
+  // Plus de logotype « kspynel. » : on le retire au profit du seul cercle-vert
+  if (logo) gsap.set(logo, { display: 'none' });
+  // Loader cercle-vert : présent dans le HTML (accueil) ou créé à la volée (autres pages)
+  let loader = document.getElementById('transition-loader');
+  if (!loader) {
+    loader = document.createElement('div');   // div masqué (recoloré en CSS), pas une <img>
+    loader.id = 'transition-loader';
+    loader.setAttribute('aria-hidden', 'true');
+    overlay.appendChild(loader);
+  }
+
+  // bfcache (retour arrière mobile) : on rouvre le rideau dès la réapparition.
   window.addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
-    document.documentElement.classList.remove('is-loading');
+    html.classList.remove('is-loading', 'is-transitioning');
     gsap.set(overlay, { visibility: 'hidden' });
-    if (logo) gsap.set(logo, { opacity: 0 });
+    gsap.set(loader, { opacity: 0 });
     gsap.set(path, { attr: { d: open } });
   });
 
-  const wipeS = logo && logo.querySelector('#td-wipe-s');
-  const wipeF = logo && logo.querySelector('#td-wipe-f');
-  // ENTER : le contour de « kspynel. » se dessine G→D, le remplissage lime suit juste derrière (continu)
-  if (REDUCE) { overlay.style.visibility = 'hidden'; if (logo) gsap.set(logo, { opacity: 0 }); }
+  // ENTER : le cercle-vert respire au centre, puis le rideau se retire.
+  if (REDUCE) { overlay.style.visibility = 'hidden'; gsap.set(loader, { opacity: 0 }); }
   else {
     gsap.set(path, { attr: { d: covered } });
-    gsap.set(logo, { opacity: 1 });
-    const tl = gsap.timeline();
-    if (wipeS && wipeF) {
-      gsap.set([wipeS, wipeF], { attr: { width: 0 } });
-      tl.to(wipeS, { attr: { width: 500 }, duration: 1.0, ease: 'power1.inOut' }, 0)        // contour qui se dessine
-        .to(wipeF, { attr: { width: 500 }, duration: 1.0, ease: 'power1.inOut' }, 0.28);    // remplissage qui suit
-    }
-    // Enchaîne sans rupture : le logo s'efface pendant que le rideau se retire
-    tl.to(logo, { opacity: 0, duration: 0.5, ease: 'power2.inOut' }, '>-0.02')
-      .to(path, { duration: 0.8, ease: 'power4.inOut', morphSVG: open }, '-=0.34')
+    html.classList.add('is-transitioning'); // masque le curseur custom le temps du chargement
+    gsap.timeline({ onComplete: () => html.classList.remove('is-transitioning') })
+      .set(loader, { opacity: 0, scale: 0.45, transformOrigin: '50% 50%' })
+      .to(loader, { opacity: 1, scale: 1, duration: 0.5, ease: 'back.out(1.6)' })
+      .to(loader, { scale: 1.08, duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: 1 }) // respiration
+      .to(loader, { opacity: 0, scale: 0.8, duration: 0.35, ease: 'power2.in' }, '+=0.05')
+      .to(path, { duration: 0.8, ease: 'power4.inOut', morphSVG: open }, '-=0.18')
       .set(overlay, { visibility: 'hidden' });
   }
 
-  // EXIT : au clic d'un lien interne, le rideau se referme puis navigue
+  // EXIT : au clic d'un lien interne, le rideau se referme (cercle-vert) puis navigue
   document.querySelectorAll('a[href]').forEach((a) => {
     const href = a.getAttribute('href');
     if (!href || href.startsWith('#') || href.startsWith('http') || href.startsWith('mailto') || href.startsWith('tel')) return;
@@ -1173,12 +1243,13 @@ function initPageTransition() {
       if (e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
       if (REDUCE) { window.location = href; return; }
+      html.classList.add('is-transitioning');
       overlay.style.visibility = 'visible';
       gsap.timeline({ onComplete: () => { window.location = href; } })
         .set(path, { attr: { d: open } })
-        .set(logo, { opacity: 0 })
-        .to(path, { duration: 0.6, ease: 'power4.inOut', morphSVG: covered })
-        .to(logo, { opacity: 1, duration: 0.25, ease: 'power2.out' }, '-=0.28');
+        .set(loader, { opacity: 0, scale: 0.5, transformOrigin: '50% 50%' })
+        .to(path, { duration: 0.55, ease: 'power4.inOut', morphSVG: covered })
+        .to(loader, { opacity: 1, scale: 1, duration: 0.32, ease: 'back.out(1.6)' }, '-=0.22');
     });
   });
 }

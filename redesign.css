@@ -767,3 +767,81 @@ button { font-family: inherit; }
   #cursor-dot, #cursor-ring { display: none; }
   body { cursor: auto; }
 }
+
+/* ============================================================
+   ENCRE VIVANTE — une signature animée par page
+   loader (toutes) · lapin (footer) · fenêtre (projets)
+   · eau (contact) · éclaboussure (à propos)
+   ============================================================ */
+
+/* 1 — LOADER universel : grand cercle, recoloré #C3EB34, sans logotype, sur toutes les pages.
+   On masque le gif et on le remplit de la couleur voulue → couleur exacte + animation de tracé préservée. */
+#transition-loader {
+  position: absolute; left: 50%; top: 50%;
+  width: clamp(110px, 16vw, 168px); height: clamp(110px, 16vw, 168px);
+  transform: translate(-50%, -50%) scale(0.5);
+  opacity: 0; pointer-events: none;
+  background-color: #C3EB34;
+  -webkit-mask: url(/GIF/cercle-vert.gif) center / contain no-repeat;
+          mask: url(/GIF/cercle-vert.gif) center / contain no-repeat;
+  filter: drop-shadow(0 0 40px rgba(195, 235, 52, 0.55));
+}
+/* Pas de curseur custom pendant le chargement / les transitions de page */
+html.is-loading #cursor-dot, html.is-loading #cursor-ring,
+html.is-transitioning #cursor-dot, html.is-transitioning #cursor-ring { opacity: 0 !important; }
+
+/* 3 — PROJETS : fenêtre cliquable #C3EB34 à droite du titre + bulle de provocation.
+   Par défaut : image fixe + bulle aux messages qui défilent (« Scroll, ne me clique pas »…).
+   Au clic : bulle masquée, le gif joue 1 fois, fige sur la dernière frame, puis la bulle revient. */
+.projets__window {
+  position: absolute; right: clamp(12px, 6vw, 110px); top: clamp(96px, 13vh, 140px);
+  width: clamp(300px, 42vw, 580px); aspect-ratio: 1 / 1;
+  transform: scale(0.7); /* ancrée par le haut → grandit vers le bas, jamais coupée */
+  opacity: 0; z-index: 2; cursor: pointer; pointer-events: auto;
+  display: grid; place-items: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.projets__window:focus-visible { outline: 2px solid var(--accent); outline-offset: 8px; border-radius: 8px; }
+.projets__window-shape {
+  position: absolute; inset: 0; background-color: #C3EB34;
+  -webkit-mask: url(/fenetre-still.png) center / contain no-repeat;
+          mask: url(/fenetre-still.png) center / contain no-repeat;
+  filter: drop-shadow(0 0 26px rgba(195, 235, 52, 0.45));
+}
+/* Bulle de discussion (provocation), posée au-dessus de la fenêtre, queue pointant vers le bas */
+.projets__bubble {
+  position: absolute; bottom: calc(100% - 24%); left: 50%; transform: translateX(-50%);
+  background: var(--accent); color: var(--accent-ink);
+  font-family: var(--font-mono); font-size: 0.82rem; font-weight: 500; line-height: 1.2;
+  padding: 9px 15px; border-radius: 14px; white-space: nowrap;
+  pointer-events: none; z-index: 3; box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45);
+}
+.projets__bubble::after {
+  content: ''; position: absolute; top: 100%; left: 28px;
+  border: 8px solid transparent; border-top-color: var(--accent); border-bottom: 0;
+}
+@media (max-width: 600px) { .projets__bubble { font-size: 0.72rem; padding: 7px 12px; } }
+
+/* 5 — En-tête (projets) : contexte de positionnement pour la fenêtre */
+.ink-header { position: relative; }
+.ink-header > :not(.projets__window) { position: relative; z-index: 1; }
+
+/* 7 — ZOOM : média pixel-art net + textes disposés sur toute la section (parallaxe) */
+.zoom__media--pixel { image-rendering: pixelated; will-change: transform; }
+/* la légende occupe toute la section ; les éléments sont placés librement */
+.zoom__cap { position: absolute; inset: 0; z-index: 5; pointer-events: none; mix-blend-mode: normal; }
+.zoom__label {
+  position: absolute; top: clamp(28px, 7vh, 80px); left: clamp(24px, 5vw, 80px);
+  color: rgba(255, 226, 206, 0.92); will-change: transform;
+}
+.zoom__title {
+  position: absolute; left: clamp(24px, 5vw, 80px); bottom: clamp(56px, 12vh, 150px);
+  font-family: var(--font-display); font-weight: 600;
+  font-size: clamp(2.3rem, 7vw, 6.2rem); line-height: 0.98; letter-spacing: -0.02em;
+  color: #fff; text-align: left; text-shadow: 0 6px 50px rgba(0, 0, 0, 0.7);
+  will-change: transform;
+}
+
+@media (max-width: 768px) {
+  .projets__window { width: clamp(130px, 38vw, 220px); right: clamp(6px, 3vw, 20px); }
+}

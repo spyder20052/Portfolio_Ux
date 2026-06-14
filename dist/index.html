@@ -26,9 +26,9 @@
   <!-- Failsafe perf mobile : révèle le contenu même si le module JS tarde -->
   <script>setTimeout(function(){document.documentElement.classList.remove('is-loading');var t=document.getElementById('transition');if(t&&getComputedStyle(t).visibility!=='hidden')t.style.visibility='hidden';},3500);</script>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <script type="module" crossorigin src="/assets/main-NS7TB3YP.js"></script>
-  <link rel="modulepreload" crossorigin href="/assets/app-BpOe4l07.js">
-  <link rel="stylesheet" crossorigin href="/assets/app-BzyXs4tJ.css">
+  <script type="module" crossorigin src="/assets/main-DLtKQS5a.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/app-Cey4KkzD.js">
+  <link rel="stylesheet" crossorigin href="/assets/app-B3b6_UUq.css">
 </head>
 
 <body>
@@ -37,6 +37,7 @@
   </div>
   <div id="transition" aria-hidden="true">
     <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path id="transition-path" d="M0 0 H100 V100 Q50 122 0 100 Z"></path></svg>
+    <div id="transition-loader" aria-hidden="true"></div>
     <div id="transition-logo"><svg class="transition-draw" viewBox="0 0 480 140" preserveAspectRatio="xMidYMid meet"><defs><mask id="td-mask-s"><rect id="td-wipe-s" x="-6" y="0" width="0" height="140" fill="#fff"></rect></mask><mask id="td-mask-f"><rect id="td-wipe-f" x="-6" y="0" width="0" height="140" fill="#fff"></rect></mask></defs><text id="td-stroke" x="240" y="92" text-anchor="middle" mask="url(#td-mask-s)">kspynel.</text><text id="td-fill" x="240" y="92" text-anchor="middle" mask="url(#td-mask-f)">kspynel.</text></svg></div>
   </div>
   <div id="cursor-ring"></div>
@@ -192,14 +193,17 @@
       </div>
     </section>
 
-    <!-- ===== ZOOM AU SCROLL : on plonge dans un visuel (vidéo native, sans contrôle) ===== -->
+    <!-- ===== ZOOM AU SCROLL : on plonge dans un visuel (gif pixel-art) ===== -->
     <section class="zoom" id="zoom" data-bg="#000000" data-glow="rgba(200,241,53,0.06)" aria-label="Zoom">
       <div class="zoom__inner">
-        <video class="zoom__media" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback
-          poster="/visuals/showcase/detail-poster.webp" aria-hidden="true" tabindex="-1">
-          <source src="/visuals/showcase/detail.mp4" type="video/mp4" />
+        <video class="zoom__media zoom__media--pixel" muted playsinline preload="auto" disablepictureinpicture
+          disableremoteplayback aria-hidden="true" tabindex="-1">
+          <source src="/parallax.mp4" type="video/mp4" />
         </video>
-        <span class="zoom__cap mono">Chaque détail compte</span>
+        <div class="zoom__cap">
+          <span class="zoom__label mono">Univers</span>
+          <h2 class="zoom__title">Je construis<br>des <em class="italic accent">expériences</em> uniques,<br>pixel par pixel.</h2>
+        </div>
         <div class="zoom__fade" aria-hidden="true"></div>
       </div>
     </section>
