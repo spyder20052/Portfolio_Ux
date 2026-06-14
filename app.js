@@ -1169,23 +1169,97 @@ function initContact() {
   const btn = form.querySelector('.form__submit');
   const label = btn.querySelector('.btn__label') || btn;
   const status = document.getElementById('form-status');
+
+  // ---- Overlay d'envoi : avion en papier qui s'envole → check « Message envoyé » ----
+  const ov = document.getElementById('send-ov');
+  const ovCard = ov && ov.querySelector('.send-ov__card');
+  const plane = ov && ov.querySelector('.send-ov__plane');
+  const check = ov && ov.querySelector('.send-ov__check');
+  const ovTitle = ov && ov.querySelector('.send-ov__title');
+  const ovSub = ov && ov.querySelector('.send-ov__sub');
+  const trails = ov ? ov.querySelectorAll('.send-ov__trail') : [];
+  const ckRing = ov && ov.querySelector('.ck-ring');
+  const ckTick = ov && ov.querySelector('.ck-tick');
+  let procTL;
+
+  const closeOverlay = () => {
+    if (!ov) return;
+    if (procTL) procTL.kill();
+    gsap.to(ov, { autoAlpha: 0, duration: 0.35, onComplete: () => { ov.classList.remove('is-on', 'is-error'); ov.setAttribute('aria-hidden', 'true'); } });
+    if (window.__lenis) window.__lenis.start();
+  };
+  if (ov) {
+    const closeBtn = document.getElementById('send-ov-close');
+    if (closeBtn) closeBtn.addEventListener('click', closeOverlay);
+    ov.addEventListener('click', (e) => { if (e.target === ov) closeOverlay(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ov.classList.contains('is-on')) closeOverlay(); });
+  }
+
+  const openOverlay = () => {
+    if (!ov) return;
+    ov.classList.remove('is-error'); ov.classList.add('is-on'); ov.setAttribute('aria-hidden', 'false');
+    if (window.__lenis) window.__lenis.stop();
+    ovTitle.textContent = 'Envoi…'; ovSub.textContent = "Ton message s'envole vers moi.";
+    gsap.set(check, { autoAlpha: 0 });
+    gsap.set(plane, { autoAlpha: 1, x: 0, y: 0, rotation: 0, scale: 1 });
+    gsap.set(trails, { autoAlpha: 0, x: 0, scaleX: 1 });
+    if (REDUCE) { gsap.set(ov, { autoAlpha: 1 }); gsap.set(ovCard, { autoAlpha: 1, scale: 1, y: 0 }); return; }
+    gsap.to(ov, { autoAlpha: 1, duration: 0.3 });
+    gsap.fromTo(ovCard, { autoAlpha: 0, scale: 0.9, y: 24 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.5, ease: 'back.out(1.5)' });
+    procTL = gsap.timeline({ repeat: -1, yoyo: true }).to(plane, { y: -6, rotation: -4, duration: 0.7, ease: 'sine.inOut' });
+  };
+
+  const successOverlay = () => {
+    if (!ov) return;
+    if (procTL) procTL.kill();
+    if (REDUCE) {
+      ovTitle.textContent = 'Message envoyé !'; ovSub.textContent = 'Je te réponds très vite.';
+      gsap.set(plane, { autoAlpha: 0 }); gsap.set(check, { autoAlpha: 1 });
+      gsap.delayedCall(2.6, closeOverlay); return;
+    }
+    gsap.timeline()
+      .to(trails, { autoAlpha: 1, scaleX: 1.7, x: -38, duration: 0.28, stagger: 0.05, ease: 'power2.out' })
+      .to(plane, { x: 190, y: -155, rotation: 26, scale: 0.7, autoAlpha: 0, duration: 0.55, ease: 'power2.in' }, 0.08)
+      .to(trails, { autoAlpha: 0, x: -100, duration: 0.35, ease: 'power2.in' }, '<0.12')
+      .add(() => { ovTitle.textContent = 'Message envoyé !'; ovSub.textContent = 'Je te réponds très vite.'; })
+      .set(check, { autoAlpha: 1 })
+      .fromTo(check, { scale: 0.5 }, { scale: 1, duration: 0.5, ease: 'back.out(2)' }, '<')
+      .fromTo(ckRing, { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.5, ease: 'power2.out' }, '<')
+      .fromTo(ckTick, { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.32, ease: 'power2.out' }, '-=0.18')
+      .fromTo([ovTitle, ovSub], { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.4, stagger: 0.08, ease: 'power3.out' }, '-=0.35')
+      .to(ovCard, { keyframes: { scale: [1, 1.03, 1] }, duration: 0.45, ease: 'sine.inOut' }, '<');
+    gsap.delayedCall(5, () => { if (ov.classList.contains('is-on') && !ov.classList.contains('is-error')) closeOverlay(); });
+  };
+
+  const errorOverlay = () => {
+    if (!ov) return;
+    if (procTL) procTL.kill();
+    ov.classList.add('is-error');
+    ovTitle.textContent = 'Oups…'; ovSub.textContent = 'Une erreur est survenue. Écris-moi à kspynel@gmail.com.';
+    gsap.to(plane, { x: 0, y: 0, rotation: 0, autoAlpha: 1, duration: 0.3 });
+    gsap.fromTo(ovCard, { x: -9 }, { x: 0, duration: 0.55, ease: 'elastic.out(1.2, 0.4)' });
+  };
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (btn.disabled) return;
     btn.disabled = true; status.textContent = '';
-    if (!REDUCE) gsap.to(label, { duration: 0.4, text: 'Envoi...', ease: 'none' });
-    else label.textContent = 'Envoi...';
+    if (!REDUCE) gsap.to(label, { duration: 0.4, text: 'Envoi...', ease: 'none' }); else label.textContent = 'Envoi...';
+    openOverlay();
+    const t0 = performance.now();
     try {
       const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
       if (!res.ok) throw new Error();
-      gsap.to(label, { duration: 0.4, text: 'Envoyé ✓', ease: 'none' });
-      btn.classList.add('is-sent');
+      const wait = 900 - (performance.now() - t0);     // minimum d'« envoi » pour que ce soit satisfaisant
+      if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+      label.textContent = 'Envoyé ✓'; btn.classList.add('is-sent'); btn.disabled = false;
       status.textContent = 'Merci, je te réponds très vite.';
       form.reset();
+      successOverlay();
     } catch {
-      gsap.to(label, { duration: 0.3, text: 'Réessayer', ease: 'none' });
+      label.textContent = 'Réessayer'; btn.disabled = false;
       status.textContent = 'Oups, une erreur est survenue. Écris-moi directement à kspynel@gmail.com.';
-      btn.disabled = false;
+      errorOverlay();
     }
   });
 }

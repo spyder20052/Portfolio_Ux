@@ -162,6 +162,27 @@
     </div>
   </footer>
 
+  <!-- Overlay de confirmation d'envoi (avion en papier → check) -->
+  <div class="send-ov" id="send-ov" aria-hidden="true" role="dialog" aria-modal="true" aria-live="polite">
+    <div class="send-ov__card">
+      <button class="send-ov__close" id="send-ov-close" type="button" aria-label="Fermer">✕</button>
+      <div class="send-ov__stage" aria-hidden="true">
+        <span class="send-ov__glow"></span>
+        <i class="send-ov__trail"></i><i class="send-ov__trail"></i><i class="send-ov__trail"></i>
+        <svg class="send-ov__plane" viewBox="0 0 120 120" fill="none">
+          <path class="pp-main" d="M110 10 L75 110 L55 65 L10 45 Z" />
+          <path class="pp-shade" d="M110 10 L75 110 L55 65 Z" />
+        </svg>
+        <svg class="send-ov__check" viewBox="0 0 120 120" fill="none">
+          <circle class="ck-ring" cx="60" cy="60" r="46" />
+          <path class="ck-tick" d="M39 62 L54 77 L83 43" />
+        </svg>
+      </div>
+      <h3 class="send-ov__title">Envoi…</h3>
+      <p class="send-ov__sub">Ton message s'envole vers moi.</p>
+    </div>
+  </div>
+
   <script type="module" src="/app.js"></script>
 </body>
 
