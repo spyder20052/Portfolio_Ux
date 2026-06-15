@@ -794,8 +794,8 @@ function initImageZoom() {
   // Le TRAIN (silhouette sombre du gif) balaie l'écran de GAUCHE à DROITE à la toute fin
   // (frames ~103→106 ≈ progress 0.86→0.89). On efface le texte dans le même sens, calé dessus,
   // comme si le train passait devant et le cachait.
-  const TRAIN_IN = 0.862;   // le train entre par la gauche
-  const TRAIN_DONE = 0.9;   // écran couvert → texte entièrement caché
+  const TRAIN_IN = 0.858;    // le train entre par la gauche (début de l'assombrissement)
+  const TRAIN_DONE = 0.876;  // écran quasi noir → texte déjà entièrement caché (avant que le train ait fini)
 
   // currentTime piloté par la progression du scroll dans la section (sticky → reste à l'écran).
   ScrollTrigger.create({

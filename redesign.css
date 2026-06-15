@@ -42,7 +42,11 @@
 
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
-html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; scrollbar-width: none; -ms-overflow-style: none; }
+/* RESPONSIVE STRICT : la taille racine (1rem) est PROPORTIONNELLE à la largeur du viewport.
+   → tout ce qui est en rem (les textes) garde les mêmes proportions quels que soient l'écran,
+   le zoom navigateur ou la mise à l'échelle de l'OS (ex. 125%). Les espacements/conteneurs
+   sont déjà en vw/vh/px, donc la disposition reste identique, juste mise à l'échelle. */
+html { font-size: clamp(14px, 0.6vw + 8px, 20px); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; scrollbar-width: none; -ms-overflow-style: none; }
 /* Barre de scroll masquée sur tout le site (le scroll reste fonctionnel) */
 html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display: none; }
 
