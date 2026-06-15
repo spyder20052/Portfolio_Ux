@@ -790,26 +790,29 @@ function initImageZoom() {
 
   if (REDUCE) return;
 
+  const cap = sec.querySelector('.zoom__cap');
+  // Le TRAIN (silhouette sombre du gif) balaie l'écran de GAUCHE à DROITE à la toute fin
+  // (frames ~103→106 ≈ progress 0.86→0.89). On efface le texte dans le même sens, calé dessus,
+  // comme si le train passait devant et le cachait.
+  const TRAIN_IN = 0.862;   // le train entre par la gauche
+  const TRAIN_DONE = 0.9;   // écran couvert → texte entièrement caché
+
   // currentTime piloté par la progression du scroll dans la section (sticky → reste à l'écran).
-  // Pas de pin (le sticky CSS suffit) → évite tout doublon de section.
   ScrollTrigger.create({
     trigger: sec, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true,
     onUpdate: (self) => {
       if (!dur) { setDur(); return; }
       const t = Math.min(dur - 0.04, Math.max(0, self.progress * dur));
-      // ne re-seek que si l'écart dépasse ~1 frame (évite de saturer le décodeur)
       if (Math.abs(v.currentTime - t) > 0.033) { try { v.currentTime = t; } catch (_) { /* seek en cours */ } }
       // Fondu final court (7 derniers % du scroll) → on enchaîne vite sur la section suivante
       if (fade) fade.style.opacity = gsap.utils.clamp(0, 1, (self.progress - 0.93) / 0.07);
+      // Le train cache le texte de gauche à droite (clip-path) — synchronisé au gif
+      if (cap) {
+        const w = gsap.utils.clamp(0, 1, (self.progress - TRAIN_IN) / (TRAIN_DONE - TRAIN_IN));
+        cap.style.clipPath = `inset(0 0 0 ${w * 100}%)`; // efface depuis la gauche
+      }
     },
   });
-
-  // Parallaxe des textes : le titre s'élève, le label descend → profondeur contre la scène
-  const title = sec.querySelector('.zoom__title');
-  const label = sec.querySelector('.zoom__label');
-  const pxScroll = { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: true };
-  if (title) gsap.fromTo(title, { yPercent: 60 }, { yPercent: -70, ease: 'none', scrollTrigger: pxScroll });
-  if (label) gsap.fromTo(label, { yPercent: -40 }, { yPercent: 50, ease: 'none', scrollTrigger: pxScroll });
 }
 
 /* ---------- Médias encadrés (GIFs) : reveal clip + parallaxe interne + tilt ---------- */
