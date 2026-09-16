@@ -77,10 +77,10 @@
   --step-1:  clamp(1.25rem, 1.17rem + 0.40vw, 1.50rem);
   --step-2:  clamp(1.56rem, 1.42rem + 0.72vw, 2.00rem);
   --step-3:  clamp(1.95rem, 1.71rem + 1.22vw, 2.66rem);
-  --step-4:  clamp(2.44rem, 2.04rem + 2.00vw, 3.55rem);
-  --step-5:  clamp(3.05rem, 2.41rem + 3.20vw, 4.74rem);
-  --step-6:  clamp(3.81rem, 2.80rem + 5.05vw, 6.31rem);
-  --step-7:  clamp(4.77rem, 3.20rem + 7.85vw, 8.41rem);
+  --step-4:  clamp(1.95rem, 1.62rem + 1.65vw, 3.55rem);
+  --step-5:  clamp(2.25rem, 1.78rem + 2.35vw, 4.74rem);
+  --step-6:  clamp(2.60rem, 1.90rem + 3.50vw, 6.31rem);
+  --step-7:  clamp(3.10rem, 2.10rem + 5.00vw, 8.41rem);
 
   /* Interlignage et interlettrage par role */
   --lh-display:    0.98;
