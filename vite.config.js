@@ -1,15 +1,7 @@
 import { defineConfig } from 'vite';
-import { resolve } from 'path';
 
+// Landing page unique. Un seul point d'entree, un seul document.
 export default defineConfig({
-  build: {
-    rollupOptions: {
-      input: {
-        main: resolve(__dirname, 'index.html'),
-        projets: resolve(__dirname, 'projets.html'),
-        contact: resolve(__dirname, 'contact.html'),
-        about: resolve(__dirname, 'about.html'),
-      },
-    },
-  },
+  server: { port: 5190, open: false },
+  build: { target: 'es2022', cssMinify: 'lightningcss' },
 });

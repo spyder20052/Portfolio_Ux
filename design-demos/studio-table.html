@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Direction B - Table de travail</title>
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #eeeae1;
+      --sheet: #faf8f2;
+      --ink: #171714;
+      --muted: #69665f;
+      --line: rgba(23, 23, 20, .18);
+      --accent: #e85d25;
+      --display: "Clash Display", Arial, sans-serif;
+      --body: "Satoshi", Arial, sans-serif;
+      --ease: cubic-bezier(.16, 1, .3, 1);
+      --gutter: clamp(18px, 3.2vw, 52px);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--paper); color: var(--ink); scroll-behavior: auto; }
+    body { margin: 0; min-width: 320px; overflow-x: hidden; font-family: var(--body); font-size: 15px; background: var(--paper); }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; width: 100%; }
+    ::selection { color: var(--sheet); background: var(--accent); }
+    .shell { width: min(100%, 1600px); margin-inline: auto; padding-inline: var(--gutter); }
+    .eyebrow { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .quiet { color: var(--muted); }
+
+    .nav { position: fixed; inset: 0 0 auto; z-index: 30; height: 66px; display: flex; align-items: center; justify-content: space-between; padding-inline: var(--gutter); border-bottom: 1px solid transparent; mix-blend-mode: multiply; }
+    .brand { font-family: var(--display); font-size: 19px; font-weight: 600; letter-spacing: -.04em; }
+    .nav-links { display: flex; align-items: center; gap: clamp(22px, 3vw, 44px); font-size: 13px; }
+    .nav-links a { position: relative; }
+    .nav-links a::before { content: ""; position: absolute; left: 0; bottom: -5px; width: 100%; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .35s var(--ease); }
+    .nav-links a:hover::before, .nav-links a:focus-visible::before { transform: scaleX(1); transform-origin: left; }
+    .nav-links .contact-link { color: var(--accent); }
+
+    .hero { position: relative; min-height: 100dvh; padding-top: 66px; overflow: hidden; }
+    .hero-grid { min-height: calc(100dvh - 66px); display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; align-items: center; padding-block: clamp(34px, 6vh, 72px); }
+    .hero-copy { grid-column: 1 / 7; position: relative; z-index: 4; }
+    .hero-name { display: flex; gap: 12px; align-items: center; margin-bottom: clamp(24px, 5vh, 54px); }
+    .hero-name::before { content: ""; width: 30px; height: 2px; background: var(--accent); }
+    .hero-title { margin: 0; font-family: var(--display); font-size: clamp(76px, 10.8vw, 164px); font-weight: 600; line-height: .79; letter-spacing: -.075em; text-transform: uppercase; cursor: default; }
+    .hero-title .line { display: block; width: max-content; overflow: hidden; padding: .06em .08em .12em 0; }
+    .hero-title .line:last-child { margin-left: clamp(28px, 6vw, 90px); color: var(--accent); font-weight: 400; font-style: italic; }
+    .hero-title .char { display: inline-block; will-change: transform; }
+    .hero-bottom { display: grid; grid-template-columns: minmax(220px, 360px) auto; gap: 36px; align-items: end; margin-top: clamp(34px, 6vh, 70px); }
+    .hero-bottom p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+    .hero-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 13px; font-size: 13px; }
+    .hero-actions a { border-bottom: 1px solid currentColor; }
+    .hero-actions a:first-child { color: var(--accent); }
+
+    .desk { grid-column: 7 / 13; position: relative; height: min(77dvh, 760px); perspective: 1300px; transform-style: preserve-3d; }
+    .desk::before { content: ""; position: absolute; inset: 8% 4% 4% 0; border: 1px solid var(--line); transform: rotate(-2deg); }
+    .sheet { position: absolute; overflow: hidden; background: var(--sheet); box-shadow: 0 22px 54px rgba(54, 42, 28, .13); transform-style: preserve-3d; will-change: transform; }
+    .sheet img { height: 100%; object-fit: cover; }
+    .sheet-project-a { width: 57%; aspect-ratio: 4 / 3; top: 4%; right: 2%; transform: rotate(6deg) translateZ(8px); }
+    .sheet-project-b { width: 52%; aspect-ratio: 4 / 3; left: 0; bottom: 2%; transform: rotate(-5deg) translateZ(24px); }
+    .sheet-portrait { width: 49%; height: 72%; top: 13%; left: 27%; z-index: 3; transform: rotate(1.5deg) translateZ(56px); }
+    .sheet-portrait > img, .portrait-reveal { position: absolute; inset: 0; height: 100%; object-fit: cover; object-position: center 32%; }
+    .portrait-reveal { background: url('/profil2.webp') center 34% / cover no-repeat; clip-path: circle(0 at 50% 50%); will-change: clip-path; }
+    .sheet-label { position: absolute; inset: auto 12px 10px; z-index: 3; display: flex; justify-content: space-between; color: #111; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+    .desk-note { position: absolute; z-index: 7; right: 0; bottom: 10%; padding: 11px 13px; background: var(--accent); color: #fff; font-size: 11px; letter-spacing: .09em; text-transform: uppercase; transform: rotate(3deg); }
+
+    .section { position: relative; padding-block: clamp(100px, 13vw, 190px); }
+    .section-head { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; align-items: end; margin-bottom: clamp(70px, 9vw, 130px); }
+    .section-title { grid-column: 1 / 9; margin: 0; font-family: var(--display); font-size: clamp(50px, 7.7vw, 116px); font-weight: 500; line-height: .88; letter-spacing: -.06em; }
+    .section-head p { grid-column: 10 / 13; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+    .origin { background: var(--sheet); }
+    .origin-layout { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; align-items: stretch; }
+    .origin-photo { grid-column: 1 / 6; position: relative; min-height: 680px; overflow: hidden; background: #ccc; }
+    .origin-photo img { height: 100%; object-fit: cover; object-position: center 22%; filter: grayscale(.18); }
+    .origin-photo figcaption { position: absolute; left: 14px; right: 14px; bottom: 12px; display: flex; justify-content: space-between; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+    .story-sheet { grid-column: 7 / 13; position: relative; padding: clamp(28px, 5vw, 76px); border: 1px solid var(--line); background: var(--paper); transform: rotate(.8deg); }
+    .story-sheet::after { content: ""; position: absolute; right: 7%; top: -16px; width: 90px; height: 32px; background: rgba(223, 213, 191, .72); transform: rotate(3deg); }
+    .story-list { margin: clamp(48px, 7vw, 96px) 0 0; padding: 0; list-style: none; }
+    .story-list li { display: grid; grid-template-columns: 62px 1fr; gap: 24px; padding-block: 22px; border-top: 1px solid var(--line); }
+    .story-list span { color: var(--accent); font-size: 11px; font-weight: 700; }
+    .story-list p { margin: 0; max-width: 46ch; font-size: 14px; line-height: 1.55; }
+
+    .projects { overflow: hidden; }
+    .project { min-height: 88dvh; display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; align-items: center; padding-block: 72px; }
+    .project-visual { grid-column: 1 / 9; position: relative; overflow: hidden; background: #ddd; box-shadow: 0 18px 58px rgba(51, 43, 31, .11); transform: rotate(-1.25deg); transition: transform .55s var(--ease), box-shadow .55s var(--ease); }
+    .project-visual img { aspect-ratio: 16 / 10; object-fit: cover; transform: scale(1.035); will-change: transform; }
+    .project:hover .project-visual { transform: rotate(0) translateY(-10px); box-shadow: 0 34px 80px rgba(51, 43, 31, .16); }
+    .project-info { grid-column: 10 / 13; align-self: end; padding-bottom: 20px; }
+    .project-index { color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+    .project-info h3 { margin: 14px 0 0; font-family: var(--display); font-size: clamp(42px, 5vw, 78px); font-weight: 500; letter-spacing: -.055em; }
+    .project-info p { margin: 18px 0 0; color: var(--muted); font-size: 13px; line-height: 1.58; }
+    .project-info a { display: inline-block; margin-top: 25px; padding-bottom: 4px; border-bottom: 1px solid currentColor; font-size: 13px; }
+    .project:nth-of-type(even) .project-visual { grid-column: 5 / 13; transform: rotate(1.25deg); }
+    .project:nth-of-type(even) .project-info { grid-column: 1 / 4; grid-row: 1; }
+    .project:nth-of-type(even):hover .project-visual { transform: rotate(0) translateY(-10px); }
+
+    .skills { background: var(--ink); color: var(--sheet); }
+    .skills .quiet, .skills .section-head p { color: #98968f; }
+    .skills-list { margin-left: auto; width: min(980px, 100%); }
+    .skill { display: grid; grid-template-columns: minmax(190px, 1fr) 80px 2fr; align-items: center; gap: 24px; padding-block: 21px; border-top: 1px solid rgba(255,255,255,.15); }
+    .skill h3 { margin: 0; font-size: 14px; font-weight: 500; }
+    .skill strong { font-family: var(--display); font-size: 27px; font-weight: 500; }
+    .marks { display: grid; grid-template-columns: repeat(20, 1fr); gap: 4px; }
+    .marks i { height: 18px; border-left: 1px solid rgba(255,255,255,.22); transform: scaleY(.15); transform-origin: bottom; }
+    .marks i.on { border-color: var(--accent); }
+
+    .contact { min-height: 88dvh; display: grid; align-items: center; overflow: hidden; }
+    .contact-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; align-items: end; }
+    .contact h2 { grid-column: 1 / 10; margin: 0; font-family: var(--display); font-size: clamp(66px, 11vw, 166px); font-weight: 600; line-height: .8; letter-spacing: -.075em; text-transform: uppercase; }
+    .contact h2 em { display: block; margin-left: .35em; color: var(--accent); font-weight: 400; }
+    .contact-aside { grid-column: 10 / 13; padding-bottom: 10px; }
+    .contact-aside p { color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .contact-aside a { display: inline-block; margin-top: 22px; padding: 14px 18px; background: var(--ink); color: var(--sheet); font-size: 13px; transition: transform .35s var(--ease), background .35s var(--ease); }
+    .contact-aside a:hover { transform: translateY(-4px); background: var(--accent); }
+
+    @media (max-width: 900px) {
+      .nav-links a:not(.contact-link) { display: none; }
+      .hero-grid { grid-template-columns: 1fr; align-content: center; }
+      .hero-copy, .desk { grid-column: 1; }
+      .hero-copy { z-index: 8; }
+      .desk { position: absolute; inset: 90px 0 20px 36%; height: auto; opacity: .68; }
+      .hero-title { font-size: clamp(70px, 18vw, 128px); }
+      .hero-bottom { grid-template-columns: 1fr; }
+      .section-head, .origin-layout, .contact-grid { grid-template-columns: 1fr; }
+      .section-title, .section-head p, .origin-photo, .story-sheet, .contact h2, .contact-aside { grid-column: 1; }
+      .section-head p { max-width: 42ch; margin-top: 24px; }
+      .origin-photo { min-height: 56dvh; }
+      .story-sheet { margin-top: 44px; }
+      .project, .project:nth-of-type(even) { min-height: auto; display: flex; flex-direction: column; padding-block: 64px; }
+      .project-visual, .project-info, .project:nth-of-type(even) .project-visual, .project:nth-of-type(even) .project-info { width: 100%; }
+      .project-info { padding-top: 24px; }
+      .skill { grid-template-columns: 1fr auto; }
+      .marks { grid-column: 1 / -1; }
+      .contact-aside { margin-top: 38px; }
+    }
+
+    @media (max-width: 560px) {
+      .nav { height: 60px; }
+      .hero { padding-top: 60px; }
+      .hero-name { margin-bottom: 28px; }
+      .hero-title { font-size: clamp(62px, 20vw, 91px); }
+      .hero-title .line:last-child { margin-left: 18px; }
+      .desk { left: 22%; }
+      .hero-bottom { margin-top: 28px; gap: 20px; }
+      .story-list li { grid-template-columns: 44px 1fr; gap: 14px; }
+      .origin-photo { min-height: 64dvh; }
+      .contact h2 { font-size: clamp(58px, 19vw, 94px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; transition-duration: .001ms !important; }
+      .hero-title .char, .marks i { transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav" aria-label="Navigation principale">
+    <a class="brand" href="#top">kspynel.</a>
+    <div class="nav-links">
+      <a href="#projets">Projets</a>
+      <a href="#origine">Histoire</a>
+      <a class="contact-link" href="#contact">Écrire à Spynel</a>
+    </div>
+  </nav>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-grid shell">
+        <div class="hero-copy">
+          <div class="hero-name eyebrow" data-intro>Spynel Kouton, Cotonou</div>
+          <h1 class="hero-title" data-desk-title>
+            <span class="line">Design</span>
+            <span class="line">en cours</span>
+          </h1>
+          <div class="hero-bottom" data-intro>
+            <p>Je donne une forme claire aux idées, puis je les rends utilisables, visibles et mémorables.</p>
+            <div class="hero-actions">
+              <a href="#projets">Voir le travail</a>
+              <a href="#origine">Lire mon histoire</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="desk" data-desk aria-label="Sélection de travaux de Spynel">
+          <figure class="sheet sheet-project-a" data-sheet>
+            <img src="/assets/projects/snaki/hero.webp" alt="Identité visuelle Snaki">
+          </figure>
+          <figure class="sheet sheet-project-b" data-sheet>
+            <img src="/assets/projects/visual-1/gallery-01.webp" alt="Interface du projet Vintage">
+          </figure>
+          <figure class="sheet sheet-portrait" data-sheet data-portrait>
+            <img src="/profil.webp" alt="Portrait de Spynel Kouton">
+            <div class="portrait-reveal" aria-hidden="true"></div>
+            <figcaption class="sheet-label"><span>Portrait 001</span><span>Survole</span></figcaption>
+          </figure>
+          <span class="desk-note">Du premier flyer au produit</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section origin" id="origine">
+      <header class="section-head shell">
+        <h2 class="section-title" data-title>Ce n'était pas un plan.<br>C'était une envie.</h2>
+        <p data-reveal>Une passion commencée en classe de 5e, devenue pratique, métier et transmission.</p>
+      </header>
+      <div class="origin-layout shell">
+        <figure class="origin-photo" data-photo>
+          <img src="/profil1.webp" alt="Spynel Kouton dans son parcours créatif">
+          <figcaption><span>Autodidacte</span><span>Toujours en apprentissage</span></figcaption>
+        </figure>
+        <article class="story-sheet" data-story>
+          <p class="eyebrow quiet">Notes de parcours</p>
+          <ol class="story-list">
+            <li><span>01</span><p>En cinquième, je crée cartes, invitations et flyers sur PixelLab avec un vieux Android.</p></li>
+            <li><span>02</span><p>Mes camarades paient leurs visuels personnalisés, puis certains me demandent de les former.</p></li>
+            <li><span>03</span><p>YouTube devient mon école. J'y apprends seul, effet après effet, outil après outil.</p></li>
+            <li><span>04</span><p>Après le bac, les stages confrontent ma pratique à de vrais projets et de vrais clients.</p></li>
+            <li><span>05</span><p>Aujourd'hui, je signe des contrats, collabore et transmets encore ce que j'apprends.</p></li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <section class="section projects" id="projets">
+      <header class="section-head shell">
+        <h2 class="section-title" data-title>Les idées quittent<br>la table.</h2>
+        <p data-reveal>Chaque projet montre une compétence dans son contexte, pas une simple image isolée.</p>
+      </header>
+
+      <article class="project shell" data-project>
+        <a class="project-visual" href="/projets.html" aria-label="Voir le projet Vintage">
+          <img src="/assets/projects/visual-1/gallery-01.webp" alt="Interface de la marketplace Vintage">
+        </a>
+        <div class="project-info" data-reveal>
+          <span class="project-index">01 / Produit</span>
+          <h3>Vintage</h3>
+          <p>Structurer une marketplace locale pour rendre l'achat et la revente plus simples.</p>
+          <a href="/projets.html">Voir le cas</a>
+        </div>
+      </article>
+
+      <article class="project shell" data-project>
+        <a class="project-visual" href="/projets.html" aria-label="Voir le projet Snaki">
+          <img src="/assets/projects/snaki/hero.webp" alt="Identité visuelle Snaki">
+        </a>
+        <div class="project-info" data-reveal>
+          <span class="project-index">02 / Marque</span>
+          <h3>Snaki</h3>
+          <p>Construire une identité gourmande, immédiate et assez forte pour vivre sur chaque support.</p>
+          <a href="/projets.html">Voir le cas</a>
+        </div>
+      </article>
+
+      <article class="project shell" data-project>
+        <a class="project-visual" href="/projets.html" aria-label="Voir le projet ArbitraChain">
+          <img src="/assets/projects/arbitra/gallery-03.webp" alt="Dashboard du projet ArbitraChain">
+        </a>
+        <div class="project-info" data-reveal>
+          <span class="project-index">03 / Interface</span>
+          <h3>Arbitra</h3>
+          <p>Hiérarchiser une matière technique dense et préserver la vitesse de lecture.</p>
+          <a href="/projets.html">Voir le cas</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="section skills">
+      <header class="section-head shell">
+        <h2 class="section-title" data-title>Ce que je mets<br>sur la table.</h2>
+        <p>Des niveaux issus de ma pratique réelle. Vingt marques de cinq points évitent tout arrondi trompeur.</p>
+      </header>
+      <div class="skills-list shell">
+        <article class="skill" data-level="90"><h3>Design UI/UX</h3><strong>90%</strong><div class="marks"></div></article>
+        <article class="skill" data-level="90"><h3>Graphisme</h3><strong>90%</strong><div class="marks"></div></article>
+        <article class="skill" data-level="85"><h3>Branding</h3><strong>85%</strong><div class="marks"></div></article>
+        <article class="skill" data-level="80"><h3>Développement frontend</h3><strong>80%</strong><div class="marks"></div></article>
+        <article class="skill" data-level="70"><h3>Développement backend</h3><strong>70%</strong><div class="marks"></div></article>
+      </div>
+    </section>
+
+    <section class="section contact" id="contact">
+      <div class="contact-grid shell">
+        <h2 data-title>On pose<br><em>la suite?</em></h2>
+        <div class="contact-aside" data-reveal>
+          <p>Identité, interface ou expérience web. Commençons par le problème que le projet doit résoudre.</p>
+          <a href="mailto:contact@spynelkouton.me">Écrire à Spynel</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { gsap } from 'gsap';
+    import { ScrollTrigger } from 'gsap/ScrollTrigger';
+    gsap.registerPlugin(ScrollTrigger);
+
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fine = matchMedia('(pointer: fine)').matches;
+    const title = document.querySelector('[data-desk-title]');
+
+    title.querySelectorAll('.line').forEach((line) => {
+      line.innerHTML = [...line.textContent].map((char) => `<span class="char">${char === ' ' ? '&nbsp;' : char}</span>`).join('');
+    });
+    document.querySelectorAll('.skill').forEach((skill) => {
+      const active = Math.round(Number(skill.dataset.level) / 5);
+      skill.querySelector('.marks').innerHTML = Array.from({ length: 20 }, (_, index) => `<i class="${index < active ? 'on' : ''}"></i>`).join('');
+    });
+
+    if (!reduce) {
+      gsap.timeline({ defaults: { ease: 'expo.out' } })
+        .from('.nav', { y: -18, autoAlpha: 0, duration: .55 })
+        .from('[data-intro]', { y: 20, autoAlpha: 0, duration: .62, stagger: .08 }, .08)
+        .from('.hero-title .char', { yPercent: 118, rotation: 4, duration: .82, stagger: .026 }, .12)
+        .from('.sheet-project-a', { x: 160, y: -90, rotation: 18, autoAlpha: 0, duration: .92 }, .18)
+        .from('.sheet-project-b', { x: -140, y: 110, rotation: -18, autoAlpha: 0, duration: .92 }, .25)
+        .from('.sheet-portrait', { y: 120, rotation: -4, autoAlpha: 0, duration: .92 }, .34)
+        .from('.desk-note', { x: 35, autoAlpha: 0, duration: .55 }, .65);
+
+      document.querySelectorAll('[data-title]').forEach((element) => {
+        gsap.from(element, { y: 54, autoAlpha: 0, duration: .86, ease: 'expo.out', scrollTrigger: { trigger: element, start: 'top 82%', once: true } });
+      });
+      document.querySelectorAll('[data-reveal], .story-list li').forEach((element) => {
+        gsap.from(element, { y: 22, autoAlpha: 0, duration: .66, ease: 'expo.out', scrollTrigger: { trigger: element, start: 'top 87%', once: true } });
+      });
+      gsap.from('[data-photo]', { xPercent: -12, rotation: -2, autoAlpha: 0, duration: .95, ease: 'expo.out', scrollTrigger: { trigger: '[data-photo]', start: 'top 78%', once: true } });
+      gsap.from('[data-story]', { xPercent: 12, rotation: 4, autoAlpha: 0, duration: .95, ease: 'expo.out', scrollTrigger: { trigger: '[data-story]', start: 'top 78%', once: true } });
+
+      document.querySelectorAll('[data-project]').forEach((project, index) => {
+        const visual = project.querySelector('.project-visual');
+        const image = project.querySelector('img');
+        gsap.from(visual, { xPercent: index % 2 ? 10 : -10, rotation: index % 2 ? 4 : -4, autoAlpha: 0, duration: .92, ease: 'expo.out', scrollTrigger: { trigger: project, start: 'top 78%', once: true } });
+        gsap.fromTo(image, { yPercent: -3 }, { yPercent: 3, ease: 'none', scrollTrigger: { trigger: project, start: 'top bottom', end: 'bottom top', scrub: .3 } });
+      });
+      document.querySelectorAll('.skill').forEach((skill) => {
+        gsap.from(skill.querySelectorAll('.marks i'), { scaleY: .08, autoAlpha: .25, duration: .42, stagger: .018, ease: 'expo.out', scrollTrigger: { trigger: skill, start: 'top 85%', once: true } });
+      });
+    }
+
+    if (fine && !reduce) {
+      const desk = document.querySelector('[data-desk]');
+      const xTilt = gsap.quickTo(desk, 'rotationY', { duration: .55, ease: 'power3.out' });
+      const yTilt = gsap.quickTo(desk, 'rotationX', { duration: .55, ease: 'power3.out' });
+      desk.addEventListener('pointermove', (event) => {
+        const rect = desk.getBoundingClientRect();
+        xTilt(((event.clientX - rect.left) / rect.width - .5) * 6);
+        yTilt(((event.clientY - rect.top) / rect.height - .5) * -5);
+      });
+      desk.addEventListener('pointerleave', () => { xTilt(0); yTilt(0); });
+
+      const portrait = document.querySelector('[data-portrait]');
+      const reveal = portrait.querySelector('.portrait-reveal');
+      portrait.addEventListener('pointermove', (event) => {
+        const rect = portrait.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width * 100;
+        const y = (event.clientY - rect.top) / rect.height * 100;
+        gsap.to(reveal, { clipPath: `circle(25% at ${x}% ${y}%)`, duration: .35, ease: 'power3.out', overwrite: 'auto' });
+      });
+      portrait.addEventListener('pointerleave', () => gsap.to(reveal, { clipPath: 'circle(0% at 50% 50%)', duration: .28, ease: 'power2.in', overwrite: 'auto' }));
+
+      const movers = [...title.querySelectorAll('.char')].map((char) => ({
+        char,
+        y: gsap.quickTo(char, 'y', { duration: .3, ease: 'power3.out' }),
+        r: gsap.quickTo(char, 'rotation', { duration: .3, ease: 'power3.out' })
+      }));
+      title.addEventListener('pointermove', (event) => {
+        movers.forEach(({ char, y, r }) => {
+          const rect = char.getBoundingClientRect();
+          const distance = Math.abs(rect.left + rect.width / 2 - event.clientX);
+          const force = Math.max(0, 1 - distance / 105);
+          y(-18 * force);
+          r((rect.left < event.clientX ? -1 : 1) * force * 2.5);
+        });
+      });
+      title.addEventListener('pointerleave', () => movers.forEach(({ y, r }) => { y(0); r(0); }));
+    }
+
+    addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
+  </script>
+</body>
+</html>

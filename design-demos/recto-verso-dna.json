@@ -1,0 +1,224 @@
+{
+  "meta": {
+    "name": "Spynel - Recto Verso",
+    "description": "Une feuille, deux faces. Le recto (papier, orange) pour ce qui se voit : le design. Le verso (nuit, lime) pour ce qui fait marcher : le code. Meme grain, memes bords dechires, memes polices.",
+    "source_references": [
+      "https://www.tonemaki.com/ (mesure le 04/09/2026 : police custom variable unique, palette via variables CSS, bords dechires entre sections, grain, marquees, GSAP + ScrollTrigger)",
+      "Palette historique de la branche main : lime #c8f135",
+      "Parcours de Spynel : premieres commandes de cartes de visite recto-verso en cinquieme, PixelLab sur Android"
+    ],
+    "created_at": "2026-09-04",
+    "demo": "design-demos/recto-verso.html",
+    "screenshots": "design-demos/screenshots/rv-*.png",
+    "version": "2 (04/09/2026, apres lecture du code source de tonemaki.com)"
+  },
+  "reference_measured": {
+    "tonemaki": {
+      "font": "Tonemaki (woff variable, poids 50 a 900), une seule famille pour tout, titres en capitales 160px / 700 / interlettrage -2.88px",
+      "colors": {
+        "makibeige": "#fffbea",
+        "makibeige-soft": "#dad6c8",
+        "makibeige-3": "#bbbaad",
+        "darkmaki": "#141414",
+        "makirange": "#ff7145",
+        "makirange-graphic": "#fa3c23",
+        "makiwasabi": "#50ff6c",
+        "makiwasabi2": "#75ff9c",
+        "pinkmaki": "#ff7575",
+        "makiteal": "#103729"
+      },
+      "devices": [
+        "bord dechire a chaque changement de fond",
+        "logo en sticker tourne",
+        "grain et poussiere sur les fonds",
+        "tuiles arrondies 24px avec objet 3D",
+        "marquee de marques",
+        "GSAP ScrollTrigger, Splide, Lottie, Spline, p5"
+      ],
+      "mechanics_read_in_source": {
+        "titles": "SplitText par lettre ; survol : font-variation wght 900 vers 87, couleur aleatoire parmi #0AE448 #FFFF55 #FDAA48 #FF7575, rotation aleatoire -10 a 10 deg, scale 1.3, 0.2 s power2.out ; clic : vague par groupes de 5 lettres ; le H1 relance la vague toutes les 7 s ; largeur de chaque lettre figee pour eviter les sauts",
+        "background": "p5.js : grille de points colores (palette complete), taille en sinus^5, derive en vagues de 30 % de la largeur, 10 images/s, fondu 6 s au chargement, boucle seulement pendant mousemove/scroll puis stop apres 600 ms",
+        "cursors": "fleche pixel par defaut, main pixel sur les liens, main ouverte/fermee pour le drag ; barre de defilement custom (fond sombre, pouce beige borde, orange au survol, vert au clic)",
+        "logo": "tampon a contour pointille, glissable avec inertie, tourne pendant le drag, revient en elastic.out apres 10 s, orange au survol",
+        "buttons": "transition all .2s ; pilule qui devient rectangle arrondi au survol, graisse 777 vers 222, fond sombre + texte creme + bord vert ; etiquettes carrees qui deviennent pointillees et orange",
+        "marquee": "GSAP x wrap, pause au survol, glissable avec inertie, reprise automatique",
+        "dividers": "SVG viewBox 0 0 1200 120 en courbes de Bezier, fill currentColor de la section precedente, preserveAspectRatio none, hauteur 1rem, variantes etirees (200 %, 300 %) et retournees",
+        "reveals": "mask-left/right : l image glisse depuis le cote dans son cadre ; slide-top : y 30 % vers 0 ; toggleActions play reverse play reverse",
+        "counters": "number-tag : compte de 0 a la valeur en circ.out a 80 % du viewport, se remet a zero en remontant",
+        "dock": "logos outils : survol scale 2, voisins 1.5, power2.out .3 s",
+        "clock": "p5 : horloge a lettres sur le cadran (12 lettres), heure de Lisbonne, clic change la phrase",
+        "misc": "selection verte, focus pointille, giant wordmark coupe par le footer, dropdown Help a contour orange, videos jouees au survol, Spline 3D dans le hero, Lottie/Rive pour les icones"
+      }
+    }
+  },
+  "design_system": {
+    "color": {
+      "palette_type": "deux fonds, deux accents, chaque accent a une valeur surface et une valeur texte",
+      "grounds": {
+        "paper": "#F7F2DF",
+        "beige": "#EAE3CB",
+        "sable": "#DCD2B0",
+        "night": "#141410",
+        "night-2": "#1D1D17"
+      },
+      "text": {
+        "ink": "#17160F",
+        "cream": "#F4EFDD",
+        "mute-paper": "#5F5B4C",
+        "mute-night": "#A8A491"
+      },
+      "accents": {
+        "orange": {
+          "surface": "#FF6A3D",
+          "text_on_paper": "#C93A15",
+          "role": "le recto, le design"
+        },
+        "lime": {
+          "surface": "#C8F135",
+          "text_on_paper": "#4F6800",
+          "role": "le verso, le code, couleur historique"
+        }
+      },
+      "contrast_checked": {
+        "ink/paper": 16.2,
+        "cream/night": 16.0,
+        "lime/night": 14.2,
+        "orange/night": 6.5,
+        "orange-ink/paper": 4.57,
+        "lime-ink/paper": 5.65,
+        "ink/lime button": 13.9,
+        "ink/orange button": 6.4,
+        "banned": "cream sur orange (2.5), orange surface en texte sur papier (2.5)"
+      },
+      "face_rule": "Une section declare data-face (paper, beige, night, night-2). Le commutateur Recto/Verso echange paper<->night et beige<->night-2 sur toute la page, sans autre CSS."
+    },
+    "typography": {
+      "font_families": {
+        "display": "Unbounded 700 a 900, capitales, interlettrage -0.02em, interlignage 0.96",
+        "body": "Bricolage Grotesque 400 a 700, taille optique automatique",
+        "mono": "Martian Mono wdth 87.5, capitales, interlettrage 0.06 a 0.08em, la voix du verso (annees, roles, stack)"
+      },
+      "type_scale": {
+        "hero": "clamp(2.35rem, 5.7vw, 5.9rem), 2 lignes maximum sur desktop",
+        "section": "clamp(2.1rem, 4.7vw, 4.6rem)",
+        "contact": "clamp(2.6rem, 7.4vw, 7.6rem)",
+        "card_title": "clamp(1.25rem, 2.6vw, 2.3rem)",
+        "body": "17px / 1.5, lead clamp(1.02rem, 1.25vw, 1.2rem)",
+        "mono_label": "10.5 a 12px"
+      }
+    },
+    "shape": {
+      "radius": "22px tuiles, cartes, tranches et portraits ; boutons en pilule au repos, 12px au survol ; etiquettes 4px au repos, 12px pointillees au survol ; tampons 2px a contour pointille"
+    },
+    "layout": {
+      "shell": "1520px",
+      "gutter": "clamp(18px, 4vw, 72px)",
+      "section_padding": "clamp(96px, 13vw, 176px)",
+      "bento": "4 colonnes, rangees 300px, grid-auto-flow dense, 6 tuiles = 12 cellules sans trou"
+    },
+    "texture": {
+      "dust": "canvas fixe z 65 au-dessus du contenu, 8 couleurs de la palette, alpha .42, taille .2 a 1.9 px, 11 images/s pendant l interaction seulement",
+      "tears": "3 masques SVG (viewBox 1200x120, courbes de Bezier) generes avec graine fixe 20260904, appliques en mask-image sur un pseudo-element de 20 px colore comme la section",
+      "stamps": "fond papier, contour pointille 3 px inset 7 px, rotation -3 deg (logo, etiquettes de tuiles, portrait)"
+    },
+    "motion": {
+      "engine": "GSAP 3.13 (core, ScrollTrigger, Draggable, InertiaPlugin) + canvas 2D natif pour la poussiere et l horloge, matchMedia pour le mouvement reduit et la largeur",
+      "easing": "expo.out pour les arrivees, sine.inOut pour la respiration, none pour le scrub",
+      "inventory": [
+        {
+          "move": "Titres vivants (toutes les grandes capitales) : chaque lettre grossit, s allege (wght 800 vers 300), tourne et prend une couleur au survol ; clic ou toutes les 8 s sur le H1 : la vague traverse le titre",
+          "function": "la typographie variable est le materiau du site ; feedback immediat"
+        },
+        {
+          "move": "Poussiere vivante : canvas fixe de points colores qui ondulent quand tu bouges la souris ou la page, immobiles sinon",
+          "function": "fond dynamique sans cout quand personne n interagit"
+        },
+        {
+          "move": "Dechirure du hero suit le pointeur, portrait photo devient portrait pixel ; respiration lente sur tactile",
+          "function": "apercu des deux faces"
+        },
+        {
+          "move": "Tampon kspynel. glissable avec inertie, tourne dans la main, revient en elastique apres 4 s",
+          "function": "jouet de marque, retour a l accueil au clic"
+        },
+        {
+          "move": "Marquee des clients : boucle sans couture, pause au survol, glissable avec inertie",
+          "function": "etendue reelle des collaborations"
+        },
+        {
+          "move": "Compteurs 20 / 14 / 2 qui montent a l arrivee et se remettent a zero en remontant",
+          "function": "preuves chiffrees, reversibles"
+        },
+        {
+          "move": "Tuiles : le visuel glisse depuis la gauche ou la droite dans sa tuile ; textes et cartes montent, redescendent quand on remonte",
+          "function": "arrivees reversibles, hierarchie"
+        },
+        {
+          "move": "Boutons : pilule vers rectangle, graisse 600 vers 450, fond inverse, bord pointille ; etiquettes carrees vers arrondies pointillees",
+          "function": "chaque element cliquable change de forme, pas seulement de couleur"
+        },
+        {
+          "move": "Carte de visite epinglee qui se retourne au scroll",
+          "function": "recit recto puis verso"
+        },
+        {
+          "move": "Dock des outils : l icone survolee x2, ses voisines x1.5",
+          "function": "feedback, lisibilite des logos"
+        },
+        {
+          "move": "Accordeon horizontal au survol et au focus",
+          "function": "une tranche par produit"
+        },
+        {
+          "move": "Parcours en panoramique epingle",
+          "function": "le temps avance a l horizontale"
+        },
+        {
+          "move": "Horloge canvas a l heure de Cotonou avec 12 lettres sur le cadran, clic change la phrase",
+          "function": "creneaux en heure locale, clin d oeil"
+        },
+        {
+          "move": "Rideau dechire du commutateur Recto/Verso",
+          "function": "transition d etat visible"
+        },
+        {
+          "move": "Curseurs : fleche pixel, main qui pointe, main ouverte/fermee au drag, pouce leve sur le bouton principal",
+          "function": "materialite du geste, comme Tonemaki"
+        }
+      ],
+      "reduced_motion": "aucun pin, carte statique en deux blocs, parcours en scroll-snap natif, marquee et vague arretes, poussiere figee, compteurs a leur valeur finale, dechirure fixe a 58 %"
+    }
+  },
+  "design_style": {
+    "metaphor": "La carte de visite recto-verso, premier travail paye de Spynel",
+    "mood": [
+      "franc",
+      "joueur",
+      "precis",
+      "vivant"
+    ],
+    "signature": "La dechirure entre les deux faces et le portrait qui se pixelise",
+    "copy_voice": "Personnel, direct, en francais, verbes concrets, pas de vocabulaire IA, pas de tiret cadratin",
+    "headlines": [
+      "Recto, je dessine. Verso, je code.",
+      "Recto. Ce qui se voit.",
+      "Une carte, deux faces.",
+      "Verso. Ce qui fait marcher.",
+      "Du telephone au terminal.",
+      "Cafe ou bissap ?"
+    ]
+  },
+  "integration_notes": {
+    "stack": "Le projet est deja sur Vite + GSAP + Lenis : remplacer les CDN par les imports node_modules, decouper le CSS inline en tokens.css / faces.css / components.css",
+    "fonts": "Auto-heberger Unbounded, Bricolage Grotesque et Martian Mono (woff2, font-display swap) au lieu du lien Google Fonts de la demo",
+    "pages": "projets.html reprend le bento en 4 colonnes avec filtre Recto / Verso (design / dev) ; about.html reprend la carte et le parcours ; contact.html reprend Cafe ou bissap",
+    "data": "Ajouter un champ face: 'recto' | 'verso' et un champ tile (couleur de tuile) a chaque projet de projects.js",
+    "open_questions": [
+      "Stack reel de chaque projet dev (aujourd hui seuls les roles de projects.js sont affiches)",
+      "Delai de reponse affiche dans le contact (moins de deux jours) a confirmer",
+      "Outils du dock : Figma est suppose, a confirmer ; Photoshop et Illustrator retires (pas d icone Simple Icons et non confirmes)",
+      "Non transposable sans assets : personnage 3D Spline du hero, icones Lottie/Rive, videos jouees au survol"
+    ],
+    "libraries": "GSAP 3.13 (core, ScrollTrigger, Draggable, InertiaPlugin, tous gratuits depuis 3.13) : remplacer les CDN par npm install gsap@^3.13"
+  }
+}

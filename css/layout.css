@@ -1,0 +1,58 @@
+/* ══════════════════════════════════════════════════════════════════
+ * LAYOUT — la trame commune a toutes les sections.
+ * ══════════════════════════════════════════════════════════════════ */
+
+/* Largeur utile et marges laterales. Un seul endroit qui en decide. */
+.shell {
+  width: min(100%, var(--shell));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.shell--narrow { width: min(100%, var(--shell-narrow)); }
+.shell--full   { width: 100%; padding-inline: 0; }
+
+/* Rythme vertical. Une section = un bloc, une respiration. */
+.section {
+  position: relative;
+  padding-block: var(--section-y);
+  background: var(--bg);
+  color: var(--fg);
+}
+.section--lg  { padding-block: var(--section-y-lg); }
+.section--flush-top    { padding-top: 0; }
+.section--flush-bottom { padding-bottom: 0; }
+.section--viewport { min-height: 100svh; display: grid; align-content: center; }
+
+/* En-tete de section : sur-titre, titre, chapo. */
+.section__head { display: grid; gap: var(--sp-4); max-width: var(--measure); }
+.section__eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: var(--ls-caps);
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+.section__title { font-size: var(--step-4); }
+.section__lead  { font-size: var(--step-1); color: var(--fg-muted); }
+
+/* Grille de 12 colonnes, disponible quand une section en a besoin. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--sp-5);
+}
+@media (max-width: 900px) {
+  .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Piles verticales et rangees, avec l'echelle d'espace. */
+.stack  { display: grid; gap: var(--stack-gap, var(--sp-5)); }
+.row    { display: flex; flex-wrap: wrap; align-items: center; gap: var(--row-gap, var(--sp-3)); }
+.spread { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-5); }
+
+/* Un media qui garde son format sans etre recadre. */
+.media { position: relative; overflow: hidden; border-radius: var(--r-md); background: var(--bg-sunken); }
+.media > img, .media > video { width: 100%; height: 100%; }

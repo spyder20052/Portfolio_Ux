@@ -1,0 +1,236 @@
+{
+  "meta": {
+    "name": "Spynel 2026 - Minimal motion narrative",
+    "description": "Un portfolio épuré dont un seul protagoniste visuel relie l'origine, les projets, les compétences et le contact.",
+    "source_references": [
+      "https://unitedcarriers.com/",
+      "Local portfolio assets",
+      "Personal story supplied by Spynel Kouton"
+    ],
+    "created_at": "2026-08-21"
+  },
+  "design_system": {
+    "color": {
+      "palette_type": "monochromatic neutral with one project-sourced accent",
+      "primary": { "hex": "#10100F", "role": "Primary text and dark surface" },
+      "secondary": { "hex": "#F2F1EC", "role": "Primary light surface and inverse text" },
+      "accent": { "hex": "#3157D5", "role": "Interaction, focus and narrative protagonist" },
+      "neutral": {
+        "scale": ["#10100F", "#2A2A27", "#656560", "#B7B6AF", "#E4E3DD", "#F2F1EC"],
+        "usage": "One cold-neutral family for text, dividers and surfaces"
+      },
+      "semantic": {
+        "success": "#18794E",
+        "warning": "#9A6700",
+        "error": "#C43A31",
+        "info": "#3157D5"
+      },
+      "surface": {
+        "background": "#F2F1EC",
+        "card": "#E8E7E1",
+        "elevated": "#FAF9F5"
+      },
+      "contrast_strategy": "Off-black on off-white or off-white on off-black, with accent used on small high-value areas"
+    },
+    "typography": {
+      "type_scale": {
+        "display": { "size": "clamp(4.8rem, 12vw, 11rem)", "weight": "600", "line_height": "0.82", "tracking": "-0.075em" },
+        "heading_1": { "size": "clamp(3.4rem, 8vw, 8rem)", "weight": "600", "line_height": "0.9", "tracking": "-0.06em" },
+        "heading_2": { "size": "clamp(2.5rem, 5.5vw, 5.5rem)", "weight": "560", "line_height": "0.95", "tracking": "-0.045em" },
+        "heading_3": { "size": "clamp(1.5rem, 2.4vw, 2.4rem)", "weight": "560", "line_height": "1.05", "tracking": "-0.025em" },
+        "body": { "size": "15px", "weight": "420", "line_height": "1.55", "tracking": "-0.01em" },
+        "body_small": { "size": "13px", "weight": "420", "line_height": "1.5", "tracking": "0em" },
+        "caption": { "size": "12px", "weight": "500", "line_height": "1.35", "tracking": "0.02em" },
+        "overline": { "size": "12px", "weight": "600", "line_height": "1.2", "tracking": "0.11em" }
+      },
+      "font_families": {
+        "heading": "Clash Display, Arial, sans-serif",
+        "body": "Satoshi, Arial, sans-serif",
+        "mono": "IBM Plex Mono, ui-monospace, monospace"
+      },
+      "font_style_notes": "Expressive sans display for short titles, compact humanist sans for every secondary text"
+    },
+    "spacing": {
+      "base_unit": "4px",
+      "scale": ["4px", "8px", "12px", "16px", "24px", "32px", "48px", "72px", "112px", "160px"],
+      "content_density": "spacious with compact text blocks",
+      "section_rhythm": "Each section occupies 90 to 120dvh, with one dense proof followed by one quiet reading moment"
+    },
+    "layout": {
+      "grid_system": "12-column fluid editorial grid",
+      "max_content_width": "1600px",
+      "columns": "12 desktop, 6 tablet, 1 mobile",
+      "gutter": "clamp(16px, 2vw, 32px)",
+      "breakpoints": ["600px", "900px", "1200px", "1600px"],
+      "alignment_tendency": "asymmetric with a strict baseline"
+    },
+    "shape": {
+      "border_radius": { "small": "2px", "medium": "4px", "large": "8px", "pill": "999px" },
+      "border_usage": "subtle 1px only where structure requires it",
+      "divider_style": "single low-contrast hairline, never a boxed grid"
+    },
+    "elevation": {
+      "shadow_style": "tinted and directional",
+      "levels": {
+        "low": "0 8px 24px rgb(16 16 15 / 0.08)",
+        "medium": "0 24px 70px rgb(16 16 15 / 0.14)",
+        "high": "0 44px 120px rgb(16 16 15 / 0.2)"
+      },
+      "depth_cues": "overlap, scale and subtle perspective rather than glow"
+    },
+    "iconography": {
+      "style": "minimal geometric glyphs only when functional",
+      "stroke_weight": "1.5px",
+      "size_scale": ["16px", "20px", "24px"],
+      "preferred_set": "Phosphor Icons if icons become necessary"
+    },
+    "motion": {
+      "easing": "expo.out for entrances, power3.inOut for scene movement",
+      "duration_scale": { "micro": "120ms", "normal": "380ms", "macro": "850ms" },
+      "entrance_pattern": "The section protagonist enters first, title second, supporting text last",
+      "exit_pattern": "The protagonist transforms into the next section's first element",
+      "philosophy": "Narrative continuity, responsive feedback and no decorative loops"
+    },
+    "components": {
+      "button_style": "Text link or rectangular action with directional fill, no default pill",
+      "input_style": "Sharp field with visible label and 1px focus border",
+      "card_style": "Cards avoided; images and text grouped by spacing",
+      "navigation_pattern": "Single-line fixed navigation below 72px high",
+      "modal_style": "Full-page panel only for a future case study, no modal in prototypes",
+      "list_style": "Editorial index with sparse dividers and immediate visual response",
+      "component_notes": "Project images remain the visual proof; interface chrome stays quiet"
+    }
+  },
+  "design_style": {
+    "aesthetic": {
+      "mood": ["precise", "alive", "confident", "human", "cinematic"],
+      "visual_metaphor": "A first pixel that grows into finished work",
+      "era_influence": "contemporary editorial web with restrained early-digital references",
+      "genre": "minimal cinematic designer portfolio",
+      "personality_traits": ["curious", "meticulous", "direct", "self-taught", "ambitious"],
+      "adjectives": ["clean", "tactile", "continuous", "purposeful", "memorable"]
+    },
+    "visual_language": {
+      "complexity": "minimal structure with rich transitions",
+      "ornamentation": "none outside the narrative protagonist",
+      "whitespace_usage": "large negative space used to frame one proof at a time",
+      "visual_weight_distribution": "one dominant title or image, never equal competing blocks",
+      "focal_strategy": "progressive reveal around one subject",
+      "contrast_level": "high structural contrast with restrained color",
+      "texture_usage": "project imagery only; no synthetic grain overlay"
+    },
+    "composition": {
+      "hierarchy_method": "scale contrast, spatial isolation and image cropping",
+      "balance_type": "asymmetric controlled",
+      "flow_direction": "top-to-bottom narrative with occasional depth movement",
+      "grouping_strategy": "one idea per viewport and spacing instead of card containers",
+      "negative_space_role": "creates anticipation and provides room for the next visual state"
+    },
+    "imagery": {
+      "photo_treatment": "real images, full color, controlled crop, no AI filter",
+      "illustration_style": "no new illustration; existing project illustration shown only inside its case",
+      "graphic_elements": "single square, image plane or typographic mask depending on direction",
+      "pattern_usage": "none",
+      "image_shape": "rectangular with 2px to 8px radius according to direction"
+    },
+    "interaction_feel": {
+      "feedback_style": "immediate, light and directional",
+      "hover_behavior": "title letters respond to proximity; portraits reveal an alternate image under the pointer",
+      "transition_personality": "fast glide with precise settle",
+      "loading_style": "no loader; first meaningful frame is visible immediately",
+      "microinteraction_density": "low, concentrated on title, portrait and project index"
+    },
+    "brand_voice_in_ui": {
+      "tone": "direct and personal",
+      "formality": "professional without corporate distance",
+      "cta_style": "short imperative",
+      "empty_state_approach": "honest explanation rather than invented content",
+      "error_tone": "plain, helpful and accountable"
+    }
+  },
+  "visual_effects": {
+    "overview": {
+      "effect_intensity": "moderate immersive",
+      "performance_tier": "medium",
+      "fallback_strategy": "static composition with all content visible and no parallax",
+      "primary_technology": "GSAP and ScrollTrigger"
+    },
+    "background_effects": {
+      "type": "none",
+      "description": "Flat neutral surface keeps attention on real work",
+      "technology": "CSS",
+      "params": { "color_palette": ["#10100F", "#F2F1EC"], "speed": "0", "density": "0", "opacity": "1", "blend_mode": "normal" }
+    },
+    "particle_systems": {
+      "enabled": false,
+      "type": "none",
+      "description": "Particles are excluded because they do not support the story",
+      "technology": "none",
+      "params": { "count": "0", "shape": "none", "size_range": "0", "movement_pattern": "none", "color_behavior": "none", "interaction": "none", "spawn_area": "none" }
+    },
+    "3d_elements": {
+      "enabled": true,
+      "type": "project planes",
+      "description": "Real images receive shallow 2.5D perspective and parallax without a WebGL scene",
+      "technology": "CSS 3D transforms plus GSAP",
+      "params": {
+        "renderer": "DOM compositor",
+        "lighting": "existing image lighting only",
+        "camera": "fixed perspective between 1200px and 1800px",
+        "materials": "real image surfaces",
+        "geometry": "rectangular planes",
+        "post_processing": "none",
+        "interaction_model": "pointer tilt limited to 4 degrees"
+      }
+    },
+    "shader_effects": {
+      "enabled": false,
+      "type": "none",
+      "description": "No shader distortion in the prototype stage",
+      "technology": "none",
+      "params": { "uniforms": "none", "vertex_manipulation": "none", "fragment_output": "none", "noise_type": "none", "distortion": "none" }
+    },
+    "scroll_effects": {
+      "parallax": { "enabled": true, "layers": "3", "depth_range": "0.35 to 1.4", "speed_curve": "linear scroll mapping with low scrub lag" },
+      "scroll_triggered_animations": { "enabled": true, "trigger_points": "section top between 78% and 62% viewport", "animation_type": "clip reveal, settle and shared-element movement", "scrub_behavior": "triggered once for text, scrub 0.2 to 0.5 for visual planes" },
+      "scroll_morphing": { "enabled": true, "description": "The same pixel, sheet or typographic shutter becomes the next section's entry device" }
+    },
+    "text_effects": {
+      "type": "split-letter proximity and line reveal",
+      "description": "Large titles respond to pointer proximity while body copy stays still",
+      "technology": "GSAP",
+      "params": { "split_strategy": "by-char for hover, by-line for entrances", "animation_per_unit": "translate and subtle rotation", "stagger": "30ms to 55ms", "effect_style": "directional and restrained" }
+    },
+    "cursor_effects": {
+      "enabled": true,
+      "type": "native cursor proximity response",
+      "description": "The system cursor remains visible; nearby title letters and image masks react",
+      "params": { "shape": "system cursor", "size": "system default", "blend_mode": "normal", "trail": "none", "interaction_zone": "hero title, portrait and project index only" }
+    },
+    "image_effects": {
+      "type": "hover reveal and parallax tilt",
+      "description": "Portrait hover reveals a second real photo; project images gain shallow depth",
+      "technology": "CSS clip-path and GSAP quickTo",
+      "params": { "filter_pipeline": "none", "hover_transform": "translate 8px and rotate under 2 degrees", "reveal_animation": "circular or rectangular clip from pointer position", "distortion_type": "none" }
+    },
+    "glassmorphism_neumorphism": {
+      "enabled": false,
+      "style": "none",
+      "params": { "blur_radius": "0", "transparency": "0", "border_treatment": "none", "shadow_type": "none", "light_source_angle": "none" }
+    },
+    "canvas_drawings": {
+      "enabled": false,
+      "type": "none",
+      "description": "No generative canvas layer",
+      "technology": "none",
+      "params": { "draw_method": "none", "animation_loop": "none", "color_scheme": "none", "responsiveness": "none", "interaction": "none" }
+    },
+    "svg_animations": {
+      "enabled": false,
+      "type": "none",
+      "description": "No decorative path animation",
+      "params": { "animation_method": "none", "path_morphing": "none", "stroke_animation": "none", "filter_effects": "none" }
+    },
+    "composite_notes": "All three directions share content and restraint. Direction A uses the square as protagonist, direction B uses project planes, and direction C uses typographic shutters. Only transform, opacity and clip-path are animated. Reduced-motion disables pointer physics, parallax and scrubbed transformations."
+  }
+}

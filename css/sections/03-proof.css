@@ -1,0 +1,7 @@
+/* 03 — BANDEAU DE PREUVE
+ * Les marques et structures reellement servies. Defile, se met en
+ * pause au survol, se prend a la main.                           */
+.proof { padding-block: var(--sp-7); border-block: var(--stroke) solid var(--line); }
+.proof__label { margin-bottom: var(--sp-5); }
+.proof .marquee__group { font-family: var(--font-display); font-size: var(--step-2); letter-spacing: var(--ls-title); white-space: nowrap; }
+.proof__sep { width: 0.5rem; height: 0.5rem; border-radius: var(--r-full); background: var(--accent); flex: none; }

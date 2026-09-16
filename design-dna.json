@@ -1,0 +1,227 @@
+{
+  "meta": {
+    "name": "Spynel — The Route",
+    "description": "Un portfolio éditorial et cinétique où une ligne de parcours relie les débuts autodidactes aux projets livrés.",
+    "source_references": [
+      "https://unitedcarriers.com/",
+      "Le récit personnel et les niveaux de compétences fournis par Spynel Kouton"
+    ],
+    "created_at": "2026-08-20"
+  },
+  "design_system": {
+    "color": {
+      "palette_type": "monochromatic with one acid accent",
+      "primary": { "hex": "#080908", "role": "main background and dark text" },
+      "secondary": { "hex": "#ECEBE5", "role": "editorial light surface and primary text" },
+      "accent": { "hex": "#C9F43B", "role": "route, progress and decisive actions" },
+      "neutral": {
+        "scale": ["#080908", "#151615", "#5C5D59", "#9B9C97", "#ECEBE5"],
+        "usage": "Dark structure, muted supporting copy, warm off-white reading surfaces"
+      },
+      "semantic": {
+        "success": "#79A900",
+        "warning": "#E7B642",
+        "error": "#E15C4D",
+        "info": "#5C7AFF"
+      },
+      "surface": {
+        "background": "#080908",
+        "card": "#111310",
+        "elevated": "#ECEBE5"
+      },
+      "contrast_strategy": "High black/off-white contrast with lime reserved for navigation and progress"
+    },
+    "typography": {
+      "type_scale": {
+        "display": { "size": "clamp(3.1rem, 5.55vw, 5.9rem)", "weight": "600", "line_height": "0.94", "tracking": "-0.045em" },
+        "heading_1": { "size": "clamp(2.7rem, 5.4vw, 5.35rem)", "weight": "600", "line_height": "0.95", "tracking": "-0.042em" },
+        "heading_2": { "size": "clamp(2.05rem, 4vw, 4rem)", "weight": "500", "line_height": "1.05", "tracking": "-0.035em" },
+        "heading_3": { "size": "clamp(1.45rem, 2.35vw, 2.25rem)", "weight": "500", "line_height": "1.05", "tracking": "-0.02em" },
+        "body": { "size": "clamp(0.98rem, 1.15vw, 1.12rem)", "weight": "400", "line_height": "1.62", "tracking": "0" },
+        "body_small": { "size": "0.9rem", "weight": "400", "line_height": "1.55", "tracking": "0" },
+        "caption": { "size": "0.68rem", "weight": "400", "line_height": "1.4", "tracking": "0.08em" },
+        "overline": { "size": "clamp(0.62rem, 0.72vw, 0.72rem)", "weight": "400", "line_height": "1.4", "tracking": "0.14em" }
+      },
+      "font_families": {
+        "heading": "Clash Display, sans-serif",
+        "body": "Satoshi, system-ui, sans-serif",
+        "mono": "JetBrains Mono, monospace"
+      },
+      "font_style_notes": "Geometric display typography softened by selective italic emphasis; compact mono metadata"
+    },
+    "spacing": {
+      "base_unit": "8px",
+      "scale": ["8px", "14px", "22px", "34px", "54px", "86px", "138px"],
+      "content_density": "spacious but information-led",
+      "section_rhythm": "Large opening and closing beats with tighter internal project metadata"
+    },
+    "layout": {
+      "grid_system": "Asymmetric six-column editorial grid",
+      "max_content_width": "1500px",
+      "columns": "6 desktop, 2 tablet, 1 mobile",
+      "gutter": "clamp(20px, 5vw, 80px)",
+      "breakpoints": ["720px", "900px", "1100px", "1500px"],
+      "alignment_tendency": "Asymmetric with strict shared edges"
+    },
+    "shape": {
+      "border_radius": { "small": "0px", "medium": "2px", "large": "4px", "pill": "999px" },
+      "border_usage": "Subtle 1px dividers and media frames",
+      "divider_style": "Hairline, low-opacity, full alignment width"
+    },
+    "elevation": {
+      "shadow_style": "Sparse, deep and diffused only on floating media",
+      "levels": {
+        "low": "0 12px 30px rgba(0,0,0,0.18)",
+        "medium": "0 20px 54px rgba(0,0,0,0.38)",
+        "high": "0 36px 90px rgba(0,0,0,0.48)"
+      },
+      "depth_cues": "Overlapping real media, perspective, controlled parallax and contrast"
+    },
+    "iconography": {
+      "style": "Minimal directional arrows and lines",
+      "stroke_weight": "1px",
+      "size_scale": ["12px", "16px", "24px"],
+      "preferred_set": "Native typographic arrows and custom route SVG"
+    },
+    "motion": {
+      "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "duration_scale": { "micro": "120ms", "normal": "350ms", "macro": "820ms" },
+      "entrance_pattern": "Vertical or clipped reveal with decelerating landing",
+      "exit_pattern": "Short upward departure with accelerating fade",
+      "philosophy": "Premium narrative motion: every movement indicates progress, depth or a change of chapter"
+    },
+    "components": {
+      "button_style": "Underline route links with directional arrow; lime only for primary action",
+      "input_style": "Borderless with one baseline and explicit focus color",
+      "card_style": "Square-edged real media with minimal caption strip",
+      "navigation_pattern": "Quiet fixed navigation over immersive sections",
+      "modal_style": "Full-screen dark layer with one clear close action",
+      "list_style": "Ruled editorial rows with mono metadata",
+      "component_notes": "Avoid badges, fake dashboards, decorative pills and card grids without narrative purpose"
+    }
+  },
+  "design_style": {
+    "aesthetic": {
+      "mood": ["confident", "curious", "precise", "alive"],
+      "visual_metaphor": "A route that carries an idea from first gesture to delivered outcome",
+      "era_influence": "Contemporary European editorial design with West African creative energy",
+      "genre": "Kinetic editorial creative portfolio",
+      "personality_traits": ["self-taught", "meticulous", "open-minded", "resourceful"],
+      "adjectives": ["human", "cinematic", "direct", "crafted", "coherent"]
+    },
+    "visual_language": {
+      "complexity": "rich but controlled",
+      "ornamentation": "one recurring route line and no unrelated decoration",
+      "whitespace_usage": "Whitespace isolates each chapter and lets project imagery carry weight",
+      "visual_weight_distribution": "Text-led left axis balanced by deep media compositions",
+      "focal_strategy": "Progressive reveal from identity to origin to evidence",
+      "contrast_level": "high",
+      "texture_usage": "Real project textures; no generic synthetic noise beyond a very subtle background grain"
+    },
+    "composition": {
+      "hierarchy_method": "Scale contrast, spatial isolation and lime progress cues",
+      "balance_type": "asymmetric",
+      "flow_direction": "Forward and downward, with a recurring curved path",
+      "grouping_strategy": "Narrative chapters followed by concrete evidence",
+      "negative_space_role": "Creates pauses between milestones rather than empty decoration"
+    },
+    "imagery": {
+      "photo_treatment": "Natural portrait with restrained saturation and interactive alternate self-portraits",
+      "illustration_style": "Existing personal transformations used only as autobiographical chapter markers",
+      "graphic_elements": "Thin route line, progress bars and editorial dividers",
+      "pattern_usage": "Sparse structural grid in the hero only",
+      "image_shape": "Mostly rectangular, minimally rounded, intentionally cropped"
+    },
+    "interaction_feel": {
+      "feedback_style": "Immediate and restrained",
+      "hover_behavior": "Media reveals context or an alternate portrait without replacing the action",
+      "transition_personality": "smooth glide with decisive landings",
+      "loading_style": "No intro film; direct access with a short page curtain only",
+      "microinteraction_density": "low-to-medium"
+    },
+    "brand_voice_in_ui": {
+      "tone": "Personal, clear and assured",
+      "formality": "Professional without corporate distance",
+      "cta_style": "Direct invitation",
+      "empty_state_approach": "Explain the next useful action",
+      "error_tone": "Plain, calm and helpful"
+    }
+  },
+  "visual_effects": {
+    "overview": {
+      "effect_intensity": "moderate",
+      "performance_tier": "medium",
+      "fallback_strategy": "Static editorial composition with all content visible under reduced motion",
+      "primary_technology": "GSAP and CSS 3D"
+    },
+    "background_effects": {
+      "type": "subtle-section-color-transition",
+      "description": "A quiet ambient glow follows major chapters without competing with content",
+      "technology": "CSS and GSAP",
+      "params": { "color_palette": ["#080908", "#ECEBE5", "#C9F43B"], "speed": "slow", "density": "single glow", "opacity": "0.08", "blend_mode": "normal" }
+    },
+    "particle_systems": {
+      "enabled": false,
+      "type": "none",
+      "description": "No particles; they would dilute the route metaphor",
+      "technology": "none",
+      "params": { "count": 0, "shape": "none", "size_range": "none", "movement_pattern": "none", "color_behavior": "none", "interaction": "none", "spawn_area": "none" }
+    },
+    "3d_elements": {
+      "enabled": true,
+      "type": "layered-media-stage",
+      "description": "Portrait and real projects occupy different depth planes in the hero",
+      "technology": "CSS 3D with GSAP transforms",
+      "params": { "renderer": "DOM compositor", "lighting": "single lime ambient glow", "camera": "1300px perspective", "materials": "real image planes", "geometry": "rectangular planes", "post_processing": "none", "interaction_model": "subtle pointer parallax" }
+    },
+    "shader_effects": {
+      "enabled": false,
+      "type": "none",
+      "description": "No shader in the first pass",
+      "technology": "none",
+      "params": { "uniforms": [], "vertex_manipulation": "none", "fragment_output": "none", "noise_type": "none", "distortion": "none" }
+    },
+    "scroll_effects": {
+      "parallax": { "enabled": true, "layers": "3", "depth_range": "6% to 12%", "speed_curve": "linear scroll mapping with 0.55s scrub" },
+      "scroll_triggered_animations": { "enabled": true, "trigger_points": "56% for chapters, 82% for entrances", "animation_type": "clip reveal, progress draw and image parallax", "scrub_behavior": "Scrub only for continuous spatial relationships; one-shot for readable entrances" },
+      "scroll_morphing": { "enabled": false, "description": "Chapter media swaps use a vertical clip rather than arbitrary shape morphing" }
+    },
+    "text_effects": {
+      "type": "line-reveal",
+      "description": "Hero lines rise once; supporting text enters as grouped blocks",
+      "technology": "GSAP",
+      "params": { "split_strategy": "by-line", "animation_per_unit": "translateY and autoAlpha", "stagger": "90ms", "effect_style": "controlled editorial reveal" }
+    },
+    "cursor_effects": {
+      "enabled": true,
+      "type": "minimal custom cursor and portrait spotlight",
+      "description": "The cursor confirms interaction; the portrait spotlight reveals meaningful alternate visual stages",
+      "params": { "shape": "dot and ring", "size": "6px and 38px", "blend_mode": "normal", "trail": "none", "interaction_zone": "links, portrait and project media" }
+    },
+    "image_effects": {
+      "type": "spotlight reveal and parallax crop",
+      "description": "Portrait alternatives reveal under the pointer; project images move slowly inside fixed crops",
+      "technology": "CSS clip-path and GSAP",
+      "params": { "filter_pipeline": "restrained saturation and contrast", "hover_transform": "1.035 scale maximum", "reveal_animation": "circle or vertical inset", "distortion_type": "none" }
+    },
+    "glassmorphism_neumorphism": {
+      "enabled": false,
+      "style": "none",
+      "params": { "blur_radius": "0", "transparency": "0", "border_treatment": "hairline only", "shadow_type": "none", "light_source_angle": "none" }
+    },
+    "canvas_drawings": {
+      "enabled": false,
+      "type": "none",
+      "description": "The route uses accessible SVG rather than canvas",
+      "technology": "none",
+      "params": { "draw_method": "none", "animation_loop": "none", "color_scheme": "none", "responsiveness": "none", "interaction": "none" }
+    },
+    "svg_animations": {
+      "enabled": true,
+      "type": "path-draw",
+      "description": "The lime route is drawn during the hero entrance",
+      "params": { "animation_method": "GSAP strokeDashoffset", "path_morphing": false, "stroke_animation": true, "filter_effects": "subtle lime drop shadow" }
+    },
+    "composite_notes": "The depth system intentionally stops at CSS 3D for this pass. A later Three.js scene should only be introduced if it clarifies a project or a chapter; low-end and reduced-motion users retain the complete static story."
+  }
+}

@@ -1,0 +1,5 @@
+/* 04 — MANIFESTE
+ * Une seule idee, en tres grand. Le texte est le visuel.        */
+.manifesto { display: grid; align-content: center; }
+.manifesto__text { font-family: var(--font-display); font-size: var(--step-5); line-height: var(--lh-title); letter-spacing: var(--ls-title); max-width: 24ch; }
+.manifesto__text em { font-style: normal; color: var(--accent-ink); }

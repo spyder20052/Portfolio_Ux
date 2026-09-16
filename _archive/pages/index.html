@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr" class="is-loading">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spynel Kouton - Designer graphique et développeur web</title>
+  <meta name="description" content="Portfolio de Spynel Kouton, designer graphique et développeur web. Identités, interfaces et expériences digitales conçues depuis Cotonou.">
+  <meta name="theme-color" content="#f1f4f2">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preload" as="image" href="/profil.webp" fetchpriority="high">
+  <link href="https://assets.calendly.com/assets/external/widget.css" rel="stylesheet">
+  <script src="https://assets.calendly.com/assets/external/widget.js" async></script>
+  <script>
+    (() => {
+      const saved = localStorage.getItem('spynel-theme');
+      const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = saved || (dark ? 'dark' : 'light');
+    })();
+  </script>
+  <style>
+    html,body{margin:0;background:#f1f4f2}html[data-theme="dark"],html[data-theme="dark"] body{background:#0a0a0b}html.is-loading body{opacity:0}
+  </style>
+</head>
+<body class="index-home">
+  <div class="ix-shutters" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="ix-theme-wipe" aria-hidden="true"></div>
+
+  <nav class="ix-nav" aria-label="Navigation principale">
+    <a class="ix-brand" href="#accueil" aria-label="Retour à l'accueil">kspynel.</a>
+    <span class="ix-nav__context">Designer + développeur</span>
+    <div class="ix-nav__links">
+      <a href="/projets.html">Projets</a><a href="/about.html">À propos</a><a href="/contact.html">Contact</a>
+      <button class="ix-theme" type="button" data-theme-toggle aria-label="Activer le mode sombre" aria-pressed="false"><span>Clair</span><i aria-hidden="true"></i><span>Sombre</span></button>
+    </div>
+    <button class="ix-burger" id="nav-burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </nav>
+
+  <div class="menu ix-menu" id="menu" aria-hidden="true">
+    <nav class="menu__panel menu__panel--main" aria-label="Navigation mobile">
+      <ul class="menu__list"><li><a href="/projets.html">Projets</a></li><li><a href="/about.html">À propos</a></li><li><a href="#competences">Compétences</a></li><li><a href="/contact.html">Contact</a></li></ul>
+    </nav>
+    <div class="menu__panel menu__panel--cta"><button class="ix-theme ix-theme--mobile" type="button" data-theme-toggle aria-label="Changer de thème"><span>Changer de thème</span></button><a href="mailto:kspynel@gmail.com">Écrire à Spynel</a></div>
+  </div>
+
+  <main class="ix-home" id="accueil">
+    <section class="ix-hero" aria-labelledby="hero-title">
+      <div class="ix-shell ix-hero__grid">
+        <p class="ix-overline" data-hero-intro>Designer graphique et développeur web</p>
+        <div class="ix-hero__title-wrap">
+          <h1 class="ix-hero__title" id="hero-title" data-kinetic-title>Spynel</h1>
+          <figure class="ix-portrait" data-portrait-hover>
+            <img src="/profil.webp" alt="Portrait de Spynel Kouton" width="1000" height="1334" fetchpriority="high">
+            <div class="ix-portrait__alternate" aria-hidden="true"></div>
+            <figcaption><span>Spynel Kouton</span><span data-portrait-project>Portraits / 03</span></figcaption>
+          </figure>
+        </div>
+        <div class="ix-hero__footer" data-hero-intro>
+          <p class="ix-hero__statement">Une même idée, du premier trait au <em>produit réel.</em></p>
+          <p class="ix-hero__copy">Je conçois des identités, des interfaces et des expériences web claires, singulières et prêtes à vivre.</p>
+          <div class="ix-actions"><a href="#projets">Voir les projets</a><a href="#histoire">Lire mon histoire</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ix-section ix-story" id="histoire" aria-labelledby="story-title">
+      <div class="ix-shell">
+        <header class="ix-section__head">
+          <h2 id="story-title" data-section-title>Avant les contrats,<br>il y avait PixelLab.</h2>
+          <p data-reveal>Le parcours commence là où la pratique a réellement commencé : en classe de cinquième, avec un vieux téléphone Android.</p>
+        </header>
+        <div class="ix-story__layout">
+          <div class="ix-story__chapters" aria-label="Étapes du parcours">
+            <article class="ix-chapter is-active" data-story-step="0"><time>La cinquième</time><h3>Créer pour mes camarades.</h3><p>Cartes de visite, invitations et flyers pour le collège. Je découvrais le plaisir de donner une forme aux idées des autres.</p></article>
+            <article class="ix-chapter" data-story-step="1"><time>PixelLab</time><h3>Faire beaucoup avec peu.</h3><p>Sur un vieux Android, je réalisais des photos de profil personnalisées. Mes premières créations payées sont nées là.</p></article>
+            <article class="ix-chapter" data-story-step="2"><time>Autodidacte</time><h3>Apprendre jusqu'à comprendre.</h3><p>YouTube est devenu mon école. Je pouvais passer une journée entière à décortiquer un effet ou un nouvel outil.</p></article>
+            <article class="ix-chapter" data-story-step="3"><time>Après le bac</time><h3>Entrer dans les vrais projets.</h3><p>Les stages ont ajouté les clients, les contraintes, les délais et l'obligation de faire fonctionner chaque décision.</p></article>
+            <article class="ix-chapter" data-story-step="4"><time>Aujourd'hui</time><h3>Créer et transmettre.</h3><p>Je signe des projets, collabore avec ceux que j'ai formés et continue d'apprendre avec la même curiosité.</p></article>
+          </div>
+          <div class="ix-story__stage" aria-live="polite" data-story-stage>
+            <figure class="ix-story__image is-active" data-story-image="0"><img src="/assets/story/chapter-college.png" alt="Cartes, invitation et flyer réunis dans un pictogramme" width="1254" height="1254" loading="lazy"></figure>
+            <figure class="ix-story__image" data-story-image="1"><img src="/assets/story/chapter-pixellab.png" alt="Téléphone transformé en petit studio de création" width="1254" height="1254" loading="lazy"></figure>
+            <figure class="ix-story__image" data-story-image="2"><img src="/assets/story/chapter-autodidacte.png" alt="Apprentissage autonome par la vidéo et l'observation" width="1254" height="1254" loading="lazy"></figure>
+            <figure class="ix-story__image" data-story-image="3"><img src="/assets/story/chapter-projets.png" alt="Brief, délai et validation d'un projet professionnel" width="1254" height="1254" loading="lazy"></figure>
+            <figure class="ix-story__image" data-story-image="4"><img src="/assets/story/chapter-transmission.png" alt="Création et transmission au sein d'une équipe" width="1254" height="1254" loading="lazy"></figure>
+            <p class="ix-story__caption" data-story-caption>La pratique a grandi avant les archives.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ix-section ix-work" id="projets" aria-labelledby="work-title">
+      <div class="ix-shell">
+        <header class="ix-section__head ix-section__head--work"><h2 id="work-title" data-section-title>Des projets à regarder.<br>Pas à deviner.</h2><p data-reveal>Chaque visuel reste entier. Sélectionne un projet pour voir sa discipline, son enjeu et son exécution.</p></header>
+        <div class="ix-work__layout">
+          <div class="ix-project-index" role="group" aria-label="Projets sélectionnés">
+            <button class="ix-project is-active" type="button" aria-pressed="true" data-project-index="0" data-project-id="visual-concept-1" data-image="/assets/projects/visual-1/gallery-01.webp" data-alt="Interface de la marketplace Vintage" data-kind="Produit numérique" data-role="UI/UX, direction produit" data-summary="Rendre l'achat et la revente locale simples, rapides et familiers."><strong>Vintage</strong><span>Produit numérique</span></button>
+            <button class="ix-project" type="button" aria-pressed="false" data-project-index="1" data-project-id="snaki" data-image="/assets/projects/snaki/gallery-01.webp" data-alt="Système d'identité visuelle Snaki" data-kind="Identité de marque" data-role="Branding, direction artistique" data-summary="Créer une personnalité gourmande capable de rester reconnaissable sur chaque support."><strong>Snaki</strong><span>Identité de marque</span></button>
+            <button class="ix-project" type="button" aria-pressed="false" data-project-index="2" data-project-id="arbitra" data-image="/assets/projects/arbitra/gallery-03.webp" data-alt="Dashboard du projet Arbitra" data-kind="Interface complexe" data-role="UI/UX, architecture frontend" data-summary="Hiérarchiser une grande densité de données sans réduire la puissance de l'outil."><strong>Arbitra</strong><span>Interface complexe</span></button>
+            <button class="ix-project" type="button" aria-pressed="false" data-project-index="3" data-project-id="scan360" data-image="/assets/projects/scan360/hero.webp" data-alt="Interface du projet Scan 360" data-kind="Product design" data-role="UX, prototypage, interface" data-summary="Transformer une technologie spécialisée en expérience compréhensible pour un public non expert."><strong>Scan 360</strong><span>Product design</span></button>
+          </div>
+          <div class="ix-project-view" data-project-view>
+            <a class="ix-project-view__media" href="/projets.html#visual-concept-1" aria-label="Voir l'étude du projet Vintage" data-project-link><img src="/assets/projects/visual-1/gallery-01.webp" alt="Interface de la marketplace Vintage" width="1920" height="930" data-project-image loading="lazy"><span class="ix-project-view__wipe" aria-hidden="true"></span></a>
+            <div class="ix-project-view__meta">
+              <p><span>Discipline</span><strong data-project-kind>Produit numérique</strong></p><p><span>Rôle</span><strong data-project-role>UI/UX, direction produit</strong></p>
+              <p class="ix-project-view__summary" data-project-summary>Rendre l'achat et la revente locale simples, rapides et familiers.</p>
+              <nav class="ix-project-view__nav" aria-label="Parcourir les projets sélectionnés">
+                <button type="button" data-project-prev><span>Précédent</span><strong data-project-prev-title>Scan 360</strong></button>
+                <a href="/projets.html#visual-concept-1" data-project-link><span>Voir l'étude</span><strong data-project-link-title>Vintage</strong></a>
+                <button type="button" data-project-next><span>Suivant</span><strong data-project-next-title>Snaki</strong></button>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ix-section ix-skills" id="competences" aria-labelledby="skills-title">
+      <div class="ix-shell">
+        <header class="ix-section__head"><h2 id="skills-title" data-section-title>Le niveau compte.<br>La preuve davantage.</h2><p data-reveal>Choisis une discipline. Le cadran indique mon niveau actuel et le panneau explique ce que ce chiffre représente vraiment.</p></header>
+        <div class="ix-skill-lab">
+          <div class="ix-skill-index" role="list" aria-label="Compétences de Spynel">
+            <button class="ix-skill is-active" type="button" role="listitem" data-skill="Design UI/UX" data-level="90" data-scope="Recherche, parcours, wireframes et prototypes" data-proof="Vintage et Arbitra" data-practice="Transformer une matière complexe en parcours clair, testable et cohérent."><span>Design UI/UX</span><strong>90%</strong></button>
+            <button class="ix-skill" type="button" role="listitem" data-skill="Graphisme" data-level="90" data-scope="Composition, image, typographie et print" data-proof="Affiches, campagnes et supports de marque" data-practice="Construire des visuels qui traduisent une intention avant de chercher l'effet."><span>Graphisme</span><strong>90%</strong></button>
+            <button class="ix-skill" type="button" role="listitem" data-skill="Branding" data-level="85" data-scope="Stratégie, identité et systèmes de marque" data-proof="Snaki et identités clients" data-practice="Faire vivre une personnalité reconnaissable sur plusieurs supports sans la diluer."><span>Branding</span><strong>85%</strong></button>
+            <button class="ix-skill" type="button" role="listitem" data-skill="Développement frontend" data-level="80" data-scope="HTML, CSS, JavaScript et GSAP" data-proof="Ce portfolio et mes produits web" data-practice="Prolonger les décisions de design jusque dans le comportement réel de l'interface."><span>Développement frontend</span><strong>80%</strong></button>
+            <button class="ix-skill" type="button" role="listitem" data-skill="Développement backend" data-level="70" data-scope="Logique, API, intégration et données" data-proof="Prototypes fonctionnels et intégrations" data-practice="Relier l'expérience visible aux données et aux services qui la rendent utile."><span>Développement backend</span><strong>70%</strong></button>
+          </div>
+          <div class="ix-skill-gauge" data-skill-gauge aria-live="polite">
+            <div class="ix-dial" aria-hidden="true"><div class="ix-dial__segments"></div><div class="ix-dial__value"><span class="ix-dial__readout"><strong data-gauge-value>90</strong><span>%</span></span></div></div>
+            <div class="ix-skill-evidence"><p class="ix-skill-evidence__name" data-skill-name>Design UI/UX</p><dl><div><dt>Champ</dt><dd data-skill-scope>Recherche, parcours, wireframes et prototypes</dd></div><div><dt>Preuves</dt><dd data-skill-proof>Vintage et Arbitra</dd></div></dl><p data-skill-practice>Transformer une matière complexe en parcours clair, testable et cohérent.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ix-section ix-method" aria-labelledby="method-title">
+      <div class="ix-shell ix-method__layout">
+        <h2 id="method-title" data-section-title>Observer.<br>Composer.<br>Construire.</h2>
+        <div class="ix-method__steps"><article data-reveal><h3>Observer</h3><p>Comprendre le contexte, les personnes et le vrai problème avant de chercher une forme.</p></article><article data-reveal><h3>Composer</h3><p>Hiérarchiser les idées, tester les directions et choisir celle qui sert le mieux le projet.</p></article><article data-reveal><h3>Construire</h3><p>Soigner l'exécution jusque dans le code, les usages et les détails que le client ne voit pas encore.</p></article></div>
+      </div>
+    </section>
+
+    <section class="ix-section ix-contact" id="contact" aria-labelledby="contact-title">
+      <div class="ix-shell ix-contact__layout">
+        <h2 class="ix-contact__title" id="contact-title" data-contact-title>Parlons vrai.</h2>
+        <div class="ix-contact__aside" data-reveal><p>Un projet clair commence par une bonne conversation. Raconte-moi ce que tu veux réellement changer.</p><div class="ix-actions"><a href="#" onclick="Calendly.initPopupWidget({url:'https://calendly.com/kspynel/30min'}); return false;">Prendre rendez-vous</a><a href="mailto:kspynel@gmail.com">Écrire un message</a></div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ix-footer">
+    <div class="ix-shell ix-footer__grid"><p>Spynel Kouton<br><span>Designer graphique et développeur web</span></p><nav aria-label="Réseaux sociaux"><a href="https://wa.me/22943202239" target="_blank" rel="noreferrer">WhatsApp</a><a href="https://linkedin.com/in/spynel-kouton-756444273" target="_blank" rel="noreferrer">LinkedIn</a><a href="https://github.com/spynelkouton" target="_blank" rel="noreferrer">GitHub</a></nav><p>© 2026<br><span>Tous droits réservés</span></p></div>
+  </footer>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

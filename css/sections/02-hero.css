@@ -1,0 +1,9 @@
+/* 02 — HERO
+ * La these de la page. Doit dire qui, quoi, et montrer la dualite
+ * design / developpement sans l'expliquer.                       */
+.hero { display: grid; align-content: center; min-height: 100svh; padding-block: calc(var(--nav-h) + var(--sp-7)) var(--sp-8); }
+.hero__inner { display: grid; gap: var(--sp-6); }
+.hero__title { font-size: var(--step-7); line-height: var(--lh-display); letter-spacing: var(--ls-display); }
+.hero__lead { max-width: 48ch; font-size: var(--step-1); color: var(--fg-muted); }
+.hero__actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.hero__aside { display: grid; gap: var(--sp-3); }

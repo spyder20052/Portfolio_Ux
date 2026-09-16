@@ -1,0 +1,65 @@
+/* ══════════════════════════════════════════════════════════════════
+ * MOTION — vocabulaire de mouvement commun.
+ *
+ * Regle du projet : toute animation doit avoir une fonction, soit
+ * hierarchie, narration, feedback, ou transition d'etat. Aucune
+ * decoration. Toute section reutilise ces primitives.
+ * ══════════════════════════════════════════════════════════════════ */
+
+/* ── Entrees au defilement ────────────────────────────────────────
+ * Le JS pose data-reveal sur l'element, puis is-in quand il entre.
+ * L'etat de depart est ecrit en CSS pour eviter tout clignotement. */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, var(--rise), 0);
+  transition:
+    opacity   var(--t-slow) var(--e-out),
+    transform var(--t-slow) var(--e-out);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+[data-reveal="fade"]  { transform: none; }
+[data-reveal="left"]  { transform: translate3d(calc(var(--rise) * -1), 0, 0); }
+[data-reveal="right"] { transform: translate3d(var(--rise), 0, 0); }
+[data-reveal="scale"] { transform: scale(0.96); }
+
+[data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+/* Revelation de lignes de texte : le JS enveloppe chaque ligne. */
+.line { display: block; overflow: hidden; }
+.line > span {
+  display: block;
+  transform: translate3d(0, 100%, 0);
+  transition: transform var(--t-scene) var(--e-out);
+  transition-delay: var(--line-delay, 0ms);
+}
+.is-in .line > span,
+.line.is-in > span { transform: none; }
+
+/* Echelonnement : le JS pose --i sur chaque enfant. */
+[data-stagger] > * { --reveal-delay: calc(var(--i, 0) * var(--stagger-step, 70ms)); }
+
+
+/* ── Etats interactifs ────────────────────────────────────────────
+ * Un seul endroit decide comment une chose reagit au doigt.       */
+[data-press] { transition: transform var(--t-fast) var(--e-out); }
+[data-press]:active { transform: scale(0.97); }
+
+
+/* ── Mouvement reduit ─────────────────────────────────────────────
+ * On ne supprime pas l'information, on supprime le deplacement.
+ * Les contenus arrivent a leur etat final, immediatement.         */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  [data-reveal] { opacity: 1; transform: none; }
+  .line > span  { transform: none; }
+}

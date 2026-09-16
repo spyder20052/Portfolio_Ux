@@ -1,0 +1,100 @@
+/* ══════════════════════════════════════════════════════════════════
+ * BASE — remise a zero, elements natifs, plancher d'accessibilite.
+ * Ne contient aucune valeur en dur : tout vient de tokens.css.
+ * ══════════════════════════════════════════════════════════════════ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: var(--bg);
+  /* Le defilement doux est gere en JS. Ne pas mettre scroll-behavior
+     ici : il entrerait en conflit avec le moteur de scroll.        */
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  font-weight: var(--w-body);
+  line-height: var(--lh-body);
+  letter-spacing: var(--ls-body);
+  font-optical-sizing: auto;
+}
+
+h1, h2, h3, h4, p, figure, blockquote, dl, dd { margin: 0; }
+ul[class], ol[class] { list-style: none; margin: 0; padding: 0; }
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: var(--w-display);
+  line-height: var(--lh-title);
+  letter-spacing: var(--ls-title);
+  text-wrap: balance;
+}
+
+p { text-wrap: pretty; }
+
+a { color: inherit; text-decoration: none; }
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+img, svg, video, canvas { display: block; max-width: 100%; }
+img, video { height: auto; }
+
+/* Les visuels de projet ne doivent jamais etre recadres de force :
+   regle heritee de la direction validee. */
+img[data-fit="contain"] { object-fit: contain; }
+img[data-fit="cover"]   { object-fit: cover; }
+
+::selection { background: var(--select-bg); color: var(--select-fg); }
+
+/* ── Focus clavier ────────────────────────────────────────────────
+ * Visible, epais, jamais supprime. Meme trace partout.            */
+:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 3px;
+  border-radius: var(--r-sm);
+}
+:focus:not(:focus-visible) { outline: none; }
+
+/* ── Utilitaires d'accessibilite ─────────────────────────────────*/
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  top: var(--sp-3);
+  left: var(--sp-3);
+  z-index: var(--z-boot);
+  padding: var(--sp-3) var(--sp-5);
+  background: var(--accent);
+  color: var(--accent-on);
+  border-radius: var(--r-full);
+  font-weight: var(--w-strong);
+  transform: translateY(-200%);
+  transition: transform var(--t-base) var(--e-out);
+}
+.skip-link:focus-visible { transform: none; }
+
+/* Toute cible d'ancre se positionne sous la barre de navigation. */
+:target,
+[id] { scroll-margin-top: calc(var(--nav-h, 4.5rem) + var(--sp-4)); }

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr" class="is-loading">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact - Spynel Kouton</title>
+  <meta name="description" content="Présentez votre projet à Spynel Kouton ou réservez directement un échange de 30 minutes.">
+  <meta name="theme-color" content="#f1f4f2">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link href="https://assets.calendly.com/assets/external/widget.css" rel="stylesheet">
+  <script src="https://assets.calendly.com/assets/external/widget.js" async></script>
+  <script>(() => { const saved = localStorage.getItem('spynel-theme'); const dark = matchMedia('(prefers-color-scheme: dark)').matches; document.documentElement.dataset.theme = saved || (dark ? 'dark' : 'light'); })();</script>
+  <style>html,body{margin:0;background:#f1f4f2}html[data-theme="dark"],html[data-theme="dark"] body{background:#0a0a0b}html.is-loading body{opacity:0}</style>
+</head>
+<body class="ix-page ix-contact-page">
+  <div class="ix-shutters" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="ix-theme-wipe" aria-hidden="true"></div>
+
+  <nav class="ix-nav" aria-label="Navigation principale">
+    <a class="ix-brand" href="/" aria-label="Retour à l'accueil">kspynel.</a><span class="ix-nav__context">Commencer une conversation</span>
+    <div class="ix-nav__links"><a href="/projets.html">Projets</a><a href="/about.html">À propos</a><a href="/contact.html" aria-current="page">Contact</a><button class="ix-theme" type="button" data-theme-toggle aria-label="Activer le mode sombre" aria-pressed="false"><span>Clair</span><i aria-hidden="true"></i><span>Sombre</span></button></div>
+    <button class="ix-burger" id="nav-burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </nav>
+  <div class="menu ix-menu" id="menu" aria-hidden="true"><nav class="menu__panel menu__panel--main" aria-label="Navigation mobile"><ul class="menu__list"><li><a href="/">Accueil</a></li><li><a href="/projets.html">Projets</a></li><li><a href="/about.html">À propos</a></li><li><a href="/contact.html">Contact</a></li></ul></nav><div class="menu__panel menu__panel--cta"><button class="ix-theme ix-theme--mobile" type="button" data-theme-toggle><span>Changer de thème</span></button><a href="mailto:kspynel@gmail.com">Écrire à Spynel</a></div></div>
+
+  <main class="ix-interior">
+    <header class="ix-page-hero ix-shell ix-contact-hero">
+      <p class="ix-overline" data-ix-intro>Disponible pour de nouveaux projets</p>
+      <h1 class="ix-page-title ix-page-title--contact" data-ix-title>Parlons vrai</h1>
+      <div class="ix-page-hero__footer" data-ix-intro><p>Une idée, un problème ou un projet déjà cadré. Dis-moi où tu en es réellement.</p><p>Réponse directe<br>sans jargon commercial</p></div>
+    </header>
+
+    <section class="ix-contact-layout ix-shell">
+      <div class="ix-contact-intro" data-ix-reveal>
+        <p class="ix-overline">Le bon point de départ</p>
+        <h2>Le contexte avant le devis.</h2>
+        <p>Quelques lignes suffisent : ce que tu veux lancer, ce qui bloque aujourd'hui et ce qu'une bonne issue changerait pour toi.</p>
+        <div class="ix-contact-direct"><a href="mailto:kspynel@gmail.com">kspynel@gmail.com</a><a href="#" onclick="Calendly.initPopupWidget({url:'https://calendly.com/kspynel/30min'}); return false;">Réserver 30 minutes</a></div>
+      </div>
+
+      <form class="form ix-contact-form" id="contact-form" action="https://formspree.io/f/xeepadqg" method="POST" data-ix-reveal>
+        <div class="field ix-field"><label for="name">Ton nom</label><input type="text" id="name" name="name" autocomplete="name" placeholder="Comment dois-je t'appeler ?" required></div>
+        <div class="field ix-field"><label for="email">Ton email</label><input type="email" id="email" name="email" autocomplete="email" placeholder="toi@email.com" required></div>
+        <div class="field ix-field"><label for="type">Le sujet</label><input type="text" id="type" name="type" placeholder="Identité, interface, site, collaboration..."></div>
+        <div class="field ix-field"><label for="message">Le contexte</label><textarea id="message" name="message" rows="6" placeholder="Où en est le projet et qu'est-ce qui doit changer ?" required></textarea></div>
+        <button type="submit" class="form__submit ix-form-submit"><span class="btn__label">Envoyer le message</span><span aria-hidden="true">↗</span></button>
+        <p class="form__status ix-form-status" id="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="ix-contact-notes ix-shell" aria-label="Informations complémentaires">
+      <article data-ix-reveal><p class="ix-overline">Basé à</p><h2>Cotonou, Bénin</h2><p>Je travaille avec des équipes et des clients partout où le projet a besoin de clarté.</p></article>
+      <article data-ix-reveal><p class="ix-overline">Pour suivre</p><nav><a href="https://linkedin.com/in/spynel-kouton-756444273" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href="https://github.com/spynelkouton" target="_blank" rel="noreferrer">GitHub ↗</a><a href="https://wa.me/22943202239" target="_blank" rel="noreferrer">WhatsApp ↗</a></nav></article>
+    </section>
+  </main>
+
+  <footer class="ix-footer"><div class="ix-shell ix-footer__grid"><p>Spynel Kouton<br><span>Designer graphique et développeur web</span></p><nav aria-label="Navigation secondaire"><a href="/projets.html">Projets</a><a href="/about.html">À propos</a><a href="/">Accueil</a></nav><p>© 2026<br><span>Tous droits réservés</span></p></div></footer>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+/* Habillage de la page de demonstration. Aucun composant importe n'est restyle ici :
+   ces regles ne touchent que la grille, les vignettes et les legendes. */
+.page { --ink: #17160F; --paper: #F7F2DF; --line: rgba(23,22,15,.14); --mute: #5F5B4C; --acc: #C93A15;
+  margin: 0; color: var(--ink); background: var(--paper);
+  font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+@media (prefers-color-scheme: dark) {
+  .page { --ink: #F4EFDD; --paper: #141410; --line: rgba(244,239,221,.16); --mute: #A8A491; --acc: #C8F135; }
+}
+.page a { color: inherit; }
+.page :focus-visible { outline: 3px solid var(--acc); outline-offset: 3px; border-radius: 8px; }
+
+.hero { max-width: 1360px; margin: 0 auto; padding: clamp(48px,8vw,110px) clamp(18px,4vw,56px) clamp(28px,4vw,56px); }
+.hero__kicker { margin: 0 0 14px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+.hero__title { margin: 0; font-size: clamp(2rem,5vw,4rem); line-height: 1.02; letter-spacing: -.03em; font-weight: 800; max-width: 20ch; }
+.hero__lead { margin: 20px 0 0; max-width: 62ch; color: var(--mute); font-size: clamp(1rem,1.2vw,1.15rem); }
+.hero__nav { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.hero__nav a { padding: 9px 15px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; text-decoration: none;
+  transition: background-color .2s, color .2s, border-radius .2s; }
+.hero__nav a:hover { background: var(--ink); color: var(--paper); border-radius: 10px; }
+
+.sec { max-width: 1360px; margin: 0 auto; padding: clamp(32px,5vw,72px) clamp(18px,4vw,56px); border-top: 1px solid var(--line); }
+.sec__head { max-width: 74ch; margin-bottom: clamp(24px,3vw,40px); }
+.sec__title { margin: 0; font-size: clamp(1.4rem,2.4vw,2.1rem); letter-spacing: -.02em; font-weight: 750; }
+.sec__note { margin: 10px 0 0; color: var(--mute); }
+.sec__meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 12px 0 0; font-size: 12.5px; color: var(--mute); }
+.sec__meta a { color: var(--acc); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 16px; }
+.slot { display: grid; grid-template-rows: 1fr auto; gap: 0; margin: 0; min-width: 0;
+  border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.slot--wide { grid-column: span 2; }
+.slot__stage { display: grid; place-items: center; min-height: 250px; padding: 30px 24px; overflow: clip visible; }
+.slot__foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px;
+  padding: 11px 15px; border-top: 1px solid var(--line); font-size: 12.5px; }
+.slot__name { font-weight: 650; }
+.slot__src { color: var(--acc); text-decoration: none; border-bottom: 1px solid currentColor; }
+.slot__reacts { margin-left: auto; color: var(--mute); font-size: 11px; letter-spacing: .02em;
+  white-space: nowrap; }
+.slot__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* L'enveloppe Interactive : le focus clavier doit se voir autant que le survol. */
+.iv { display: grid; place-items: center; border-radius: 16px; padding: 6px; }
+.iv:focus-visible { outline: 3px solid var(--acc); outline-offset: 4px; }
+
+/* Cadres de demonstration pour Canvas UI. */
+.cu { width: 100%; }
+.cu__card { display: grid; gap: 8px; place-content: center; text-align: center; min-height: 210px; padding: 26px;
+  border-radius: 14px; background: linear-gradient(140deg, #2A2A6A, #8B2E5A 55%, #D4622A); color: #fff; }
+.cu__card strong { font-size: 1.6rem; letter-spacing: -.02em; }
+.cu__card span { font-size: .95rem; opacity: .85; max-width: 34ch; margin-inline: auto; }
+
+@media (max-width: 620px) {
+  .slot--wide { grid-column: span 1; }
+  .grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__nav a, .slot { transition: none; }
+}
+
+/* Contenus de demonstration passes en props aux composants Transitions.dev. */
+.av { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  color: #fff; font-size: 13px; font-weight: 650; letter-spacing: .02em; }
+.tilt__card { display: grid; gap: 6px; place-content: center; text-align: center;
+  width: 210px; height: 140px; padding: 18px; border-radius: 14px;
+  background: linear-gradient(150deg, #1F2937, #4C1D95); color: #fff; }
+.tilt__card strong { font-size: 1.05rem; }
+.tilt__card span { font-size: .82rem; opacity: .8; }
+
+/* ══════════════════════════════════════════════════════════
+ * Apparence de base des composants Transitions.dev.
+ *
+ * Leurs extraits ne portent que le mouvement : transition, animation,
+ * keyframes. La taille, la couleur et la forme reviennent au projet hote,
+ * comme le precise leur documentation. Ce bloc est ecrit pour ce projet ;
+ * aucune ligne ne vient de transitions.dev.
+ * ══════════════════════════════════════════════════════════ */
+
+.page .t-like, .page .t-learn, .page .t-tt-trigger, .page .t-success + button,
+.page button.t-acc-head, .page .t-tab { font: inherit; color: inherit; }
+
+/* Bouton like */
+.t-like { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px 9px 13px;
+  border: 1px solid var(--line); border-radius: 999px; background: transparent; position: relative; }
+.t-like:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.t-like-icon { display: grid; place-items: center; width: 18px; height: 18px; }
+.t-like-icon svg { width: 18px; height: 18px; }
+.t-like-particles { position: absolute; inset: 0; pointer-events: none; }
+
+/* Coche de succes */
+.slot__stage > button[type="button"]:only-of-type,
+.t-success-check + button { }
+.t-success-check { display: inline-grid; place-items: center; width: 26px; height: 26px; margin-left: 10px;
+  border-radius: 50%; background: #16A34A; color: #fff; }
+.t-success-check svg { width: 15px; height: 15px; }
+
+/* Interrupteur */
+.t-toggle { display: inline-flex; align-items: center; width: 46px; height: 27px; padding: 3px;
+  border: 0; border-radius: 999px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+.t-toggle[data-on="true"] { background: #16A34A; }
+.t-toggle-thumb { display: block; width: 21px; height: 21px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+
+/* Case a cocher */
+.t-field { display: inline-flex; align-items: center; gap: 11px; }
+.t-check { display: grid; place-items: center; width: 22px; height: 22px; flex: none;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 40%, transparent); border-radius: 6px; background: transparent; }
+.t-check[aria-checked="true"] { border-color: #16A34A; background: #16A34A; }
+.t-check svg { width: 14px; height: 14px; color: #fff; }
+
+/* En savoir plus */
+.t-learn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px;
+  border: 1px solid var(--line); border-radius: 999px; background: transparent; }
+.t-learn-chevron { display: grid; place-items: center; }
+.t-learn-chevron svg { width: 15px; height: 15px; }
+
+/* Infobulle */
+.t-tt-wrap { position: relative; display: inline-flex; }
+.t-tt-trigger { padding: 9px 16px; border: 1px solid var(--line); border-radius: 999px; background: transparent; }
+.t-tt { position: absolute; bottom: calc(100% + 9px); left: 50%; margin-left: -50%; width: max-content; max-width: 240px;
+  padding: 7px 11px; border-radius: 8px; background: var(--ink); color: var(--paper);
+  font-size: 12.5px; line-height: 1.35; text-align: center; pointer-events: none; }
+
+/* Groupe d'avatars : le composant enveloppe chaque element dans .t-avatar. */
+.t-avatar { display: block; }
+.t-avatar:not(:first-child) { margin-left: -13px; }
+.slot__stage > div:has(> .t-avatar) { display: flex; align-items: center; }
+.t-avatar .av { box-shadow: 0 0 0 2.5px var(--paper); }
+
+/* Inclinaison 3D */
+.t-tilt { display: inline-block; }
+.t-tilt-card { position: relative; border-radius: 14px; overflow: hidden; }
+.t-tilt-glare { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at var(--tilt-glare-x, 50%) var(--tilt-glare-y, 50%),
+    rgba(255,255,255,.42), transparent 58%); opacity: 0; }
+
+/* Accordeon */
+.t-acc { width: min(100%, 560px); border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 3%, transparent); }
+.t-acc-head { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 15px 18px; border: 0; background: transparent; text-align: left; font-weight: 600; }
+.t-acc-chevron svg { width: 16px; height: 16px; display: block; }
+.t-acc-panel-inner { padding: 0 18px 16px; color: var(--mute); font-size: 14.5px; }
+
+/* Onglets glissants */
+.t-tabs { position: relative; display: inline-flex; gap: 2px; padding: 3px;
+  border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.t-tabs-pill { position: absolute; top: 3px; bottom: 3px; left: 0; border-radius: 999px; background: var(--ink); }
+.t-tab { position: relative; z-index: 1; padding: 8px 16px; border: 0; border-radius: 999px;
+  background: transparent; font-size: 14px; color: var(--mute); }
+.t-tab[aria-selected="true"] { color: var(--paper); }
+
+/* Le bouton declencheur de SuccessCheck est rendu sans classe par le composant. */
+.slot__stage > button[type="button"]:not([class]) {
+  padding: 9px 16px; border: 1px solid var(--line); border-radius: 999px; background: transparent;
+}
+.slot__stage > button[type="button"]:not([class]):hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}

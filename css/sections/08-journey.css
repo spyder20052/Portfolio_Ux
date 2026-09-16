@@ -1,0 +1,12 @@
+/* 08 — PARCOURS
+ * Le temps avance. Chapitres reels, de la cinquieme a aujourd'hui. */
+.journey__track { display: grid; gap: var(--sp-6); margin-top: var(--sp-7); }
+.chapter { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
+.chapter__media { aspect-ratio: 1; }
+.chapter__when { font-family: var(--font-mono); font-size: var(--step--1); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--accent-ink); }
+.chapter__title { font-size: var(--step-2); }
+.chapter__body { color: var(--fg-muted); max-width: var(--measure); }
+@media (min-width: 900px) {
+  .journey__track { grid-auto-flow: column; grid-auto-columns: minmax(18rem, 1fr); overflow-x: auto; scroll-snap-type: x mandatory; }
+  .chapter { scroll-snap-align: start; }
+}

@@ -1,0 +1,7 @@
+/* 10 — CONTACT
+ * La demande reelle. Un seul geste attendu.                     */
+.contact { display: grid; align-content: center; }
+.contact__title { font-size: var(--step-6); line-height: var(--lh-display); letter-spacing: var(--ls-display); }
+.contact__lead { max-width: 44ch; font-size: var(--step-1); color: var(--fg-muted); margin-top: var(--sp-5); }
+.contact__actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-6); }
+.contact__meta { display: flex; flex-wrap: wrap; gap: var(--sp-5); margin-top: var(--sp-7); font-size: var(--step--1); color: var(--fg-muted); }

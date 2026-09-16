@@ -1,0 +1,211 @@
+/* ══════════════════════════════════════════════════════════════════
+ * TOKENS — le contrat de direction artistique
+ *
+ * C'EST LE SEUL FICHIER QUE LA NOUVELLE DA DOIT MODIFIER.
+ * Tout le reste du site ne consomme que ces variables. Changer une
+ * valeur ici change le site entier, sans toucher a une seule section.
+ *
+ * Les valeurs actuelles sont des PLACEHOLDERS volontairement neutres
+ * (gris, polices systeme). Elles ne sont pas une proposition visuelle :
+ * elles servent a voir la structure sans prejuger de la direction.
+ * ══════════════════════════════════════════════════════════════════ */
+
+:root {
+  color-scheme: light dark;
+
+  /* ── 1. COULEUR ────────────────────────────────────────────────
+   * Roles, pas noms de couleurs. Un role garde son sens quelle que
+   * soit la DA : --bg est toujours le fond de page, --accent est
+   * toujours la couleur qui appelle l'action.                     */
+
+  /* Fonds, du plus recule au plus avance */
+  --bg:            #F2F1EE;   /* fond de page */
+  --bg-raised:     #E8E7E3;   /* carte, panneau pose sur le fond */
+  --bg-sunken:     #DEDDD8;   /* creux, champ, zone en retrait */
+  --bg-invert:     #16161A;   /* section qui inverse le contraste */
+
+  /* Textes, du plus fort au plus faible */
+  --fg:            #16161A;   /* titres et texte courant */
+  --fg-muted:      #55555E;   /* texte secondaire, legendes */
+  --fg-faint:      #8A8A93;   /* mentions, metadonnees */
+  --fg-invert:     #F2F1EE;   /* texte sur --bg-invert */
+
+  /* Accent : la couleur qui porte l'action et la marque.
+   * --accent      = surface (bouton plein, aplat)
+   * --accent-ink  = version lisible en TEXTE sur --bg (contraste >= 4.5)
+   * --accent-on   = couleur du texte POSE sur --accent                */
+  --accent:        #3B3B44;
+  --accent-ink:    #2A2A31;
+  --accent-on:     #F2F1EE;
+
+  /* Accent secondaire, pour opposer deux univers (design / dev).
+   * A definir avec la DA. Meme contrat que ci-dessus.              */
+  --accent-2:      #6E6E78;
+  --accent-2-ink:  #4A4A53;
+  --accent-2-on:   #F2F1EE;
+
+  /* Traits et separations */
+  --line:          color-mix(in srgb, var(--fg) 14%, transparent);
+  --line-strong:   color-mix(in srgb, var(--fg) 28%, transparent);
+
+  /* Etats systeme */
+  --ok:            #1F7A45;
+  --warn:          #8A5A00;
+  --err:           #A32A1F;
+
+  /* Selection de texte */
+  --select-bg:     var(--accent);
+  --select-fg:     var(--accent-on);
+
+
+  /* ── 2. TYPOGRAPHIE ────────────────────────────────────────────
+   * Trois roles. La DA fournira les vraies familles ; garder les
+   * substituts systeme en fin de pile pour le premier rendu.      */
+  --font-display:  ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body:     ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:     ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Graisses : nommees par role, pas par chiffre */
+  --w-display:     700;
+  --w-strong:      600;
+  --w-body:        400;
+
+  /* Echelle typographique fluide. step-0 = texte courant.
+   * Chaque cran monte d'environ 1.25 en mobile, 1.33 en desktop.  */
+  --step--1: clamp(0.80rem, 0.77rem + 0.15vw, 0.88rem);
+  --step-0:  clamp(1.00rem, 0.96rem + 0.20vw, 1.13rem);
+  --step-1:  clamp(1.25rem, 1.17rem + 0.40vw, 1.50rem);
+  --step-2:  clamp(1.56rem, 1.42rem + 0.72vw, 2.00rem);
+  --step-3:  clamp(1.95rem, 1.71rem + 1.22vw, 2.66rem);
+  --step-4:  clamp(2.44rem, 2.04rem + 2.00vw, 3.55rem);
+  --step-5:  clamp(3.05rem, 2.41rem + 3.20vw, 4.74rem);
+  --step-6:  clamp(3.81rem, 2.80rem + 5.05vw, 6.31rem);
+  --step-7:  clamp(4.77rem, 3.20rem + 7.85vw, 8.41rem);
+
+  /* Interlignage et interlettrage par role */
+  --lh-display:    0.98;
+  --lh-title:      1.08;
+  --lh-body:       1.55;
+  --ls-display:    -0.03em;
+  --ls-title:      -0.02em;
+  --ls-body:       0;
+  --ls-caps:       0.12em;
+
+  /* Largeur de lecture confortable */
+  --measure:       64ch;
+
+
+  /* ── 3. ESPACE ─────────────────────────────────────────────────
+   * Une seule echelle, utilisee partout. Pas de valeur en dur.    */
+  --sp-1:  0.25rem;
+  --sp-2:  0.5rem;
+  --sp-3:  0.75rem;
+  --sp-4:  1rem;
+  --sp-5:  1.5rem;
+  --sp-6:  2rem;
+  --sp-7:  3rem;
+  --sp-8:  4rem;
+  --sp-9:  6rem;
+  --sp-10: 8rem;
+
+  /* Marge laterale de page et largeur utile */
+  --gutter:        clamp(1.25rem, 4vw, 4.5rem);
+  --shell:         1440px;
+  --shell-narrow:  920px;
+
+  /* Respiration verticale entre deux sections */
+  --section-y:     clamp(5rem, 11vw, 11rem);
+  --section-y-lg:  clamp(7rem, 15vw, 15rem);
+
+
+  /* ── 4. FORME ──────────────────────────────────────────────────*/
+  --r-sm:   6px;
+  --r-md:   12px;
+  --r-lg:   20px;
+  --r-xl:   32px;
+  --r-full: 999px;
+  --stroke: 1px;
+
+
+  /* ── 5. ELEVATION ──────────────────────────────────────────────*/
+  --shadow-sm: 0 1px 2px color-mix(in srgb, var(--fg) 8%, transparent);
+  --shadow-md: 0 8px 24px -8px color-mix(in srgb, var(--fg) 22%, transparent);
+  --shadow-lg: 0 30px 70px -30px color-mix(in srgb, var(--fg) 38%, transparent);
+
+
+  /* ── 6. MOUVEMENT ──────────────────────────────────────────────
+   * Trois durees, trois courbes. Aucune section n'invente la sienne. */
+  --t-fast:   0.18s;
+  --t-base:   0.32s;
+  --t-slow:   0.6s;
+  --t-scene:  1.1s;                                  /* entrees de section */
+
+  --e-out:    cubic-bezier(0.16, 1, 0.3, 1);         /* sortie douce, defaut */
+  --e-inout:  cubic-bezier(0.65, 0, 0.35, 1);        /* symetrique */
+  --e-spring: cubic-bezier(0.25, 1.4, 0.45, 1);      /* rebond contenu */
+
+  /* Distance de deplacement d'une entree au scroll */
+  --rise:     2.5rem;
+
+
+  /* ── 7. COUCHES ────────────────────────────────────────────────*/
+  --z-base:    0;
+  --z-raised:  10;
+  --z-sticky:  20;
+  --z-nav:     40;
+  --z-overlay: 60;
+  --z-boot:    80;   /* cinematique de lancement, au-dessus de tout */
+}
+
+
+/* ── Theme sombre ───────────────────────────────────────────────
+ * Deux declencheurs : la preference systeme, et [data-theme] pose
+ * par l'utilisateur ou par une section qui inverse le contraste.
+ * La DA dira si le site est clair, sombre, ou les deux.          */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:         #111114;
+    --bg-raised:  #1A1A1F;
+    --bg-sunken:  #0C0C0F;
+    --bg-invert:  #F2F1EE;
+    --fg:         #F2F1EE;
+    --fg-muted:   #A9A9B2;
+    --fg-faint:   #74747D;
+    --fg-invert:  #16161A;
+    --accent:     #C9C9D2;
+    --accent-ink: #D8D8E0;
+    --accent-on:  #111114;
+    --accent-2:   #8A8A93;
+    --accent-2-ink: #A9A9B2;
+    --accent-2-on:  #111114;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg:         #111114;
+  --bg-raised:  #1A1A1F;
+  --bg-sunken:  #0C0C0F;
+  --bg-invert:  #F2F1EE;
+  --fg:         #F2F1EE;
+  --fg-muted:   #A9A9B2;
+  --fg-faint:   #74747D;
+  --fg-invert:  #16161A;
+  --accent:     #C9C9D2;
+  --accent-ink: #D8D8E0;
+  --accent-on:  #111114;
+  --accent-2:   #8A8A93;
+  --accent-2-ink: #A9A9B2;
+  --accent-2-on:  #111114;
+}
+
+/* Une section peut inverser le contraste sans casser les roles :
+ * il suffit de poser data-invert sur la section.                 */
+[data-invert] {
+  --bg:        #16161A;
+  --bg-raised: #1F1F25;
+  --bg-sunken: #0E0E11;
+  --fg:        #F2F1EE;
+  --fg-muted:  #A9A9B2;
+  --fg-faint:  #74747D;
+  color-scheme: dark;
+}
