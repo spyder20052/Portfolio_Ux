@@ -51,7 +51,6 @@ de police. A auto-heberger avant mise en ligne.
 
 | # | Bloc | Etat |
 |---|---|---|
-| 02 | Le ciel | **fait** — le fond de la scene |
 | 01 | Navigation | marque, theme, action ; l'action ne parait qu'une fois le hero passe |
 | 02 | Hero | **fait** |
 | 03 et suivants | a construire | un par un |
@@ -109,54 +108,13 @@ recouvre un mot, le flux ne se fige pas sous la main, rien ne bouge en mouvement
 reduit — la scene n'existe alors pas et la section tient en un ecran — et sans
 JavaScript la page est une phrase et une action.
 
-## 02 — Le decor
-
-Le travail flotte au-dessus d'un paysage : un ciel, trois plans de collines,
-une source de lumiere. Deux univers, deux regles, et un passage de l'un a
-l'autre qui se regarde.
-
-| | **Jour** | **Nuit** |
-|---|---|---|
-| Lumiere | le soleil, haut a droite, diffus | la lune, un disque net avec halo |
-| Collines | palissent avec la distance (perspective de l'air) | s'assombrissent et s'aplatissent |
-| Ciel | des nuages traversent | champ d'etoiles, quelques-unes respirent |
-| Vie | une volee passe, et **il arrive qu'un oiseau se pose sur la crete** | des filantes, et **une fenetre allumee** sur la crete |
-| Le clin d'oeil | l'oiseau pose repart des que la main approche | **sous le curseur, les etoiles se relient** |
-| Ce qui brille | rien | la lune, les filantes, la forme du titre |
-
-**Basculer le theme est un moment, pas un reglage.** Le ciel change vite — le
-texte ne doit jamais se retrouver clair sur un fond encore clair — puis le
-soleil descend derriere les collines et la lune se leve derriere lui. C'est la
-seule chose du site ou un reglage devient une scene.
-
-| Geste | Effet |
-|---|---|
-| approcher la main d'un oiseau | il s'ecarte, d'autant plus vite qu'elle est proche, et la volee suit |
-| cliquer dans le vide, de jour | la volee se disperse |
-| cliquer dans le vide, de nuit | une etoile filante part du point clique |
-| bouger le curseur, de nuit | les etoiles proches se relient au curseur |
-| defiler | le decor recule et les collines descendent : deux plans |
-| bouton pause | arrete le decor avec le reste |
-
-Les matieres sont **originales** et generees pour ce site : trois nuages, une
-tuile d'etoiles repetable sans couture (`assets/hero/ciel-*.webp`, 77 ko).
-Les collines ne sont pas un dessin fige : chaque crete est une somme de sinus,
-donc on sait ou elle passe pour chaque abscisse — c'est ce qui permet d'y poser
-un oiseau et une fenetre.
-
-**Ce qui n'arrive jamais :** le decor ne prend pas le pointeur, il ne touche pas
-au contraste du texte, il ne bouge pas en mouvement reduit, et sans JavaScript
-il n'existe pas.
-
-Deux lecons, mesurees. Le fond de chaque monde tient dans **un calque opaque** :
-en couches transparentes separees, il coutait trente images par seconde au
-defilement. Et un `<svg>` absolu **sans largeur** garde sa taille intrinseque de
-300 x 150 et rogne tout le reste.
-
 ## Regles actees
 
 - Aucun push, aucun deploiement sans demande explicite.
 - Aucune decoration sans fonction.
+- **Aucun decor fictif.** Un ciel, des collines, des oiseaux, des etoiles :
+  essayes le 18/09/2026, rejetes comme trop charges. Le fond de ce site est
+  du papier ou de l'encre, et la seule chose qui s'y passe est le travail.
 - Defilement natif, jamais detourne.
 - Les visuels de projet ne sont jamais recadres de force.
 
@@ -166,5 +124,5 @@ Papier et encre ; 320, 360, 375, 390, 768, 1024, 1366, 1440, 1920, 2560 ;
 hauteurs courtes de telephone (553, 664) et de portable (610, 657) ; tactile ;
 clavier ; mouvement reduit ; sans JavaScript. Aucune erreur console, aucun
 debordement lateral, aucune carte sur un mot, 120 images par seconde sans image
-longue, y compris a la fin de la scene avec vingt-cinq cartes a l'ecran et le
-ciel en marche. Build de production reussi.
+longue, y compris a la fin de la scene avec vingt-cinq cartes a l'ecran. Build
+de production reussi.
