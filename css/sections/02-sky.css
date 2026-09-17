@@ -1,70 +1,137 @@
 /* ══════════════════════════════════════════════════════════════════
- * 02 — LE CIEL
+ * 02 — LE DECOR
  *
- * Le fond de la scene : le travail flotte dans un ciel. De jour des
- * nuages passent et des oiseaux traversent ; de nuit un champ d'etoiles
- * et des etoiles filantes.
+ * Le travail flotte au-dessus d'un paysage. Deux univers, deux regles,
+ * et un passage de l'un a l'autre qui se regarde.
  *
- * Une seule regle tient tout ce fichier : le ciel reste SOUS le seuil
- * d'attention. Il porte la scene, il ne la dispute jamais. Aucun de ses
- * elements ne depasse quelques pour cent de contraste avec le fond, et
- * tout s'arrete avec le bouton pause du hero.
+ *   JOUR   la lumiere vient d'en haut a droite et se diffuse ; les
+ *          collines palissent avec la distance ; des nuages passent,
+ *          des oiseaux traversent et certains se posent sur la crete ;
+ *          rien ne brille.
+ *
+ *   NUIT   la lumiere vient de la lune, un disque net ; les collines
+ *          s'assombrissent et s'aplatissent ; des etoiles, des filantes,
+ *          et sous le curseur les etoiles se relient ; ce qui brille est
+ *          rare, donc precieux.
+ *
+ * Une regle commune : le decor reste SOUS le seuil d'attention. Il porte
+ * la scene, il ne la dispute jamais. La couleur, elle, reste au travail :
+ * le decor n'a que l'encre, le papier, et un souffle de lumiere.
+ *
+ * Tout s'arrete avec le bouton pause du hero.
  * ══════════════════════════════════════════════════════════════════ */
 
 .sky {
   position: absolute;
-  inset: -12% -6%;          /* du large : le ciel deborde, on ne voit jamais son bord */
+  inset: -12% -6%;          /* du large : le decor deborde, on ne voit jamais son bord */
   z-index: 0;
   overflow: hidden;
-  pointer-events: none;     /* le ciel ne prend jamais le pointeur */
-  /* Le ciel se deplace au defilement : on le promeut une fois pour
-     toutes plutot que de le repeindre a chaque image. */
+  pointer-events: none;     /* le decor ne prend jamais le pointeur */
+  /* Il se deplace au defilement : on le promeut une fois pour toutes
+     plutot que de le repeindre a chaque image. */
   will-change: transform;
-  /* Le script lit --sky-mode pour savoir quoi faire passer : des
-     oiseaux, ou des etoiles filantes. */
+
+  /* Le script lit --sky-mode pour savoir quoi faire vivre. */
   --sky-mode: day;
+  --day: 1;                 /* le fondu entre les deux mondes */
+  --night: 0;
   --cloud-a: 1;
   --star-a: 0;
+  /* La course du soleil et de la lune : au repos l'un est en place,
+     l'autre attend sous l'horizon. */
+  --sun-y: 0vh;
+  --moon-y: 46vh;
 }
 :root[data-theme="dark"] .sky {
-  --sky-mode: night;
-  --cloud-a: 0.07;
-  --star-a: 1;
-  --sky-stars: url("/assets/hero/ciel-etoiles.webp");
+  --sky-mode: night; --day: 0; --night: 1; --cloud-a: 0.08; --star-a: 1;
+  --sun-y: 46vh; --moon-y: 0vh;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .sky {
-    --sky-mode: night;
-    --cloud-a: 0.07;
-    --star-a: 1;
-    --sky-stars: url("/assets/hero/ciel-etoiles.webp");
+    --sky-mode: night; --day: 0; --night: 1; --cloud-a: 0.08; --star-a: 1;
+    --sun-y: 46vh; --moon-y: 0vh;
   }
 }
 
-/* ── Le fond ──────────────────────────────────────────────────────
- * Un seul calque, et il est OPAQUE : la couleur de la page, le champ
- * d'etoiles la nuit, et par-dessus un degrade a peine marque, plus
- * dense en haut — sans lui, un nuage blanc sur du papier blanc n'a rien
- * contre quoi se detacher.
- *
- * Tout tient dans ce calque pour une raison mesuree : en couches
- * transparentes separees, ce fond coutait trente images par seconde au
- * defilement, le navigateur devant melanger deux images plein ecran a
- * chaque image. Un calque opaque ne se melange a rien.               */
-.sky::before {
-  content: "";
+/* ── Les deux fonds ───────────────────────────────────────────────
+ * Un fond par univers, opaque, et l'on passe de l'un a l'autre par un
+ * fondu. Opaque pour une raison mesuree : en couches transparentes,
+ * ce fond coutait trente images par seconde au defilement — le
+ * navigateur devant melanger deux images plein ecran a chaque image.
+ * Un calque opaque ne se melange a rien.                            */
+.sky__ground {
   position: absolute;
   inset: 0;
   z-index: 0;
   background-color: var(--bg);
+  /* Le ciel bascule vite : le texte change de couleur d'un coup, il ne
+     doit jamais se retrouver clair sur un fond encore clair. Ce qui
+     prend du temps, c'est la course des astres — c'est elle qu'on
+     regarde. */
+  transition: opacity 0.34s var(--e-out);
+}
+/* Le jour : le ciel se charge un peu vers le haut, et la lumiere pose
+   un souffle tiede autour du soleil. */
+.sky__ground--day {
+  opacity: var(--day);
   background-image:
+    radial-gradient(52vw 42vw at var(--sun-x) var(--sun-top), rgb(232 176 96 / 0.13), transparent 62%),
     linear-gradient(to bottom,
-      color-mix(in srgb, var(--fg) 5%, transparent),
-      color-mix(in srgb, var(--fg) 1%, transparent) 46%,
-      transparent 72%),
-    var(--sky-stars, none);
-  background-repeat: no-repeat, repeat;
-  background-size: auto, 600px;
+      color-mix(in srgb, var(--fg) 7%, transparent),
+      color-mix(in srgb, var(--fg) 2%, transparent) 44%,
+      transparent 70%);
+}
+/* La nuit : le champ d'etoiles, et la lune qui bleuit ce qu'elle touche. */
+.sky__ground--night {
+  opacity: var(--night);
+  background-image:
+    radial-gradient(46vw 38vw at var(--sun-x) var(--sun-top), rgb(150 184 255 / 0.12), transparent 60%),
+    linear-gradient(to bottom,
+      color-mix(in srgb, var(--fg) 6%, transparent),
+      transparent 52%),
+    url("/assets/hero/ciel-etoiles.webp");
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: auto, auto, 600px;
+}
+
+/* ── Le soleil et la lune ─────────────────────────────────────────
+ * Le meme astre a deux visages. Au changement de theme, l'un descend
+ * derriere les collines pendant que l'autre se leve : c'est le seul
+ * endroit du site ou un reglage devient un moment.                  */
+.sky__sun,
+.sky__moon {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: var(--sun-x);
+  inset-block-start: var(--sun-top);
+  width: var(--astre, 13vw);
+  aspect-ratio: 1;
+  border-radius: var(--r-full);
+  translate: -50% -50%;
+}
+.sky__sun {
+  /* Le soleil part le premier, la lune se leve derriere lui. */
+  transition: translate 0.85s var(--e-out), opacity 0.5s var(--e-out);
+  opacity: calc(var(--day) * 0.85);
+  translate: -50% calc(-50% + var(--sun-y));
+  background: radial-gradient(circle, rgb(255 246 230 / 0.95) 34%, rgb(246 214 158 / 0.5) 52%, transparent 70%);
+  filter: blur(6px);
+}
+.sky__moon {
+  transition: translate 1.25s var(--e-out) 0.14s, opacity 0.7s var(--e-out) 0.14s;
+  opacity: var(--night);
+  translate: -50% calc(-50% + var(--moon-y));
+  background: radial-gradient(circle, #fdfdfb 41%, rgb(226 233 255 / 0.5) 52%, rgb(190 210 255 / 0.12) 64%, transparent 74%);
+  box-shadow: 0 0 6vw 1.6vw rgb(214 228 255 / 0.1);
+}
+/* Un croissant discret : la lune n'est jamais un disque plat. */
+.sky__moon::after {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  border-radius: var(--r-full);
+  background: radial-gradient(circle at 68% 34%, rgb(214 226 255 / 0.22), transparent 46%),
+              radial-gradient(circle at 36% 62%, rgb(206 220 255 / 0.18), transparent 38%);
 }
 
 /* ── Les nuages ───────────────────────────────────────────────────
@@ -79,7 +146,7 @@
   opacity: calc(var(--cloud-a) * var(--a));
   will-change: transform;
   animation: cloud-pass var(--d) linear var(--delay) infinite;
-  transition: opacity 0.7s var(--e-out);
+  transition: opacity 1.05s var(--e-out);
 }
 @keyframes cloud-pass {
   from { transform: translate3d(-40vw, 0, 0); }
@@ -103,6 +170,25 @@
   0%, 100% { opacity: 0; transform: scale(0.7); }
   50%      { opacity: var(--star-a); transform: scale(1); }
 }
+
+/* La constellation : sous le curseur, la nuit, les etoiles proches se
+   relient. Le clin d'oeil de la nuit — il n'existe pas le jour.      */
+.sky__lines {
+  position: absolute;
+  inset: 0;
+  /* Un svg absolu sans dimension garde sa taille intrinseque de
+     300x150 et rogne tout le reste : il faut la lui donner. */
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 0.5s var(--e-out);
+}
+.sky__lines line {
+  stroke: rgb(214 228 255 / 0.5);
+  stroke-width: 1;
+}
+.sky__lines circle { fill: rgb(255 255 255 / 0.9); }
 
 /* ── Les etoiles filantes ─────────────────────────────────────────
  * Elles passent seules, et un clic dans le vide en fait venir une :
@@ -131,19 +217,56 @@
   box-shadow: 0 0 7px 1.5px rgb(255 255 255 / 0.6);
 }
 
+/* ── Les collines ─────────────────────────────────────────────────
+ * Trois plans. De jour ils palissent avec la distance — c'est la
+ * perspective de l'air ; de nuit ils s'assombrissent et se rapprochent
+ * les uns des autres, comme des masses contre le ciel.               */
+.sky__hills {
+  position: absolute;
+  z-index: 6;
+  inset-inline: -2%;
+  inset-block-end: -1%;
+  height: 46%;
+  will-change: transform;
+}
+.sky__hill { transition: fill 0.7s var(--e-out); }
+.sky__hill--far  { fill: color-mix(in srgb, var(--fg) calc(6% + var(--night) * 3%), transparent); }
+.sky__hill--mid  { fill: color-mix(in srgb, var(--fg) calc(12% + var(--night) * 4%), transparent); }
+.sky__hill--near { fill: color-mix(in srgb, var(--fg) calc(20% + var(--night) * 8%), transparent); }
+
+/* Une fenetre allumee, quelque part sur la crete : la nuit, quelqu'un
+   veille. Elle n'existe que la nuit et ne s'anime jamais vite.       */
+.sky__window {
+  position: absolute;
+  z-index: 7;
+  inset-block-start: var(--y);
+  inset-inline-start: var(--x);
+  width: 3px;
+  height: 4px;
+  background: rgb(255 226 168 / 0.9);
+  box-shadow: 0 0 6px 2px rgb(255 214 140 / 0.35);
+  opacity: 0;
+  animation: veille 9s ease-in-out infinite;
+}
+@keyframes veille {
+  0%, 44%, 100% { opacity: calc(var(--night) * 0.9); }
+  52%, 58%      { opacity: calc(var(--night) * 0.25); }
+}
+
 /* ── Les oiseaux ──────────────────────────────────────────────────
  * Des silhouettes lointaines, jamais un dessin. Elles traversent de
- * temps en temps, et s'ecartent de la main qui approche.             */
+ * temps en temps, s'ecartent de la main qui approche, et il arrive
+ * que l'une se pose sur la crete.                                    */
 .sky__bird {
   position: absolute;
-  z-index: 5;
+  z-index: 8;
   inset-block-start: 0;
   inset-inline-start: 0;
   width: 34px;
   height: 18px;
   overflow: visible;
   color: var(--fg);
-  opacity: 0.42;
+  opacity: calc(0.18 + var(--day) * 0.26);
   will-change: transform;
 }
 .sky__bird path {
@@ -156,19 +279,21 @@
   animation: flap var(--flap, 0.5s) ease-in-out var(--delay, 0s) infinite alternate;
 }
 .sky__bird path + path { transform-origin: 0 100%; }
+/* Posee, elle replie ses ailes et ne bat plus. */
+.sky__bird--perched path { animation: none; transform: rotate(6deg) scaleY(0.34); }
 @keyframes flap {
   from { transform: rotate(-16deg) scaleY(1); }
   to   { transform: rotate(20deg) scaleY(0.72); }
 }
 
 /* ── Arrets ───────────────────────────────────────────────────────
- * Le bouton pause du hero arrete le ciel avec le reste : un seul
+ * Le bouton pause du hero arrete le decor avec le reste : un seul
  * controle pour tout ce qui bouge sur la page.                       */
 html[data-paused] .sky * { animation-play-state: paused; }
 
-/* Mouvement reduit : le ciel reste, il ne bouge plus. Ni oiseau, ni
-   etoile filante — le script ne les fabrique meme pas. */
+/* Mouvement reduit : le decor reste, il ne bouge plus. Ni oiseau, ni
+   filante, et le passage d'un monde a l'autre est immediat. */
 @media (prefers-reduced-motion: reduce) {
-  .sky * { animation: none !important; }
+  .sky * { animation: none !important; transition: none !important; }
   .sky__twinkle { opacity: calc(var(--star-a) * 0.7); }
 }

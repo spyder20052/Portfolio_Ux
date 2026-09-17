@@ -109,36 +109,49 @@ recouvre un mot, le flux ne se fige pas sous la main, rien ne bouge en mouvement
 reduit — la scene n'existe alors pas et la section tient en un ecran — et sans
 JavaScript la page est une phrase et une action.
 
-## 02 — Le ciel
+## 02 — Le decor
 
-Le travail flotte dans un ciel. De jour, des nuages traversent lentement et
-une volee d'oiseaux passe de temps en temps ; de nuit, un champ d'etoiles, des
-etoiles qui respirent et des etoiles filantes.
+Le travail flotte au-dessus d'un paysage : un ciel, trois plans de collines,
+une source de lumiere. Deux univers, deux regles, et un passage de l'un a
+l'autre qui se regarde.
 
-Une seule regle tient tout : **le ciel reste sous le seuil d'attention**. Aucun
-de ses elements ne depasse quelques pour cent de contraste avec le fond. Il
-porte la scene, il ne la dispute jamais.
+| | **Jour** | **Nuit** |
+|---|---|---|
+| Lumiere | le soleil, haut a droite, diffus | la lune, un disque net avec halo |
+| Collines | palissent avec la distance (perspective de l'air) | s'assombrissent et s'aplatissent |
+| Ciel | des nuages traversent | champ d'etoiles, quelques-unes respirent |
+| Vie | une volee passe, et **il arrive qu'un oiseau se pose sur la crete** | des filantes, et **une fenetre allumee** sur la crete |
+| Le clin d'oeil | l'oiseau pose repart des que la main approche | **sous le curseur, les etoiles se relient** |
+| Ce qui brille | rien | la lune, les filantes, la forme du titre |
+
+**Basculer le theme est un moment, pas un reglage.** Le ciel change vite — le
+texte ne doit jamais se retrouver clair sur un fond encore clair — puis le
+soleil descend derriere les collines et la lune se leve derriere lui. C'est la
+seule chose du site ou un reglage devient une scene.
 
 | Geste | Effet |
 |---|---|
 | approcher la main d'un oiseau | il s'ecarte, d'autant plus vite qu'elle est proche, et la volee suit |
 | cliquer dans le vide, de jour | la volee se disperse |
-| cliquer dans le vide, de nuit | une etoile filante part de la ou l'on a clique |
-| defiler | le ciel recule pendant que le travail avance : deux plans |
-| bouton pause | arrete le ciel avec le reste |
+| cliquer dans le vide, de nuit | une etoile filante part du point clique |
+| bouger le curseur, de nuit | les etoiles proches se relient au curseur |
+| defiler | le decor recule et les collines descendent : deux plans |
+| bouton pause | arrete le decor avec le reste |
 
-Les matieres sont **originales** et generees pour ce site : trois nuages et une
-tuile d'etoiles qui se repete sans couture (`assets/hero/ciel-*.webp`, 77 ko en
-tout). Les oiseaux sont deux arcs de SVG, jamais un dessin.
+Les matieres sont **originales** et generees pour ce site : trois nuages, une
+tuile d'etoiles repetable sans couture (`assets/hero/ciel-*.webp`, 77 ko).
+Les collines ne sont pas un dessin fige : chaque crete est une somme de sinus,
+donc on sait ou elle passe pour chaque abscisse — c'est ce qui permet d'y poser
+un oiseau et une fenetre.
 
-**Ce qui n'arrive jamais :** le ciel ne prend pas le pointeur, il ne touche pas
+**Ce qui n'arrive jamais :** le decor ne prend pas le pointeur, il ne touche pas
 au contraste du texte, il ne bouge pas en mouvement reduit, et sans JavaScript
 il n'existe pas.
 
-Une lecon, mesuree : le fond du ciel (couleur, etoiles, degrade) tient dans
-**un seul calque opaque**. En couches transparentes separees, il coutait trente
-images par seconde au defilement — le navigateur devant melanger deux images
-plein ecran a chaque image.
+Deux lecons, mesurees. Le fond de chaque monde tient dans **un calque opaque** :
+en couches transparentes separees, il coutait trente images par seconde au
+defilement. Et un `<svg>` absolu **sans largeur** garde sa taille intrinseque de
+300 x 150 et rogne tout le reste.
 
 ## Regles actees
 
