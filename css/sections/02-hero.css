@@ -1,152 +1,152 @@
 /* ══════════════════════════════════════════════════════════════════
  * 02 — HERO
  *
- * Le decor est neutre, le travail porte la couleur. Une phrase en tres
- * grand, et sous elle les projets deployes en eventail.
- *
- * Deux transformations par carte, volontairement separees :
- *   .deck__slot  porte la POSITION dans l'eventail. Le JS la calcule,
- *                la cinematique l'anime. Une seule source de verite.
- *   .deck__card  porte l'INTERACTION, survol et appui. Pure CSS.
- * Sans cette separation, l'animation d'ouverture ecraserait le survol.
+ * Un mur du travail, et au-dessus la phrase. Chaque tuile a deux
+ * faces : le visuel, et le bloc de code d'ou il sort. Le survol et le
+ * focus retournent la tuile. La cinematique fait le meme geste dans
+ * l'autre sens, sur les douze a la fois.
  * ══════════════════════════════════════════════════════════════════ */
 
 .hero {
   position: relative;
   display: grid;
-  align-content: center;
-  justify-items: center;
+  grid-template-rows: auto minmax(0, 1fr);
   min-height: 100svh;
-  padding-block: calc(var(--nav-h) + var(--sp-6)) var(--sp-7);
-  text-align: center;
+  padding-block: calc(var(--nav-h) + clamp(var(--sp-5), 4vh, var(--sp-8))) 0;
   overflow: clip;
+  text-align: center;
 }
 
-/* Une clarte tres douce sous l'eventail : elle decolle les cartes du
-   fond sans jamais devenir un decor en soi. */
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 76%;
-  background: radial-gradient(58% 50% at 50% 58%,
-    color-mix(in srgb, var(--bg-raised) 88%, transparent), transparent 70%);
-  pointer-events: none;
-}
+.hero__head { position: relative; z-index: 2; display: grid; justify-items: center; gap: var(--sp-4); }
 
-/* Ordre vertical repris des references : le titre, l'eventail,
-   la phrase, puis les actions. */
-.hero__head { position: relative; z-index: 2; }
-.hero__foot { position: relative; z-index: 2; display: grid; justify-items: center;
-  gap: var(--sp-5); margin-top: clamp(var(--sp-6), 5vw, var(--sp-9)); }
+/* La ligne de commande : la voix machine, minuscule, au-dessus du titre. */
+.hero__cmd {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: 0;
+  color: var(--code);
+  min-height: 1.2em;
+}
+.caret {
+  display: inline-block;
+  width: 0.55em; height: 1em;
+  margin-left: 0.15em;
+  vertical-align: -0.16em;
+  background: currentColor;
+  animation: caret 1.05s steps(1, end) infinite;
+}
+@keyframes caret { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
 
 .hero__title {
   max-width: 15ch;
   margin-inline: auto;
-  font-size: var(--step-7);
+  font-size: var(--step-6);
   line-height: var(--lh-display);
   letter-spacing: var(--ls-display);
 }
-.hero__lead { max-width: 44ch; font-size: var(--step-1); color: var(--fg-muted); }
-.hero__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); }
+.hero__lead { max-width: 48ch; font-size: var(--step-0); color: var(--fg-muted); }
+.hero__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); margin-top: var(--sp-2); }
 
-/* ── L'eventail ───────────────────────────────────────────────────*/
-.deck {
+/* ── Le mur ───────────────────────────────────────────────────────
+ * Pleine largeur, il deborde volontairement par le bas : il reste du
+ * travail sous la ligne de flottaison, et ca se voit.              */
+.wall {
   position: relative;
-  z-index: 0;
-  width: min(100%, 60rem);
-  height: clamp(12rem, 22vw, 17.5rem);
-  margin-top: clamp(var(--sp-5), 3.5vw, var(--sp-7));
+  z-index: 1;
+  align-self: end;
+  width: 100%;
+  /* Le mur deborde volontairement par le bas, mais c'est le hero qui
+     le rogne : la page ne doit pas s'allonger pour autant. */
+  min-height: 0;
+  height: clamp(16rem, 50vh, 38rem);
+  overflow: hidden;
+  margin-top: clamp(var(--sp-4), 2.5vh, var(--sp-6));
+  padding-inline: var(--gutter);
+  mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
+}
+.wall__grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1vw, 0.9rem);
   list-style: none;
+  margin: 0;
   padding: 0;
-  margin-inline: auto;
+  will-change: transform;
 }
+/* Une colonne sur deux descend d'une demi-tuile : le mur respire au
+   lieu de s'aligner comme un tableau. */
+.wall__cell:nth-child(6n+2),
+.wall__cell:nth-child(6n+4),
+.wall__cell:nth-child(6n+6) { transform: translateY(clamp(1.1rem, 2.4vw, 2.4rem)); }
 
-/* La position : posee par le JS, animee par la cinematique. */
-.deck__slot {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: var(--w, 11rem);
-  aspect-ratio: 3 / 4;
-  margin-left: calc(var(--w, 11rem) / -2);
-  transform-origin: 50% 132%;   /* pivot sous la carte : un vrai eventail */
-  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) rotate(var(--rot, 0deg)) scale(var(--sc, 1));
-}
-/* Promu seulement pendant la cinematique. Huit calques permanents
-   saturent la rasterisation et certaines cartes cessent d'etre peintes. */
-html[data-boot="running"] .deck__slot { will-change: transform; }
-.deck__slot[data-front] { z-index: 20; }
-
-/* L'interaction : independante de la position. */
-.deck__card {
+/* ── La tuile, ses deux faces ─────────────────────────────────────*/
+.tile {
   position: relative;
   display: block;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 3 / 4;
   padding: 0;
   border: 0;
-  border-radius: var(--r-card);
-  background: var(--bg-raised);
-  box-shadow: var(--shadow-card);
+  border-radius: var(--r-tile);
+  background: var(--bg-sunken);
+  box-shadow: var(--shadow-tile);
+  overflow: hidden;
   cursor: pointer;
   transform: translate3d(0, 0, 0);
-  transition:
-    transform  var(--t-slow) var(--e-out),
-    box-shadow var(--t-slow) var(--e-out);
+  transition: transform var(--t-slow) var(--e-out), box-shadow var(--t-slow) var(--e-out);
 }
-.deck__card > img {
+.tile__art,
+.tile__code { position: absolute; inset: 0; }
+
+.tile__art {
   width: 100%; height: 100%;
-  background: var(--bg-sunken);
   object-fit: cover;
-  border-radius: inherit;
-  display: block;
-  pointer-events: none;
-  user-select: none;
+  transition: opacity var(--t-base) var(--e-out), filter var(--t-base) var(--e-out);
 }
-.deck__card:hover,
-.deck__card:focus-visible { transform: translate3d(0, -1.6rem, 0) scale(1.06); box-shadow: var(--shadow-lift); }
-.deck__card:active { transform: translate3d(0, -1.1rem, 0) scale(1.02); }
-.deck__card:focus-visible { outline: 3px solid var(--live); outline-offset: 4px; }
-.deck__slot:has(.deck__card:hover),
-.deck__slot:has(.deck__card:focus-visible) { z-index: 30; }
 
-/* L'etiquette, reprise directe des references : une bulle coloree qui
-   ne vient qu'au survol et donne le nom du projet. */
-.deck__tag {
-  position: absolute;
-  inset-block-end: calc(100% + 0.6rem);
-  inset-inline-start: 50%;
-  translate: -50% 0.4rem;
-  padding: 0.28rem 0.62rem;
-  border-radius: var(--r-full);
-  background: var(--live);
-  color: var(--live-on);
-  font-size: 0.76rem;
-  font-weight: var(--w-strong);
-  letter-spacing: -0.01em;
-  white-space: nowrap;
+/* La face code : le bloc d'ou sort le visuel. */
+.tile__code {
+  display: grid;
+  place-content: center start;
+  padding: clamp(0.5rem, 1.1vw, 0.9rem);
+  background: var(--bg-raised);
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  font-size: clamp(0.56rem, 0.94vw, 0.82rem);
+  line-height: var(--lh-code);
+  text-align: left;
+  overflow: hidden;
   opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--t-base) var(--e-out), translate var(--t-base) var(--e-spring);
+  transition: opacity var(--t-base) var(--e-out);
 }
-.deck__tag::after {
-  content: "";
-  position: absolute;
-  inset-block-start: 100%;
-  inset-inline-start: 50%;
-  translate: -50% -1px;
-  border: 5px solid transparent;
-  border-top-color: var(--live);
-}
-.deck__card:hover .deck__tag,
-.deck__card:focus-visible .deck__tag { opacity: 1; translate: -50% 0; }
+.tile__src { display: block; white-space: pre; }
+.tile__code .k { color: var(--code); }
+.tile__code .p { color: var(--fg); }
+.tile__code .v { color: var(--code); }
+.tile__code .n { color: var(--fg); }
 
-@media (max-width: 720px) {
-  .deck { height: clamp(11rem, 44vw, 15rem); }
+/* Le retournement. Le visuel s'efface, le code parait. */
+.tile:hover, .tile:focus-visible { transform: translate3d(0, -0.5rem, 0); box-shadow: var(--shadow-lift); }
+.tile:hover .tile__art,
+.tile:focus-visible .tile__art { opacity: 0; filter: blur(6px); }
+.tile:hover .tile__code,
+.tile:focus-visible .tile__code { opacity: 1; }
+.tile:focus-visible { outline: 3px solid var(--code); outline-offset: 3px; }
+
+/* ── Ecrans etroits : moins de colonnes, le mur reste dense ───────*/
+@media (max-width: 1100px) { .wall__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 700px)  {
+  .wall__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wall__cell:nth-child(n) { transform: none; }
+  .wall__cell:nth-child(3n+2) { transform: translateY(1rem); }
+  .tile__code { font-size: 0.52rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .deck__card { transition: box-shadow var(--t-fast) linear; }
-  .deck__card:hover, .deck__card:focus-visible, .deck__card:active { transform: none; }
+  .caret { animation: none; }
+  .tile { transition: box-shadow var(--t-fast) linear; }
+  .tile:hover, .tile:focus-visible { transform: none; }
+  .tile__art { transition: opacity var(--t-fast) linear; filter: none !important; }
 }

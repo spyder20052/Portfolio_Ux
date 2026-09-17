@@ -1,26 +1,20 @@
 /* ══════════════════════════════════════════════════════════════════
  * 00 — CINEMATIQUE DE LANCEMENT
  *
- * Il n'y a pas de voile, pas d'ecran de chargement, pas de doublure.
- * La page EST la cinematique : les cartes du hero arrivent des bords
- * et s'assemblent en eventail, puis le titre se pose.
- *
- * Consequence voulue : sans JavaScript, rien ne manque. Tout est deja
- * a sa place. Ce fichier ne fait que declarer l'etat de depart quand
- * le script a decide de jouer la scene.
+ * Ni voile, ni ecran de chargement, ni doublure : ce sont les vraies
+ * tuiles du hero qui se compilent. Sans JavaScript le mur est deja en
+ * images et rien ne manque. Ce fichier ne declare que l'etat d'attente
+ * quand le script a decide de jouer la scene.
  * ══════════════════════════════════════════════════════════════════ */
 
-/* Pendant la scene, le texte attend en coulisses. Le JS le revele.
-   Aucune regle ici ne s'applique si data-boot vaut "done".          */
 html[data-boot="running"] .hero__head > *,
-html[data-boot="running"] .hero__foot > *,
 html[data-boot="running"] .nav__inner > * { opacity: 0; }
-
-/* La page ne defile pas tant que la scene n'est pas finie, mais rien
-   n'est masque : le visiteur voit deja le site se construire.       */
 html[data-boot="running"] body { overflow: hidden; }
 
-/* Le bouton de sortie, discret, toujours atteignable au clavier. */
+/* Le mur ne se retourne pas tant que la scene n'est pas finie :
+   sinon le pointeur se battrait avec la compilation. */
+html[data-boot="running"] .tile { pointer-events: none; }
+
 .boot-skip {
   position: fixed;
   z-index: var(--z-boot);
@@ -29,16 +23,16 @@ html[data-boot="running"] body { overflow: hidden; }
   padding: var(--sp-2) var(--sp-4);
   border: var(--stroke) solid var(--line-strong);
   border-radius: var(--r-full);
-  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
   backdrop-filter: blur(6px);
-  font-size: var(--step--1);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
   color: var(--fg-muted);
   cursor: pointer;
   transition: opacity var(--t-base) var(--e-out), visibility 0s linear var(--t-base),
               color var(--t-base) var(--e-out), border-color var(--t-base) var(--e-out);
 }
 .boot-skip:hover { color: var(--fg); border-color: var(--fg); }
-/* Une fois la scene finie, le bouton n'est plus seulement invisible :
-   il sort de l'ordre de tabulation. `opacity: 0` seul le laisserait
-   atteignable au clavier, ce qui est un piege. */
+/* Une fois fini, il sort vraiment : `opacity: 0` seul le laisserait
+   atteignable au clavier. */
 html:not([data-boot="running"]) .boot-skip { opacity: 0; visibility: hidden; pointer-events: none; }

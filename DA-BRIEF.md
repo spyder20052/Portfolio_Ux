@@ -2,39 +2,45 @@
 
 Branche `landing-2026`. Une seule page. On construit un bloc a la fois.
 
-## Comment lancer
-
 ```
 npx vite --port 5190
 ```
 
-## Le principe de la direction artistique
+## L'idee
 
-**Le decor est neutre, toute la couleur vient du travail montre.**
+**Le code devient image.**
 
-C'est ce que disent les deux references fournies : un fond presque uni, une
-typographie noire et massive, un bouton noir, et des cartes de projet vives qui
-portent seules la couleur. Si le decor se met a crier, les projets ne sont plus
-vus. Tout `css/tokens.css` decoule de cette phrase.
+Spynel ecrit du code et il en sort des visuels. Le site montre exactement ce
+passage, dans les deux sens : la cinematique compile un mur de blocs de code en
+images, et le survol d'une image la fait redevenir le bloc dont elle sort.
 
-| Axe | Clair | Sombre |
+Trois voix, jamais plus :
+
+| Voix | Ce qu'elle est |
+|---|---|
+| le decor | encre ou papier, aucune couleur propre |
+| le code | une seule teinte verte, uniquement sur du monospace |
+| le travail | les visuels des projets, seule vraie couleur de la page |
+
+## Les valeurs
+
+| Axe | Papier | Encre |
 |---|---|---|
-| Fond | `#F4F4F5` | `#0E0E10` |
-| Encre | `#111113`, contraste 17,2 | `#F4F4F5`, contraste 17,5 |
-| Texte attenue | `#6B6B70`, 4,8 | `#A0A0A8`, 7,4 |
-| Action | noir, blanc dessus, 18,9 | blanc, noir dessus, 17,5 |
-| Teinte vive | `#0A7A45` | `#3DDC84` |
+| Fond | `#FAFAF7` | `#0B0C0B` |
+| Texte | `#101210`, contraste 18,0 | `#F2F3F0`, contraste 17,6 |
+| Attenue | `#61665F`, 5,6 | `#9AA09A`, 7,3 |
+| Action | encre, papier dessus, 18,0 | papier, encre dessus, 17,6 |
+| Code | `#0B6B3A`, 6,3 | `#5BE49B`, 12,2 |
 
-La teinte vive ne peint jamais une surface large. Elle sert au focus clavier et
-a l'etiquette qui apparait au survol d'une carte, exactement comme les bulles
-coloree des references.
+Les deux modes suivent la preference systeme, avec une bascule dans la barre.
 
 | Role | Police |
 |---|---|
 | Affichage | Cabinet Grotesk 800 |
-| Texte | Satoshi 400 a 700 |
+| Texte | Satoshi |
+| Code | JetBrains Mono, ligatures desactivees |
 
-Les deux viennent de Fontshare. A auto-heberger avant mise en ligne.
+Les trois viennent de Fontshare. A auto-heberger avant mise en ligne.
 
 ## Les blocs
 
@@ -43,49 +49,48 @@ Les deux viennent de Fontshare. A auto-heberger avant mise en ligne.
 | 00 | Cinematique de lancement | **fait** |
 | 01 | Navigation | fonctionnelle, bascule de theme, menu mobile |
 | 02 | Hero | **fait** |
-| 03 et suivants | a construire | supprimes, on les reprend un par un |
+| 03 et suivants | a construire | un par un |
 
 ## 00 — Cinematique de lancement
 
-**L'idee.** Le hero s'assemble sous les yeux du visiteur. Les cartes des projets
-arrivent des bords de l'ecran en tournant, se rangent en eventail, puis le titre
-se pose ligne par ligne.
+Une ligne de commande s'ecrit, puis les douze blocs de code du mur se compilent
+en visuels, un par un.
 
-**Ce qui la rend sure.** Il n'y a ni voile, ni ecran de chargement, ni doublure :
-ce sont les vraies cartes du hero qui bougent. Sans JavaScript la page est
-simplement deja assemblee, rien ne manque. En mouvement reduit la scene ne se
-joue pas. Un filet libere la page au bout de 4,8 s. Une seule fois par session.
-
-**Ce que le visiteur peut faire, sans qu'on le lui demande.**
+Il n'y a ni voile, ni ecran de chargement, ni doublure : ce sont les vraies
+tuiles du hero qui se retournent. Sans JavaScript le mur est deja en images et
+la page est complete. En mouvement reduit la scene ne se joue pas. Un filet
+libere la page au bout de 4,6 s. Une seule fois par session.
 
 | Geste | Effet |
 |---|---|
-| ne rien faire | la scene se joue en 1,9 s |
+| ne rien faire | la scene se joue en 2,2 s |
 | une touche, un clic, un toucher | la scene accelere |
 | Echap ou le bouton Passer | sortie immediate |
 
 ## 02 — Hero
 
-Titre, eventail, phrase, actions. L'ordre vertical vient des references.
+La ligne de commande, la phrase en tres grand, les actions, puis le mur du
+travail qui deborde volontairement sous la ligne de flottaison.
 
-L'eventail est vivant : il suit le pointeur, une carte se souleve au survol et
-au focus clavier, et son nom apparait dans une bulle coloree. Chaque carte est
-un bouton atteignable au clavier avec son libelle complet.
+Chaque tuile a deux faces. Le survol et le focus clavier la retournent et
+montrent le bloc de code dont sort le visuel : c'est la cinematique rejouee a
+l'envers, une tuile a la fois. Le mur derive tres legerement sous le pointeur.
 
-Deux transformations separees par carte, volontairement : la position dans
-l'eventail est calculee par `js/sections/hero.js` et animee par la cinematique,
-l'interaction est en CSS pur. Sans cette separation l'animation d'ouverture
-ecraserait le survol.
+Piege a ne pas reintroduire : la face code contient un bloc interieur. Sans lui,
+en `display: grid` ou `flex`, chaque `span` devient un element a part entiere et
+le code se casse sur une ligne par mot.
 
-## Regles actees, reprises de la direction validee
+## Regles actees
 
 - Aucun push, aucun deploiement sans demande explicite.
 - Aucune decoration sans fonction.
 - Defilement natif, jamais detourne.
-- Le second portrait se revele au survol.
 
-## Verifie sur ce qui est livre
+## Verifie
 
-Clair, sombre, 390 px, 768 px, tactile, clavier, mouvement reduit, et sans
-JavaScript. Aucune erreur console, aucun debordement horizontal, la page tient
-dans la hauteur de l ecran. Build de production reussi.
+Papier, encre, 390, 1440, 1920, tactile, clavier, mouvement reduit, et sans
+JavaScript. Aucune erreur console, aucun debordement lateral. Build de
+production reussi.
+
+Note : lancer le build avec `node ./node_modules/vite/bin/vite.js build`.
+`npx vite` prend une version hors projet et echoue.

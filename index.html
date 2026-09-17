@@ -10,7 +10,7 @@
 
   <link rel="preconnect" href="https://api.fontshare.com">
   <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
-  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f%5B%5D=cabinet-grotesk@800,700&f%5B%5D=satoshi@400,500,700&display=swap">
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f%5B%5D=cabinet-grotesk@800&f%5B%5D=satoshi@400,500,700&f%5B%5D=jetbrains-mono@400,500&display=swap">
 
   <link rel="stylesheet" href="/css/main.css">
   <link rel="preload" as="image" href="/profil.webp" fetchpriority="high">
@@ -68,75 +68,158 @@
   <main id="main">
 
     <!-- ══ 02 · HERO ═══════════════════════════════════════════════
-         Le décor est neutre, la couleur vient du travail. Une phrase en
-         très grand, et sous elle les projets déployés en éventail.
-         La cinématique d'ouverture assemble cet éventail : ce sont les
-         mêmes cartes, il n'y a pas de doublure. -->
+         L'idée : le code devient image. La cinématique compile un mur
+         de blocs de code en visuels, et le survol fait le chemin
+         inverse. La même chose dans les deux sens. -->
     <section class="section hero" id="hero" aria-labelledby="hero-title">
       <div class="shell hero__head">
+        <p class="hero__cmd" data-hero-cmd aria-hidden="true"><span data-cmd-text></span><i class="caret"></i></p>
         <h1 class="hero__title" id="hero-title" data-split>Je dessine et je code.</h1>
-      </div>
-
-      <ul class="deck" data-deck aria-label="Aperçu des projets">
-        <li class="deck__slot" data-slot>
-          <button class="deck__card" type="button" data-card aria-label="Snaki, Identité de marque">
-            <img src="/assets/projects/snaki/gallery-01-small.webp" alt="" width="600" height="800" loading="eager" decoding="async" draggable="false">
-            <span class="deck__tag" aria-hidden="true">Snaki</span>
-          </button>
-        </li>
-        <li class="deck__slot" data-slot>
-          <button class="deck__card" type="button" data-card aria-label="Campagnes BDE, Affiches">
-            <img src="/assets/projects/visual-3/gallery-01-small.webp" alt="" width="600" height="800" loading="eager" decoding="async" draggable="false">
-            <span class="deck__tag" aria-hidden="true">Campagnes BDE</span>
-          </button>
-        </li>
-        <li class="deck__slot" data-slot>
-          <button class="deck__card" type="button" data-card aria-label="Vintage Social, Contenu de marque">
-            <img src="/assets/projects/visual-2/gallery-01-small.webp" alt="" width="600" height="800" loading="eager" decoding="async" draggable="false">
-            <span class="deck__tag" aria-hidden="true">Vintage Social</span>
-          </button>
-        </li>
-        <li class="deck__slot" data-slot>
-          <button class="deck__card" type="button" data-card aria-label="Halloween BDE, Événement">
-            <img src="/assets/projects/experiments-1/gallery-01-small.webp" alt="" width="600" height="800" loading="eager" decoding="async" draggable="false">
-            <span class="deck__tag" aria-hidden="true">Halloween BDE</span>
-          </button>
-        </li>
-        <li class="deck__slot" data-slot>
-          <button class="deck__card" type="button" data-card aria-label="Zitawi, Branding">
-            <img src="/assets/projects/zitawi/hero-small.webp" alt="" width="600" height="800" loading="eager" decoding="async" draggable="false">
-            <span class="deck__tag" aria-hidden="true">Zitawi</span>
-          </button>
-        </li>
-        <li class="deck__slot" data-slot>
-          <button class="deck__card" type="button" data-card aria-label="In Haircare, Campagne">
-            <img src="/assets/projects/shooting-1/hero-small.webp" alt="" width="600" height="800" loading="eager" decoding="async" draggable="false">
-            <span class="deck__tag" aria-hidden="true">In Haircare</span>
-          </button>
-        </li>
-        <li class="deck__slot" data-slot>
-          <button class="deck__card" type="button" data-card aria-label="Design Lab, Direction artistique">
-            <img src="/assets/projects/lab/gallery-01-small.webp" alt="" width="600" height="800" loading="eager" decoding="async" draggable="false">
-            <span class="deck__tag" aria-hidden="true">Design Lab</span>
-          </button>
-        </li>
-        <li class="deck__slot" data-slot>
-          <button class="deck__card" type="button" data-card aria-label="Vintage, Web design">
-            <img src="/assets/projects/divers-1/gallery-03-small.webp" alt="" width="600" height="800" loading="eager" decoding="async" draggable="false">
-            <span class="deck__tag" aria-hidden="true">Vintage</span>
-          </button>
-        </li>
-      </ul>
-
-      <div class="shell hero__foot">
         <p class="hero__lead" data-hero-lead>
           Spynel Kouton, designer graphique et développeur web à Cotonou.
-          Une seule main pour ce qui se voit et pour ce qui fait marcher.
+          Survolez une image : elle redevient ce qu'elle était au départ.
         </p>
         <div class="hero__actions" data-hero-actions>
           <a class="btn btn--primary" href="mailto:kspynel@gmail.com">Démarrer un projet</a>
           <a class="btn btn--ghost" href="#travaux">Voir les travaux</a>
         </div>
+      </div>
+
+      <div class="wall" data-wall>
+        <ul class="wall__grid" aria-label="Aperçu des projets">
+          <li class="wall__cell" data-cell>
+            <button class="tile" type="button" data-tile aria-label="Snaki, Identité de marque, 2025">
+              <img class="tile__art" src="/assets/projects/snaki/gallery-01-small.webp" alt=""
+                   width="600" height="800" loading="eager" decoding="async" draggable="false">
+              <span class="tile__code" aria-hidden="true"><span class="tile__src"><span class="k">{</span>
+  <span class="p">id</span>: <span class="v">"snaki"</span>,
+  <span class="p">an</span>: <span class="n">2025</span>,
+  <span class="p">type</span>: <span class="v">"identité"</span>
+<span class="k">}</span></span></span>
+            </button>
+          </li>
+          <li class="wall__cell" data-cell>
+            <button class="tile" type="button" data-tile aria-label="Campagnes BDE, Design graphique, 2026">
+              <img class="tile__art" src="/assets/projects/visual-3/gallery-01-small.webp" alt=""
+                   width="600" height="800" loading="eager" decoding="async" draggable="false">
+              <span class="tile__code" aria-hidden="true"><span class="tile__src"><span class="k">{</span>
+  <span class="p">id</span>: <span class="v">"bde"</span>,
+  <span class="p">an</span>: <span class="n">2026</span>,
+  <span class="p">type</span>: <span class="v">"graphisme"</span>
+<span class="k">}</span></span></span>
+            </button>
+          </li>
+          <li class="wall__cell" data-cell>
+            <button class="tile" type="button" data-tile aria-label="Vintage Social, Contenu de marque, 2026">
+              <img class="tile__art" src="/assets/projects/visual-2/gallery-01-small.webp" alt=""
+                   width="600" height="800" loading="eager" decoding="async" draggable="false">
+              <span class="tile__code" aria-hidden="true"><span class="tile__src"><span class="k">{</span>
+  <span class="p">id</span>: <span class="v">"vintage"</span>,
+  <span class="p">an</span>: <span class="n">2026</span>,
+  <span class="p">type</span>: <span class="v">"contenu"</span>
+<span class="k">}</span></span></span>
+            </button>
+          </li>
+          <li class="wall__cell" data-cell>
+            <button class="tile" type="button" data-tile aria-label="Halloween BDE, Événementiel, 2024">
+              <img class="tile__art" src="/assets/projects/experiments-1/gallery-01-small.webp" alt=""
+                   width="600" height="800" loading="eager" decoding="async" draggable="false">
+              <span class="tile__code" aria-hidden="true"><span class="tile__src"><span class="k">{</span>
+  <span class="p">id</span>: <span class="v">"halloween"</span>,
+  <span class="p">an</span>: <span class="n">2024</span>,
+  <span class="p">type</span>: <span class="v">"événement"</span>
+<span class="k">}</span></span></span>
+            </button>
+          </li>
+          <li class="wall__cell" data-cell>
+            <button class="tile" type="button" data-tile aria-label="Zitawi, Branding, 2024">
+              <img class="tile__art" src="/assets/projects/zitawi/hero-small.webp" alt=""
+                   width="600" height="800" loading="eager" decoding="async" draggable="false">
+              <span class="tile__code" aria-hidden="true"><span class="tile__src"><span class="k">{</span>
+  <span class="p">id</span>: <span class="v">"zitawi"</span>,
+  <span class="p">an</span>: <span class="n">2024</span>,
+  <span class="p">type</span>: <span class="v">"branding"</span>
+<span class="k">}</span></span></span>
+            </button>
+          </li>
+          <li class="wall__cell" data-cell>
+            <button class="tile" type="button" data-tile aria-label="In Haircare, Direction artistique, 2026">
+              <img class="tile__art" src="/assets/projects/shooting-1/hero-small.webp" alt=""
+                   width="600" height="800" loading="eager" decoding="async" draggable="false">
+              <span class="tile__code" aria-hidden="true"><span class="tile__src"><span class="k">{</span>
+  <span class="p">id</span>: <span class="v">"haircare"</span>,
+  <span class="p">an</span>: <span class="n">2026</span>,
+  <span class="p">type</span>: <span class="v">"direction"</span>
+<span class="k">}</span></span></span>
+            </button>
+          </li>
+          <li class="wall__cell" data-cell>
+            <button class="tile" type="button" data-tile aria-label="Design Lab, Design graphique, 2025">
+              <img class="tile__art" src="/assets/projects/lab/gallery-01-small.webp" alt=""
+                   width="600" height="800" loading="eager" decoding="async" draggable="false">
+              <span class="tile__code" aria-hidden="true"><span class="tile__src"><span class="k">{</span>
+  <span class="p">id</span>: <span class="v">"lab"</span>,
+  <span class="p">an</span>: <span class="n">2025</span>,
+  <span class="p">type</span>: <span class="v">"graphisme"</span>
+<span class="k">}</span></span></span>
+            </button>
+          </li>
+          <li class="wall__cell" data-cell>
+            <button class="tile" type="button" data-tile aria-label="Vintage, Web design, 2026">
+              <img class="tile__art" src="/assets/projects/divers-1/gallery-03-small.webp" alt=""
+                   width="600" height="800" loading="eager" decoding="async" draggable="false">
+              <span class="tile__code" aria-hidden="true"><span class="tile__src"><span class="k">{</span>
+  <span class="p">id</span>: <span class="v">"vintage"</span>,
+  <span class="p">an</span>: <span class="n">2026</span>,
+  <span class="p">type</span>: <span class="v">"web"</span>
+<span class="k">}</span></span></span>
+            </button>
+          </li>
+          <li class="wall__cell" data-cell>
+            <button class="tile" type="button" data-tile aria-label="Snaki Pack, Packaging, 2025">
+              <img class="tile__art" src="/assets/projects/snaki/gallery-02-small.webp" alt=""
+                   width="600" height="800" loading="eager" decoding="async" draggable="false">
+              <span class="tile__code" aria-hidden="true"><span class="tile__src"><span class="k">{</span>
+  <span class="p">id</span>: <span class="v">"snaki-2"</span>,
+  <span class="p">an</span>: <span class="n">2025</span>,
+  <span class="p">type</span>: <span class="v">"packaging"</span>
+<span class="k">}</span></span></span>
+            </button>
+          </li>
+          <li class="wall__cell" data-cell>
+            <button class="tile" type="button" data-tile aria-label="Carême, Affiche, 2026">
+              <img class="tile__art" src="/assets/projects/visual-3/gallery-03-small.webp" alt=""
+                   width="600" height="800" loading="eager" decoding="async" draggable="false">
+              <span class="tile__code" aria-hidden="true"><span class="tile__src"><span class="k">{</span>
+  <span class="p">id</span>: <span class="v">"careme"</span>,
+  <span class="p">an</span>: <span class="n">2026</span>,
+  <span class="p">type</span>: <span class="v">"affiche"</span>
+<span class="k">}</span></span></span>
+            </button>
+          </li>
+          <li class="wall__cell" data-cell>
+            <button class="tile" type="button" data-tile aria-label="Zitawi Menu, Édition, 2024">
+              <img class="tile__art" src="/assets/projects/zitawi/gallery-02-small.webp" alt=""
+                   width="600" height="800" loading="eager" decoding="async" draggable="false">
+              <span class="tile__code" aria-hidden="true"><span class="tile__src"><span class="k">{</span>
+  <span class="p">id</span>: <span class="v">"zitawi-2"</span>,
+  <span class="p">an</span>: <span class="n">2024</span>,
+  <span class="p">type</span>: <span class="v">"édition"</span>
+<span class="k">}</span></span></span>
+            </button>
+          </li>
+          <li class="wall__cell" data-cell>
+            <button class="tile" type="button" data-tile aria-label="The Ants, Affiche, 2024">
+              <img class="tile__art" src="/assets/projects/experiments-1/gallery-02-small.webp" alt=""
+                   width="600" height="800" loading="eager" decoding="async" draggable="false">
+              <span class="tile__code" aria-hidden="true"><span class="tile__src"><span class="k">{</span>
+  <span class="p">id</span>: <span class="v">"the-ants"</span>,
+  <span class="p">an</span>: <span class="n">2024</span>,
+  <span class="p">type</span>: <span class="v">"affiche"</span>
+<span class="k">}</span></span></span>
+            </button>
+          </li>
+        </ul>
       </div>
     </section>
 

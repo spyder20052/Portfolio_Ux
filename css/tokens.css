@@ -1,62 +1,58 @@
 /* ══════════════════════════════════════════════════════════════════
  * TOKENS — le contrat de direction artistique
  *
- * C'EST LE SEUL FICHIER QUI DECIDE DE L'APPARENCE.
- * Aucune section n'ecrit de couleur, de taille ou de duree en dur.
+ * L'IDEE, EN UNE PHRASE
+ * Spynel ecrit du code et il en sort des images. Le site montre ce
+ * passage : le code est vert et monospace, le travail est en couleur,
+ * et le decor se tait pour laisser les deux se voir.
  *
- * ── Le principe, en une phrase ────────────────────────────────────
- * Le decor est neutre. Toute la couleur vient du travail montre.
+ * Trois voix, jamais plus :
+ *   le decor   encre ou papier, aucune couleur propre
+ *   le code    une seule teinte verte, uniquement sur du monospace
+ *   le travail les visuels des projets, seule vraie couleur de la page
  *
- * Les references fournies disent la meme chose : un fond presque blanc,
- * une typographie noire et massive, un bouton noir, et des cartes de
- * projet vives qui portent seules la couleur. Si le decor se met a
- * crier, les projets ne sont plus vus. C'est la regle a tenir.
+ * C'est le seul fichier qui decide de l'apparence.
  * ══════════════════════════════════════════════════════════════════ */
 
 :root {
   color-scheme: light dark;
 
-  /* ── 1. COULEUR ────────────────────────────────────────────────
-   * Des roles, jamais des noms de couleurs. Le decor tient en trois
-   * neutres. La seule teinte du systeme sert a signaler ce qui est
-   * vivant : le focus clavier, l'etiquette qui apparait au survol.  */
+  /* ── 1. COULEUR ────────────────────────────────────────────────*/
+  --bg:         #FAFAF7;   /* papier, a peine chaud */
+  --bg-raised:  #FFFFFF;
+  --bg-sunken:  #EFEFEA;
 
-  --bg:            #F4F4F5;   /* fond de page, neutre froid tres clair */
-  --bg-raised:     #FFFFFF;   /* la carte, le panneau, le flottant */
-  --bg-sunken:     #EAEAEC;   /* creux, piste, zone en retrait */
+  --fg:         #101210;   /* 18.0 sur le papier */
+  --fg-muted:   #61665F;   /* 5.6 */
+  --fg-faint:   #949A92;
 
-  --fg:            #111113;   /* 17.4 sur le fond */
-  --fg-muted:      #6B6B70;   /* 5.4 */
-  --fg-faint:      #9A9AA0;   /* mentions, metadonnees */
+  /* L'action est encre : la couleur appartient au travail. */
+  --accent:     #101210;
+  --accent-on:  #FAFAF7;
 
-  /* L'action est noire, comme dans les deux references. */
-  --accent:        #111113;
-  --accent-on:     #FFFFFF;
-  --accent-ink:    #111113;
+  /* La voix du code. Elle ne sort jamais du monospace. */
+  --code:       #0B6B3A;   /* 6.3 sur le papier */
+  --code-dim:   color-mix(in srgb, var(--code) 55%, var(--fg-faint));
 
-  /* La teinte vive, reservee au vivant : focus, etiquette au survol.
-   * Elle ne peint jamais une surface large.                         */
-  --live:          #0A7A45;   /* blanc dessus : 5.4, sur le fond : 4.9 */
-  --live-on:       #FFFFFF;
+  --line:        color-mix(in srgb, var(--fg) 12%, transparent);
+  --line-strong: color-mix(in srgb, var(--fg) 26%, transparent);
 
-  --line:          color-mix(in srgb, var(--fg) 12%, transparent);
-  --line-strong:   color-mix(in srgb, var(--fg) 24%, transparent);
-
-  --select-bg:     var(--fg);
-  --select-fg:     var(--bg);
+  --select-bg: var(--fg);
+  --select-fg: var(--bg);
 
 
   /* ── 2. TYPOGRAPHIE ────────────────────────────────────────────
-   * Cabinet Grotesk porte les grands titres : geometrique, serree,
-   * avec du caractere. Satoshi porte tout le reste.                */
-  --font-display:  "Cabinet Grotesk", "Satoshi", ui-sans-serif, system-ui, sans-serif;
-  --font-body:     "Satoshi", ui-sans-serif, system-ui, sans-serif;
-  --font-mono:     ui-monospace, SFMono-Regular, Menlo, monospace;
+   * Une grotesque serree pour la voix humaine, un vrai monospace
+   * pour la voix machine. Le contraste entre les deux est le sujet. */
+  --font-display: "Cabinet Grotesk", "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --font-body:    "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --w-display:     800;
-  --w-strong:      700;
-  --w-body:        500;
+  --w-display: 800;
+  --w-strong:  700;
+  --w-body:    500;
 
+  --step--2: clamp(0.70rem, 0.68rem + 0.10vw, 0.76rem);
   --step--1: clamp(0.80rem, 0.77rem + 0.15vw, 0.88rem);
   --step-0:  clamp(1.00rem, 0.96rem + 0.20vw, 1.13rem);
   --step-1:  clamp(1.20rem, 1.13rem + 0.35vw, 1.44rem);
@@ -64,104 +60,86 @@
   --step-3:  clamp(1.88rem, 1.65rem + 1.15vw, 2.60rem);
   --step-4:  clamp(2.10rem, 1.74rem + 1.80vw, 3.50rem);
   --step-5:  clamp(2.45rem, 1.92rem + 2.65vw, 4.70rem);
-  --step-6:  clamp(2.90rem, 2.10rem + 4.00vw, 6.30rem);
-  --step-7:  clamp(2.85rem, 2.05rem + 4.00vw, 6.40rem);
+  --step-6:  clamp(2.85rem, 2.05rem + 4.00vw, 6.40rem);
 
-  --lh-display:    0.96;
-  --lh-title:      1.06;
-  --lh-body:       1.55;
-  --ls-display:    -0.035em;
-  --ls-title:      -0.025em;
-  --ls-body:       -0.005em;
-  --ls-caps:       0.1em;
+  --lh-display: 0.94;
+  --lh-title:   1.06;
+  --lh-body:    1.55;
+  --lh-code:    1.65;
+  --ls-display: -0.04em;
+  --ls-title:   -0.025em;
+  --ls-body:    -0.005em;
+  --ls-caps:    0.1em;
 
-  --measure:       62ch;
+  --measure: 60ch;
 
 
   /* ── 3. ESPACE ─────────────────────────────────────────────────*/
-  --sp-1:  0.25rem;  --sp-2:  0.5rem;   --sp-3:  0.75rem;
-  --sp-4:  1rem;     --sp-5:  1.5rem;   --sp-6:  2rem;
-  --sp-7:  3rem;     --sp-8:  4rem;     --sp-9:  6rem;   --sp-10: 8rem;
+  --sp-1: 0.25rem;  --sp-2: 0.5rem;   --sp-3: 0.75rem;
+  --sp-4: 1rem;     --sp-5: 1.5rem;   --sp-6: 2rem;
+  --sp-7: 3rem;     --sp-8: 4rem;     --sp-9: 6rem;   --sp-10: 8rem;
 
-  --gutter:        clamp(1.25rem, 4vw, 4.5rem);
-  --shell:         1440px;
-  --shell-narrow:  920px;
-
-  --section-y:     clamp(5rem, 11vw, 11rem);
-  --section-y-lg:  clamp(7rem, 15vw, 15rem);
+  --gutter:       clamp(1.25rem, 4vw, 4.5rem);
+  --shell:        1440px;
+  --shell-narrow: 900px;
+  --section-y:    clamp(5rem, 11vw, 11rem);
 
 
-  /* ── 4. FORME ──────────────────────────────────────────────────
-   * Une seule regle : les cartes sont douces, les actions sont des
-   * pilules. Jamais de melange arbitraire.                         */
-  --r-card: 14px;
+  /* ── 4. FORME ──────────────────────────────────────────────────*/
+  --r-tile: 10px;
   --r-sm:   8px;
   --r-md:   14px;
-  --r-lg:   22px;
   --r-full: 999px;
   --stroke: 1px;
 
 
-  /* ── 5. ELEVATION ──────────────────────────────────────────────
-   * Les ombres sont teintees du fond, larges et tres diffuses. C'est
-   * ce qui fait flotter les cartes au lieu de les coller.          */
-  --shadow-sm:   0 1px 2px color-mix(in srgb, var(--fg) 7%, transparent);
-  --shadow-card: 0 2px 6px color-mix(in srgb, var(--fg) 6%, transparent),
-                 0 14px 34px -12px color-mix(in srgb, var(--fg) 20%, transparent);
-  --shadow-lift: 0 4px 10px color-mix(in srgb, var(--fg) 8%, transparent),
-                 0 34px 60px -18px color-mix(in srgb, var(--fg) 30%, transparent);
-  --shadow-pop:  0 18px 40px -12px color-mix(in srgb, var(--fg) 34%, transparent);
+  /* ── 5. ELEVATION ──────────────────────────────────────────────*/
+  --shadow-tile: 0 1px 2px color-mix(in srgb, var(--fg) 8%, transparent),
+                 0 12px 28px -14px color-mix(in srgb, var(--fg) 26%, transparent);
+  --shadow-lift: 0 4px 10px color-mix(in srgb, var(--fg) 10%, transparent),
+                 0 30px 56px -18px color-mix(in srgb, var(--fg) 34%, transparent);
 
 
-  /* ── 6. MOUVEMENT ──────────────────────────────────────────────
-   * Trois durees, trois courbes, une distance. Aucune section
-   * n'invente les siennes.                                        */
-  --t-fast:   0.18s;
-  --t-base:   0.34s;
-  --t-slow:   0.62s;
-  --t-scene:  1.15s;
+  /* ── 6. MOUVEMENT ──────────────────────────────────────────────*/
+  --t-fast:  0.16s;
+  --t-base:  0.3s;
+  --t-slow:  0.56s;
+  --t-scene: 1.05s;
 
-  --e-out:    cubic-bezier(0.16, 1, 0.3, 1);
-  --e-inout:  cubic-bezier(0.65, 0, 0.35, 1);
-  --e-spring: cubic-bezier(0.22, 1.35, 0.42, 1);
-
-  --rise:     2.25rem;
+  --e-out:   cubic-bezier(0.16, 1, 0.3, 1);
+  --e-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --rise:    2rem;
 
 
   /* ── 7. COUCHES ────────────────────────────────────────────────*/
-  --z-base: 0;  --z-raised: 10;  --z-sticky: 20;
-  --z-nav: 40;  --z-overlay: 60; --z-boot: 80;
+  --z-base: 0; --z-raised: 10; --z-sticky: 20;
+  --z-nav: 40; --z-overlay: 60; --z-boot: 80;
 }
 
-
-/* ── Theme sombre ───────────────────────────────────────────────
- * Meme principe : le decor recule encore, les cartes ressortent.  */
+/* ── Encre ──────────────────────────────────────────────────────
+ * Le meme systeme, fond inverse. Les visuels ressortent plus fort,
+ * et le vert du code redevient un vrai vert de terminal.          */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg:        #0E0E10;
-    --bg-raised: #17171A;
-    --bg-sunken: #08080A;
-    --fg:        #F4F4F5;
-    --fg-muted:  #A0A0A8;
-    --fg-faint:  #6E6E76;
-    --accent:     #F4F4F5;
-    --accent-on:  #0E0E10;
-    --accent-ink: #F4F4F5;
-    --live:       #3DDC84;
-    --live-on:    #0E0E10;
+    --bg:        #0B0C0B;
+    --bg-raised: #141614;
+    --bg-sunken: #060706;
+    --fg:        #F2F3F0;
+    --fg-muted:  #9AA09A;
+    --fg-faint:  #6A706A;
+    --accent:    #F2F3F0;
+    --accent-on: #0B0C0B;
+    --code:      #5BE49B;
   }
 }
-
 :root[data-theme="dark"] {
-  --bg:        #0E0E10;
-  --bg-raised: #17171A;
-  --bg-sunken: #08080A;
-  --fg:        #F4F4F5;
-  --fg-muted:  #A0A0A8;
-  --fg-faint:  #6E6E76;
-  --accent:     #F4F4F5;
-  --accent-on:  #0E0E10;
-  --accent-ink: #F4F4F5;
-  --live:       #3DDC84;
-  --live-on:    #0E0E10;
+  --bg:        #0B0C0B;
+  --bg-raised: #141614;
+  --bg-sunken: #060706;
+  --fg:        #F2F3F0;
+  --fg-muted:  #9AA09A;
+  --fg-faint:  #6A706A;
+  --accent:    #F2F3F0;
+  --accent-on: #0B0C0B;
+  --code:      #5BE49B;
 }
