@@ -22,3 +22,21 @@ html[data-nav="solid"] .nav { background: color-mix(in srgb, var(--bg) 88%, tran
   .nav__links { display: none; }
   .nav__toggle { display: grid; place-items: center; }
 }
+
+/* Bascule de theme : un seul controle pour tout le site. */
+.theme {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: var(--stroke) solid var(--line-strong);
+  border-radius: var(--r-full);
+  color: var(--fg-muted);
+  cursor: pointer;
+  transition: color var(--t-base) var(--e-out), border-color var(--t-base) var(--e-out),
+              transform var(--t-fast) var(--e-out);
+}
+.theme:hover { color: var(--fg); border-color: var(--fg); }
+.theme:active { transform: scale(0.94); }
+.theme svg { transition: transform var(--t-slow) var(--e-out); }
+:root[data-theme="dark"] .theme svg { transform: rotate(180deg); }

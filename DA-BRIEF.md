@@ -29,8 +29,8 @@ On les traitera un par un, dans cet ordre.
 
 | # | Bloc | Le seul travail du bloc | État |
 |---|---|---|---|
-| 00 | Cinématique de lancement | poser la marque, libérer la page vite | plomberie posée, à mettre en scène |
-| 01 | Navigation | rester atteignable sans gêner | fonctionnelle |
+| 00 | Cinématique de lancement | poser la marque, libérer la page vite | **fait** |
+| 01 | Navigation | rester atteignable sans gêner | fonctionnelle, bascule de thème posée |
 | 02 | Hero | dire qui, quoi, et la double compétence | structure, à écrire et mettre en scène |
 | 03 | Bandeau de preuve | montrer que d'autres ont déjà confié | fonctionnel, 13 noms réels |
 | 04 | Manifeste | une seule idée, en très grand | structure |
@@ -42,19 +42,34 @@ On les traitera un par un, dans cet ordre.
 | 10 | Contact | obtenir le message | structure |
 | 11 | Footer | dernière image de marque | structure |
 
-## Ce dont j'ai besoin pour appliquer la DA
+## Direction artistique, état au 17 septembre 2026
 
-Chaque réponse se pose directement dans `css/tokens.css`.
+Décidé avec toi, appliqué dans `css/tokens.css` :
 
-1. **Couleurs.** Un fond, un texte, un accent principal, et un accent secondaire si
-   les deux univers doivent s'opposer. Donne-moi des valeurs exactes, ou une référence
-   que je mesure moi-même.
-2. **Clair, sombre, ou les deux.** Le socle gère les trois, il faut trancher.
-3. **Typographie.** Une police d'affichage et une police de texte. Une troisième
-   monospace si les métadonnées doivent avoir leur propre voix.
-4. **Le geste signature.** La seule chose dont on se souviendra. Une par page, pas plus.
-5. **L'intensité du mouvement.** Calme et précis, ou spectaculaire et continu.
-6. **Les références.** Si tu as des sites ou des images, je mesure leurs valeurs
+| Axe | Valeur |
+|---|---|
+| Couleur | vert, une seule teinte, huit valeurs |
+| Accent sombre | `#3EE07F` phosphore, contraste 11,2 sur le fond |
+| Accent clair | `#0A6B42` en texte (6,0), `#0E7A3C` en surface (5,0) |
+| Fond sombre | `#0B0F0C`, jamais noir pur, cassé de vert |
+| Fond clair | `#F3F6F2`, cassé de vert |
+| Modes | les deux, préférence système suivie, bascule dans la navigation |
+| Famille esthétique | une seule pour tout le projet, registre premium et technique |
+
+Proposé par moi, à valider ou à changer, un seul fichier à toucher :
+
+| Rôle | Police | Pourquoi |
+|---|---|---|
+| Affichage | Space Grotesk | géométrique et technique, sans être froide |
+| Texte | Manrope | chaude et très lisible en petit |
+| Monospace | JetBrains Mono | vraie police de développeur, ligatures désactivées |
+
+Reste à trancher quand tu veux :
+
+1. **Les polices.** Si celles-ci ne te parlent pas, dis-le, elles se changent en une ligne.
+2. **L'intensité du mouvement ailleurs.** La cinématique est le pic. Le reste de la page
+   doit-il rester calme, ou continuer sur ce rythme ?
+3. **Les références.** Si tu as des sites que tu admires, je mesure leurs valeurs
    réelles au lieu de les estimer à l'œil.
 
 ## Règles déjà actées, reprises de la direction validée
@@ -74,3 +89,32 @@ Les 47 entrées au défilement se déclenchent, les compteurs atteignent leurs v
 réelles. La barre de navigation se retire en descendant et revient en remontant.
 La cinématique ne se joue qu'une fois par session et se saute avec Échap.
 En mouvement réduit, tout est affiché d'emblée et rien ne bouge.
+
+
+## 00 — Cinématique de lancement, ce qui est livré
+
+**L'idée.** Le site se compile devant le visiteur. Un terminal annonce en français clair
+ce qui se prépare, puis tape la phrase d'accroche et la dépose exactement à sa place dans
+le hero avant de s'effacer. Le terminal n'est pas un décor : c'est l'échafaudage qu'on
+retire une fois la page montée.
+
+**Pourquoi ça reste accessible.** Le journal ne dit que des choses vraies et
+compréhensibles sans être développeur : le nombre de projets, le nombre de sections, le
+thème détecté. Aucun jargon, aucune fausse commande de piratage.
+
+**Ce que le visiteur peut faire, sans qu'on le lui demande.**
+
+| Geste | Effet |
+|---|---|
+| ne rien faire | la séquence se joue en 2,9 s |
+| bouger la souris | le panneau s'incline légèrement |
+| une touche, un clic, un toucher | la séquence s'accélère |
+| Échap ou le bouton Passer | sortie immédiate |
+
+**Les garde-fous.**
+
+- Sans JavaScript, le voile ne s'affiche jamais. La page reste utilisable.
+- En mouvement réduit, la cinématique ne se joue pas du tout.
+- Un filet libère la page au bout de 5,2 s même si une étape échoue.
+- Jouée une fois par session, pas à chaque rechargement.
+- La tabulation atteint le bouton Passer en deuxième position.

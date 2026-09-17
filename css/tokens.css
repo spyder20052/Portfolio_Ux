@@ -18,38 +18,50 @@
    * soit la DA : --bg est toujours le fond de page, --accent est
    * toujours la couleur qui appelle l'action.                     */
 
+  /* Echelle verte de la marque. Une seule teinte, huit valeurs.
+   * Les roles ci-dessous y puisent ; ne jamais utiliser ces variables
+   * directement dans une section.                                     */
+  --green-100: #D8F5E4;
+  --green-300: #7BEF8F;
+  --green-400: #3EE07F;   /* phosphore : accent du mode sombre */
+  --green-500: #22C55E;
+  --green-600: #16A34A;
+  --green-700: #0E7A3C;   /* surface d'action du mode clair */
+  --green-800: #0A6B42;   /* encre verte du mode clair */
+  --green-900: #0A2E1C;
+
   /* Fonds, du plus recule au plus avance */
-  --bg:            #F2F1EE;   /* fond de page */
-  --bg-raised:     #E8E7E3;   /* carte, panneau pose sur le fond */
-  --bg-sunken:     #DEDDD8;   /* creux, champ, zone en retrait */
-  --bg-invert:     #16161A;   /* section qui inverse le contraste */
+  --bg:            #F3F6F2;   /* fond de page, casse de vert */
+  --bg-raised:     #E7ECE5;   /* carte, panneau pose sur le fond */
+  --bg-sunken:     #DCE3DA;   /* creux, champ, zone en retrait */
+  --bg-invert:     #0B0F0C;   /* section qui inverse le contraste */
 
   /* Textes, du plus fort au plus faible */
-  --fg:            #16161A;   /* titres et texte courant */
-  --fg-muted:      #55555E;   /* texte secondaire, legendes */
-  --fg-faint:      #8A8A93;   /* mentions, metadonnees */
-  --fg-invert:     #F2F1EE;   /* texte sur --bg-invert */
+  --fg:            #12180F;   /* 16.6 sur le fond clair */
+  --fg-muted:      #5A655C;   /* 5.6 */
+  --fg-faint:      #7E8A80;   /* mentions, metadonnees */
+  --fg-invert:     #F3F6F2;
 
   /* Accent : la couleur qui porte l'action et la marque.
    * --accent      = surface (bouton plein, aplat)
    * --accent-ink  = version lisible en TEXTE sur --bg (contraste >= 4.5)
    * --accent-on   = couleur du texte POSE sur --accent                */
-  --accent:        #3B3B44;
-  --accent-ink:    #2A2A31;
-  --accent-on:     #F2F1EE;
+  --accent:        var(--green-700);   /* creme dessus : 5.0 */
+  --accent-ink:    var(--green-800);   /* en texte sur le fond clair : 6.0 */
+  --accent-on:     #F3F6F2;
 
   /* Accent secondaire, pour opposer deux univers (design / dev).
    * A definir avec la DA. Meme contrat que ci-dessus.              */
-  --accent-2:      #6E6E78;
-  --accent-2-ink:  #4A4A53;
-  --accent-2-on:   #F2F1EE;
+  --accent-2:      #12180F;
+  --accent-2-ink:  #12180F;
+  --accent-2-on:   #F3F6F2;
 
   /* Traits et separations */
   --line:          color-mix(in srgb, var(--fg) 14%, transparent);
   --line-strong:   color-mix(in srgb, var(--fg) 28%, transparent);
 
   /* Etats systeme */
-  --ok:            #1F7A45;
+  --ok:            var(--green-700);
   --warn:          #8A5A00;
   --err:           #A32A1F;
 
@@ -61,9 +73,9 @@
   /* ── 2. TYPOGRAPHIE ────────────────────────────────────────────
    * Trois roles. La DA fournira les vraies familles ; garder les
    * substituts systeme en fin de pile pour le premier rendu.      */
-  --font-display:  ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-body:     ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono:     ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display:  "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-body:     "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:     "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Graisses : nommees par role, pas par chiffre */
   --w-display:     700;
@@ -164,48 +176,51 @@
  * La DA dira si le site est clair, sombre, ou les deux.          */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg:         #111114;
-    --bg-raised:  #1A1A1F;
-    --bg-sunken:  #0C0C0F;
-    --bg-invert:  #F2F1EE;
-    --fg:         #F2F1EE;
-    --fg-muted:   #A9A9B2;
-    --fg-faint:   #74747D;
-    --fg-invert:  #16161A;
-    --accent:     #C9C9D2;
-    --accent-ink: #D8D8E0;
-    --accent-on:  #111114;
-    --accent-2:   #8A8A93;
-    --accent-2-ink: #A9A9B2;
-    --accent-2-on:  #111114;
+    --bg: #0B0F0C;
+    --bg-raised: #121815;
+    --bg-sunken: #070A08;
+    --bg-invert: #F3F6F2;
+    --fg: #EAF0EA;
+    --fg-muted: #9AA79E;
+    --fg-faint: #6C7A70;
+    --fg-invert: #12180F;
+    --accent: var(--green-400);
+    --accent-ink: var(--green-400);
+    --accent-on: #0B0F0C;
+    --accent-2: #EAF0EA;
+    --accent-2-ink: #EAF0EA;
+    --accent-2-on: #0B0F0C;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg:         #111114;
-  --bg-raised:  #1A1A1F;
-  --bg-sunken:  #0C0C0F;
-  --bg-invert:  #F2F1EE;
-  --fg:         #F2F1EE;
-  --fg-muted:   #A9A9B2;
-  --fg-faint:   #74747D;
-  --fg-invert:  #16161A;
-  --accent:     #C9C9D2;
-  --accent-ink: #D8D8E0;
-  --accent-on:  #111114;
-  --accent-2:   #8A8A93;
-  --accent-2-ink: #A9A9B2;
-  --accent-2-on:  #111114;
+  --bg: #0B0F0C;
+  --bg-raised: #121815;
+  --bg-sunken: #070A08;
+  --bg-invert: #F3F6F2;
+  --fg: #EAF0EA;
+  --fg-muted: #9AA79E;
+  --fg-faint: #6C7A70;
+  --fg-invert: #12180F;
+  --accent: var(--green-400);
+  --accent-ink: var(--green-400);
+  --accent-on: #0B0F0C;
+  --accent-2: #EAF0EA;
+  --accent-2-ink: #EAF0EA;
+  --accent-2-on: #0B0F0C;
 }
 
 /* Une section peut inverser le contraste sans casser les roles :
  * il suffit de poser data-invert sur la section.                 */
 [data-invert] {
-  --bg:        #16161A;
-  --bg-raised: #1F1F25;
-  --bg-sunken: #0E0E11;
-  --fg:        #F2F1EE;
-  --fg-muted:  #A9A9B2;
-  --fg-faint:  #74747D;
+  --bg:        #0B0F0C;
+  --bg-raised: #121815;
+  --bg-sunken: #070A08;
+  --fg:        #EAF0EA;
+  --fg-muted:  #9AA79E;
+  --fg-faint:  #6C7A70;
+  --accent:     var(--green-400);
+  --accent-ink: var(--green-400);
+  --accent-on:  #0B0F0C;
   color-scheme: dark;
 }

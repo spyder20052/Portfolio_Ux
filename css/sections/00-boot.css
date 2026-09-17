@@ -1,21 +1,148 @@
-/* 00 — CINEMATIQUE DE LANCEMENT
- * Couvre l'ecran au chargement, cede la place au hero.
- * Doit rester court, sautable, et ne jamais bloquer le contenu.  */
-.boot {
+/* ══════════════════════════════════════════════════════════════════
+ * 00 — CINEMATIQUE DE LANCEMENT
+ *
+ * Idee : le site se compile devant le visiteur. Un terminal annonce en
+ * francais clair ce qui se prepare, puis tape la phrase d'accroche et
+ * la depose exactement a sa place dans le hero avant de disparaitre.
+ *
+ * Trois regles tenues par ce fichier :
+ *   1. Rien n'est jamais bloque. Sans JS, le voile ne s'affiche pas.
+ *   2. Le texte reste lisible : pas de scanlines, pas de neon criard.
+ *   3. Le panneau est un objet physique, pas une capture d'ecran :
+ *      coque exterieure, ecran interieur, biseaux concentriques.
+ * ══════════════════════════════════════════════════════════════════ */
+
+/* Le voile n'existe que si le script l'a demande. Sans JS, rien ne couvre. */
+.boot { display: none; }
+html[data-boot="running"] .boot,
+html[data-boot="leaving"] .boot {
+  display: grid;
   position: fixed;
   inset: 0;
   z-index: var(--z-boot);
-  display: grid;
   place-items: center;
+  padding: var(--gutter);
   background: var(--bg);
   color: var(--fg);
 }
-.boot[hidden] { display: none; }
-.boot__inner { display: grid; justify-items: center; gap: var(--sp-5); }
-.boot__mark { font-family: var(--font-display); font-size: var(--step-5); letter-spacing: var(--ls-display); }
-.boot__bar { width: min(52vw, 22rem); height: 2px; background: var(--line); overflow: hidden; }
-.boot__bar i { display: block; height: 100%; width: 100%; background: var(--fg);
-  transform: scaleX(var(--progress, 0)); transform-origin: left; transition: transform var(--t-base) linear; }
-.boot__skip { position: absolute; inset-block-end: var(--sp-6); font-size: var(--step--1); color: var(--fg-muted); }
-/* La page est verrouillee tant que la cinematique tourne. */
-html[data-boot="running"] body { overflow: hidden; }
+html[data-boot="running"] body,
+html[data-boot="leaving"] body { overflow: hidden; }
+
+/* Le titre du hero attend en coulisses : la cinematique le depose. */
+html[data-boot="running"] .hero__title,
+html[data-boot="leaving"] .hero__title { visibility: hidden; }
+
+/* ── La coque : un objet, pas une fenetre dessinee ─────────────────*/
+.boot__panel {
+  --bezel: 7px;
+  --radius-out: 26px;
+  width: min(100%, 44rem);
+  padding: var(--bezel);
+  border: var(--stroke) solid color-mix(in srgb, var(--fg) 12%, transparent);
+  border-radius: var(--radius-out);
+  background: color-mix(in srgb, var(--fg) 4%, transparent);
+  box-shadow: 0 28px 60px -34px color-mix(in srgb, var(--fg) 46%, transparent);
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+/* ── L'ecran : rayon concentrique, lueur interieure tres retenue ───*/
+.boot__screen {
+  padding: var(--sp-5) var(--sp-5) var(--sp-6);
+  border-radius: calc(var(--radius-out) - var(--bezel));
+  background: var(--bg-raised);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fg) 8%, transparent);
+  overflow: hidden;
+}
+
+/* ── La barre de titre dit deux choses vraies ──────────────────────*/
+.boot__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding-bottom: var(--sp-4);
+  margin-bottom: var(--sp-4);
+  border-bottom: var(--stroke) solid color-mix(in srgb, var(--fg) 10%, transparent);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--fg-faint);
+}
+.boot__state { color: var(--accent-ink); }
+
+/* ── Le journal ────────────────────────────────────────────────────*/
+.boot__log {
+  margin: 0;
+  min-height: 7.5em;
+  font-family: var(--font-mono);
+  /* Sans cela, JetBrains Mono soude `--` en un tiret long. */
+  font-variant-ligatures: none;
+  font-size: clamp(0.78rem, 0.72rem + 0.3vw, 0.94rem);
+  line-height: 1.85;
+  color: var(--fg-muted);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.boot__log b { font-weight: 400; color: var(--accent-ink); }      /* l'invite */
+.boot__log i { font-style: normal; color: var(--accent-ink); }    /* la coche */
+
+/* ── La phrase d'accroche, deja dans la police du hero ─────────────
+ * C'est le passage de la machine a la personne : la ligne quitte le
+ * monospace et prend la voix du site.                              */
+.boot__out {
+  margin-top: var(--sp-5);
+  font-family: var(--font-display);
+  font-weight: var(--w-display);
+  font-size: clamp(1.25rem, 1.05rem + 1.0vw, 1.75rem);
+  line-height: var(--lh-title);
+  letter-spacing: var(--ls-title);
+  color: var(--fg);
+  will-change: transform, opacity;
+}
+.boot__caret {
+  display: inline-block;
+  width: 0.08em;
+  height: 0.92em;
+  margin-left: 0.08em;
+  vertical-align: -0.08em;
+  background: var(--accent-ink);
+  animation: boot-caret 1.05s steps(1, end) infinite;
+}
+@keyframes boot-caret { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+
+/* ── Sortie et invitation, toujours visibles, jamais imposees ──────*/
+.boot__skip {
+  position: absolute;
+  inset-block-end: var(--sp-6);
+  inset-inline-end: var(--gutter);
+  padding: var(--sp-2) var(--sp-4);
+  border: var(--stroke) solid color-mix(in srgb, var(--fg) 22%, transparent);
+  border-radius: var(--r-full);
+  font-size: var(--step--1);
+  color: var(--fg-muted);
+  cursor: pointer;
+  transition: color var(--t-base) var(--e-out), border-color var(--t-base) var(--e-out);
+}
+.boot__skip:hover { color: var(--fg); border-color: var(--fg); }
+
+.boot__hint {
+  position: absolute;
+  inset-block-end: var(--sp-6);
+  inset-inline-start: var(--gutter);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--fg-faint);
+  opacity: 0;
+  transition: opacity var(--t-slow) var(--e-out);
+}
+.boot__hint[data-on] { opacity: 1; }
+
+@media (max-width: 640px) {
+  .boot__skip { inset-inline: auto var(--gutter); }
+  .boot__hint { inset-block-end: calc(var(--sp-6) + 2.6rem); }
+}
+
+/* ── Mouvement reduit : plus de frappe, plus de vol, juste le resultat */
+@media (prefers-reduced-motion: reduce) {
+  .boot__caret { animation: none; }
+}

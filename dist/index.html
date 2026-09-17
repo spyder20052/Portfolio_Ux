@@ -7,23 +7,54 @@
   <meta name="description" content="Spynel Kouton, designer graphique et développeur web à Cotonou. Identités, interfaces et sites qui tiennent debout.">
   <meta name="theme-color" content="#F2F1EE">
   <link rel="icon" href="/favicon.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
   <link rel="preload" as="image" href="/profil.webp" fetchpriority="high">
-  <script type="module" crossorigin src="/assets/index-BTVa-Gvu.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-BOULZtlS.css">
+
+  <script>
+    /* Decide avant le premier rendu s'il faut jouer la cinematique, et
+       applique le theme choisi. Sans ce script, le voile ne s'affiche
+       jamais : la page reste utilisable meme si le JS est coupe. */
+    (function () {
+      var h = document.documentElement;
+      try {
+        var t = localStorage.getItem('kspynel:theme');
+        if (t === 'dark' || t === 'light') h.dataset.theme = t;
+      } catch (e) {}
+      var seen = false;
+      try { seen = sessionStorage.getItem('kspynel:boot-seen') === '1'; } catch (e) {}
+      var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      h.dataset.boot = (seen || calm) ? 'done' : 'running';
+    })();
+  </script>
+  <script type="module" crossorigin src="/assets/index-CcxlvWda.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-CeNRDAPl.css">
 </head>
 
 <body>
   <a class="skip-link" href="#hero">Aller au contenu</a>
 
   <!-- ══ 00 · CINÉMATIQUE DE LANCEMENT ══════════════════════════════
-       Courte, sautable, jouée une fois par session. -->
-  <div class="boot" data-boot-screen role="status" aria-live="polite">
-    <div class="boot__inner">
-      <p class="boot__mark">kspynel.</p>
-      <p class="boot__bar" aria-hidden="true"><i></i></p>
-      <p class="visually-hidden">Chargement du site</p>
+       Le site se compile devant le visiteur, puis la derniere ligne
+       tapee se pose a l'emplacement exact du titre du hero.
+       Le voile n'apparait que si le script de la tete l'a demande. -->
+  <div class="boot" data-boot-screen>
+    <div class="boot__panel" data-boot-panel>
+      <div class="boot__screen">
+        <p class="boot__bar">
+          <span class="boot__path">~/kspynel</span>
+          <span class="boot__state" data-boot-state>compilation</span>
+        </p>
+        <pre class="boot__log" data-boot-log aria-hidden="true"></pre>
+        <p class="boot__out" data-boot-out aria-hidden="true" hidden><span data-boot-text></span><i class="boot__caret"></i></p>
+      </div>
     </div>
-    <button class="boot__skip ulink" type="button" data-boot-skip>Passer l’introduction</button>
+    <button class="boot__skip" type="button" data-boot-skip>Passer</button>
+    <p class="boot__hint" data-boot-hint>Une touche pour accélérer</p>
+    <p class="visually-hidden" role="status">Chargement du portfolio de Spynel Kouton.</p>
   </div>
 
   <!-- ══ 01 · NAVIGATION ═══════════════════════════════════════════ -->
@@ -39,6 +70,12 @@
       </nav>
 
       <div class="row">
+        <button class="theme" type="button" data-theme-toggle aria-label="Passer en thème sombre">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+            <circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M10 2.8a7.2 7.2 0 0 0 0 14.4z" fill="currentColor"/>
+          </svg>
+        </button>
         <a class="btn btn--primary" href="#contact">Me contacter</a>
         <button class="nav__toggle" type="button" data-nav-toggle
                 aria-expanded="false" aria-label="Ouvrir le menu">
