@@ -42,9 +42,10 @@ la barre, retenue d'une visite a l'autre.
 | Role | Police | Source |
 |---|---|---|
 | Affichage | Instrument Serif, regulier et italique | Google Fonts |
-| Texte | Satoshi 300, 400, 500 | Fontshare |
+| Texte | Instrument Sans, 400 a 600 | Google Fonts |
 
-A auto-heberger avant mise en ligne.
+Les deux viennent de la meme famille : un seul accord, et une seule requete
+de police. A auto-heberger avant mise en ligne.
 
 ## Les blocs
 
@@ -71,26 +72,34 @@ du texte. Si une chaine ne trouve toujours pas sa place, elle reduit ses cartes,
 puis renonce : mieux vaut une seule chaine qu'un texte illisible.
 
 **La chaine est infinie sans couture.** Les cartes occupent des positions
-regulieres le long de la courbe ; le vivier compte un element de plus que
-d'intervalles, si bien qu'une carte qui sort est reemployee a l'entree sans
+regulierement espacees le long de la courbe ; le vivier en compte plus qu'il n'y
+en a a l'ecran, si bien qu'une carte qui sort est reemployee a l'entree sans
 jamais laisser de trou.
+
+**La section est une scene.** Elle dure une hauteur d'ecran de plus que ce
+qu'elle montre. En defilant, la phrase s'eloigne et s'efface, les deux courbes
+se deforment : des deux coins vers deux bandes qui traversent l'ecran, et le
+travail occupe la place laissee par la phrase. Le defilement reste natif : la
+scene ne fait que suivre la position de la page.
 
 | Geste | Effet |
 |---|---|
 | ne rien faire | les chaines circulent, lentement |
-| defiler | elles accelerent jusqu'a trente fois, s'etirent dans le sens du mouvement, puis se calment en une demi-seconde |
+| approcher le curseur | les cartes enflent au passage de la main, la plus proche donne son nom, la pastille du titre la reprend. **Le flux ne s'arrete jamais** |
+| defiler | la scene avance, les chaines accelerent jusqu'a trois fois et s'etirent dans le sens du mouvement |
 | remonter | elles repartent a l'envers |
-| survoler une carte | tout s'arrete, la carte se leve, les autres s'attenuent, son nom parait, la pastille du titre montre cette realisation |
-| survoler la pastille | elle s'ouvre, le flux s'arrete, le nom parait |
-| toucher une carte | comme le survol, pendant 2,8 s |
+| survoler la pastille | elle s'ouvre et **ecarte les mots de sa ligne** ; l'image se decale sous le curseur ; le reste de la phrase recule ; tout revient d'un bloc a la sortie |
+| survoler la marque | les lettres se penchent l'une apres l'autre et le point enfle ; la largeur ne bouge pas |
+| toucher une carte | elle enfle et se nomme pendant 2,8 s |
 | bouton pause | arrete tout ; le choix est retenu d'une visite a l'autre |
 
 La pastille posee dans la phrase montre la realisation au premier plan de la
 chaine du haut : le texte et le flux parlent de la meme chose au meme instant.
 
 **Ce qui n'arrive jamais :** le defilement n'est pas detourne, aucune carte ne
-recouvre un mot, rien ne bouge en mouvement reduit, et sans JavaScript la page
-est une phrase et une action.
+recouvre un mot, le flux ne se fige pas sous la main, rien ne bouge en mouvement
+reduit — la scene n'existe alors pas et la section tient en un ecran — et sans
+JavaScript la page est une phrase et une action.
 
 ## Regles actees
 
@@ -105,4 +114,5 @@ Papier et encre ; 320, 360, 375, 390, 768, 1024, 1366, 1440, 1920, 2560 ;
 hauteurs courtes de telephone (553, 664) et de portable (610, 657) ; tactile ;
 clavier ; mouvement reduit ; sans JavaScript. Aucune erreur console, aucun
 debordement lateral, aucune carte sur un mot, 120 images par seconde sans image
-longue. Build de production reussi.
+longue, y compris a la fin de la scene avec vingt-cinq cartes a l'ecran. Build
+de production reussi.

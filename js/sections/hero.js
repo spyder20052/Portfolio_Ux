@@ -4,19 +4,18 @@
  * Deux chaines de realisations circulent sans fin sur deux courbes :
  *   - en haut a droite, elles descendent du haut et se fondent dans le coin droit ;
  *   - en bas a gauche, elles partent du bord gauche et se fondent en bas.
- * La vitesse suit le defilement : descendre accelere, remonter renverse.
  *
  * Le trace n'est pas code en dur. Chaque courbe est ajustee a l'espace
  * reellement libre autour du texte, de la barre et du bouton pause, pour
  * qu'aucune carte ne passe jamais sur ce qu'il faut lire.
  *
  * Toutes les interactions, dans l'ordre ou le visiteur les rencontre :
- *   entree        les cartes arrivent vite puis se calment ; la phrase se pose mot par mot
- *   defilement    la chaine accelere et s'etire dans le sens du mouvement
- *   survol carte  la chaine s'arrete, la carte se leve, son nom s'affiche,
- *                 la pastille du titre montre cette realisation
- *   survol pastille  la pastille s'ouvre, la chaine s'arrete, son nom s'affiche
- *   toucher       comme le survol, pendant quelques secondes
+ *   entree        les cartes arrivent lancees puis se calment ; la phrase se pose mot par mot
+ *   curseur       les cartes enflent au passage de la main, la plus proche donne son nom.
+ *                 Le flux ne s'arrete jamais : c'est l'arret qui rendait la scene inerte
+ *   defilement    la scene avance : la phrase s'eloigne, les chaines accelerent et grandissent
+ *   pastille      elle s'ouvre et ecarte vraiment les mots de sa ligne ; l'image suit le curseur
+ *   toucher       la carte touchee enfle et se nomme pendant quelques secondes
  *   pause         arrete tout, choix retenu d'une visite a l'autre
  */
 import { defineSection } from '../lib/section.js';
@@ -85,6 +84,24 @@ function shape(corner, A, B, W, H, D) {
   return local.slice().reverse().map((p) => ({ x: p.u, y: H - p.v }));
 }
 
+/**
+ * La forme d'arrivee de la scene : une bande qui traverse tout l'ecran.
+ * Les deux bandes ondulent en sens contraire et se croisent au milieu,
+ * la ou etait la phrase. Meme sens de parcours que la courbe de coin,
+ * pour que le passage de l'une a l'autre ne retourne jamais le flux.
+ */
+function band(corner, W, H) {
+  const y = corner === 'top' ? 0.38 : 0.62;
+  const w = corner === 'top' ? -0.1 : 0.1;
+  return [
+    { x: -0.26 * W, y: (y + w * 0.5) * H },
+    { x:  0.24 * W, y: (y - w) * H },
+    { x:  0.74 * W, y: (y + w) * H },
+    { x:  1.26 * W, y: (y - w * 0.5) * H },
+  ];
+}
+const lerpCtrl = (a, b, t) => a.map((p, i) => ({ x: p.x + (b[i].x - p.x) * t, y: p.y + (b[i].y - p.y) * t }));
+
 /** Echantillonne la courbe a longueur constante pour une vitesse reguliere. */
 function buildPath(ctrl, samples = 220) {
   const pts = [];
@@ -152,16 +169,17 @@ function fit(corner, W, H, D, obstacles, minVisible) {
 /* ── Section ───────────────────────────────────────────────────── */
 export default defineSection('hero', '[data-hero]', (hero) => {
   const html = document.documentElement;
-  const layer = hero.querySelector('[data-chains]');
-  const caption = hero.querySelector('[data-caption]');
-  const capTitle = caption.querySelector('b');
-  const capKind = caption.querySelector('span');
-  const content = hero.querySelector('[data-hero-content]');
-  const title = hero.querySelector('[data-hero-title]');
-  const pill = hero.querySelector('[data-pill]');
+  const stage = hero.querySelector('[data-stage]');
+  const layer = stage.querySelector('[data-chains]');
+  const content = stage.querySelector('[data-hero-content]');
+  const title = stage.querySelector('[data-hero-title]');
+  const lead = stage.querySelector('.hero__lead');
+  const cta = stage.querySelector('[data-hero-cta]');
+  const pill = stage.querySelector('[data-pill]');
+  const pillBox = stage.querySelector('[data-pill-box]');
   const pillImgs = [...pill.querySelectorAll('[data-pill-img]')];
-  const pauseBtn = hero.querySelector('[data-pause]');
-  const list = hero.querySelector('[data-chains-list]');
+  const pauseBtn = stage.querySelector('[data-pause]');
+  const list = stage.querySelector('[data-chains-list]');
 
   // Pour les lecteurs d'ecran : les chaines sont decoratives, leur
   // contenu est donne une fois, en clair.
@@ -175,11 +193,16 @@ export default defineSection('hero', '[data-hero]', (hero) => {
   const state = {
     phase: 0,          // distance parcourue, sans borne, dans les deux sens
     boost: 0,          // vitesse ajoutee par le defilement, en px/s
-    hold: 1,           // 1 : circule ; 0 : arrete
+    hold: 1,           // 1 : circule ; 0 : en pause
     stretch: 0,        // intensite de l'etirement de vitesse
+    scene: 0,          // avancee de la scene, de 0 a 1
     paused: false,
-    pillHover: false,
-    hot: null,         // { card, chain, work }
+    pillOpen: false,
+    near: null,        // la carte la plus proche du curseur
+    tap: null,         // la carte touchee au doigt
+    tapUntil: 0,
+    px: 0, py: 0,      // le curseur, en coordonnees de la fenetre
+    pointer: false,
   };
 
   let W = 0, H = 0, base = 40;
@@ -192,10 +215,10 @@ export default defineSection('hero', '[data-hero]', (hero) => {
   const SIZES = [1, 0.82, 0.68];
 
   /* ── Mise en place ─────────────────────────────────────────────── */
-  const rectIn = (el, hr, fixed) => {
+  /** Tout est mesure dans le repere de la scene, en coordonnees fenetre. */
+  const rel = (el, sr) => {
     const r = el.getBoundingClientRect();
-    const top = fixed ? r.top - (hr.top + window.scrollY) : r.top - hr.top;
-    return { l: r.left - hr.left, r: r.right - hr.left, t: top, b: top + r.height };
+    return { l: r.left - sr.left, r: r.right - sr.left, t: r.top - sr.top, b: r.bottom - sr.top };
   };
   const grow = (r, m) => ({ l: r.l - m, r: r.r + m, t: r.t - m, b: r.b + m });
   /**
@@ -203,7 +226,7 @@ export default defineSection('hero', '[data-hero]', (hero) => {
    * est bien plus etroit que sa boite : mesurer la boite ferait fuir les
    * courbes pour rien.
    */
-  const lineRects = (el, hr) => {
+  const lineRects = (el, sr) => {
     const range = document.createRange();
     range.selectNodeContents(el);
     const lines = [];
@@ -217,43 +240,72 @@ export default defineSection('hero', '[data-hero]', (hero) => {
         line.t = Math.min(line.t, r.top);  line.b = Math.max(line.b, r.bottom);
       }
     }
-    return lines.map((l) => ({ l: l.l - hr.left, r: l.r - hr.left, t: l.t - hr.top, b: l.b - hr.top }));
+    return lines.map((l) => ({ l: l.l - sr.left, r: l.r - sr.left, t: l.t - sr.top, b: l.b - sr.top }));
   };
   const shown = (el) => el && getComputedStyle(el).visibility !== 'hidden' && getComputedStyle(el).display !== 'none';
 
   function makeCard(chain) {
     const el = document.createElement('div');
     el.className = 'chain__card';
-    el.innerHTML = '<div class="chain__face"><img alt="" draggable="false" decoding="async"></div>';
-    const card = { el, img: el.querySelector('img'), k: null, visible: false, x: 0, y: 0, sc: 1, u: 0 };
-    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') setHot(card, chain); });
-    el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') releaseSoon(card); });
-    el.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse') return;
-      e.stopPropagation();
-      setHot(card, chain);
-      clearTimeout(touchTimer);
-      touchTimer = setTimeout(clearHot, 2800);
-    });
+    el.innerHTML = '<div class="chain__face"><img alt="" draggable="false" decoding="async">'
+      + '<span class="chain__name"><b></b><i></i></span></div>';
     layer.appendChild(el);
-    return card;
+    return { el, img: el.querySelector('img'), nameEl: el.querySelector('b'), kindEl: el.querySelector('i'),
+             k: null, visible: false, x: 0, y: 0, sc: 1, u: 0, m: 0, work: null };
+  }
+
+  /**
+   * De combien les mots doivent s'ecarter, et dans quel ordre. Le mot le
+   * plus eloigne part le premier : l'espace s'ouvre devant l'image.
+   */
+  let words = [];
+  function markWords(sr, pr, pushPx) {
+    title.style.setProperty('--push', `${pushPx.toFixed(1)}px`);
+    const cx = (pr.l + pr.r) / 2, cy = (pr.t + pr.b) / 2;
+    const online = [];
+    for (const w of words) {
+      const r = rel(w, sr);
+      if (cy > r.t - 2 && cy < r.b + 2) {
+        const wcx = (r.l + r.r) / 2;
+        w.dataset.push = wcx < cx ? 'l' : 'r';
+        online.push([w, Math.abs(wcx - cx)]);
+      } else {
+        delete w.dataset.push;
+        w.style.removeProperty('--pd');
+      }
+    }
+    const far = Math.max(1, ...online.map(([, d]) => d));
+    for (const [w, d] of online) w.style.setProperty('--pd', (1 - d / far).toFixed(2));
   }
 
   function layout() {
-    const hr = hero.getBoundingClientRect();
-    W = hr.width;
-    H = hr.height;
+    const sr = stage.getBoundingClientRect();
+    W = sr.width;
+    H = sr.height;
     const cw0 = clamp(W * 0.088, 64, 138);
     base = cw0 * 0.33;
 
-    const cta = content.querySelector('[data-hero-cta]');
-    const lead = content.querySelector('.hero__lead');
-    const text = [...lineRects(title, hr), ...lineRects(lead, hr), rectIn(cta, hr, false)];
+    // L'ouverture de la pastille est decrite en CSS ; le script la lit
+    // pour savoir de combien la phrase doit s'ecarter.
+    const pr = rel(pill, sr);
+    const open = parseFloat(getComputedStyle(stage).getPropertyValue('--pill-s')) || 1;
+    const pushPx = ((pr.r - pr.l) * (open - 1)) / 2;
+    markWords(sr, pr, pushPx);
+
+    const lines = [...lineRects(title, sr), ...lineRects(lead, sr)];
+    // La ligne de la pastille s'ouvre : on reserve des maintenant la
+    // place qu'elle prendra, sinon une carte s'y trouverait au survol.
+    const pcy = (pr.t + pr.b) / 2, pgrow = ((pr.b - pr.t) * (open - 1)) / 2;
+    for (const L of lines) {
+      if (pcy > L.t - 2 && pcy < L.b + 2) { L.l -= pushPx; L.r += pushPx; L.t -= pgrow; L.b += pgrow; }
+    }
+
+    const text = [...lines, rel(cta, sr)];
     const chrome = ['.nav__brand', '[data-theme-toggle]', '.nav__cta']   // .nav__cta : visible seulement hors du hero
       .map((s) => document.querySelector(s))
       .filter(shown)
-      .map((el) => rectIn(el, hr, true));
-    if (shown(pauseBtn)) chrome.push(rectIn(pauseBtn, hr, false));
+      .map((el) => rel(el, sr));
+    if (shown(pauseBtn)) chrome.push(rel(pauseBtn, sr));
 
     for (const chain of chains) {
       let ctrl = null, cw = cw0;
@@ -267,42 +319,79 @@ export default defineSection('hero', '[data-hero]', (hero) => {
       }
       chain.cw = cw;
       chain.ch = cw * 1.25;
+      // L'ecart entre deux cartes ne depend plus de la longueur de la
+      // courbe : il est fixe. La courbe s'allonge pendant la scene, et
+      // c'est le nombre de cartes a l'ecran qui augmente, pas leur ecart.
       const gapTarget = cw * 1.32;
-      chain.path = ctrl ? buildPath(ctrl) : null;
-      const n = chain.path ? Math.max(2, Math.round(chain.path.length / gapTarget)) : 0;
-      chain.gap = chain.path ? chain.path.length / n : 0;
-      chain.offset = chain.name === 'bottom' ? chain.gap * 0.5 : 0;
-      // Le pool compte une carte de plus que d'intervalles : la chaine
-      // n'a jamais de trou quand une carte sort et qu'une autre entre.
-      const want = chain.path ? n + 1 : 0;
+      chain.gap = gapTarget;
+      chain.offset = chain.name === 'bottom' ? gapTarget * 0.5 : 0;
+      chain.near = ctrl;
+      chain.far = ctrl ? band(chain.name, W, H) : null;
+      chain.pathNear = ctrl ? buildPath(ctrl) : null;
+      chain.path = chain.pathNear;
+      chain.q = 0;
+      // Le pool est dimensionne pour la plus longue des deux formes,
+      // avec une carte d'avance : la chaine n'a jamais de trou quand une
+      // carte sort et qu'une autre entre.
+      const longest = ctrl ? Math.max(chain.pathNear.length, buildPath(chain.far, 60).length) : 0;
+      const want = ctrl ? Math.ceil(longest / gapTarget) + 2 : 0;
       while (chain.pool.length < want) chain.pool.push(makeCard(chain));
       while (chain.pool.length > want) chain.pool.pop().el.remove();
-      chain.pool.forEach((c) => { c.k = null; c.el.style.setProperty('--cw', `${cw}px`); });
+      chain.pool.forEach((c) => {
+        c.k = null;
+        c.el.style.setProperty('--cw', `${cw}px`);
+        // Sous cette taille, une carte ne peut pas porter de nom lisible.
+        c.el.classList.toggle('chain__card--plain', cw < 84);
+      });
     }
   }
 
   /* ── Rendu d'une chaine ────────────────────────────────────────── */
-  function place(chain, P, stretch) {
+  let best = null;
+  function place(chain, P, stretch, dt) {
     const { path, gap, pool, works } = chain;
     if (!path) return;
     const L = path.length;
     const kMax = Math.floor(P / gap);
     const kMin = Math.ceil((P - L) / gap);
     for (const c of pool) c.live = false;
+    // Le rayon de l'aimant : un peu plus d'une carte. Au-dela, rien.
+    const R2 = 2 * (chain.cw * 1.15) ** 2;
 
     for (let k = kMin; k <= kMax; k++) {
       const card = pool[mod(k, pool.length)];
       if (card.live) continue;
       const s = P - k * gap;
-      if (card.k !== k) { card.k = k; card.img.src = url(works[mod(k, works.length)]); }
+      const work = works[mod(k, works.length)];
+      if (card.k !== k) {
+        card.k = k;
+        card.work = work;
+        card.img.src = url(work);
+        card.nameEl.textContent = work.title;
+        card.kindEl.textContent = work.kind;
+      }
       card.live = true;
 
       const u = s / L;
       const pt = pointAt(path, s);
       // Profondeur : legere a l'entree, pleine au milieu, puis la carte
       // se retracte et s'efface a la sortie. C'est la disparition douce.
-      const sc = u < 0.3 ? 0.9 + (u / 0.3) * 0.1 : u > 0.7 ? 1 - smooth(0.7, 1, u) * 0.48 : 1;
+      const prof = u < 0.3 ? 0.9 + (u / 0.3) * 0.1 : u > 0.7 ? 1 - smooth(0.7, 1, u) * 0.48 : 1;
       const op = 1 - smooth(0.74, 0.97, u);
+
+      // L'aimant : la carte enfle quand la main passe pres d'elle, et
+      // se repose des qu'elle s'eloigne. Le flux, lui, ne s'arrete pas.
+      let target = 0;
+      if (state.tap === card) target = 1;
+      else if (state.pointer && !env.reduced && op > 0.3) {
+        const dx = pt.x - state.px, dy = pt.y - state.py;
+        target = Math.exp(-(dx * dx + dy * dy) / R2);
+        if (target < 0.02) target = 0;
+      }
+      card.m += (target - card.m) * ease(dt, 0.11);
+      if (card.m > (best?.m ?? 0.42)) best = card;
+
+      const sc = prof * (1 + card.m * 0.3);
       // La carte suit a moitie la courbe : elle s'incline sans chavirer.
       const r = angleDiff(pt.a, path.aMid) * 0.5;
       // Vitesse : etirement le long de la trajectoire.
@@ -314,10 +403,23 @@ export default defineSection('hero', '[data-hero]', (hero) => {
         `rotate(${pt.a.toFixed(4)}rad) scale(${sx.toFixed(3)},${sy.toFixed(3)}) ` +
         `rotate(${(r - pt.a).toFixed(4)}rad) translate(-50%,-50%)`;
       card.el.style.opacity = op.toFixed(3);
+      const z = card.m > 0.02 ? String(2 + Math.round(card.m * 20)) : '';
+      if (card.el.style.zIndex !== z) card.el.style.zIndex = z;
       if (!card.visible) { card.el.style.visibility = 'visible'; card.visible = true; }
     }
     for (const c of pool) {
-      if (!c.live && c.visible) { c.el.style.visibility = 'hidden'; c.visible = false; }
+      if (!c.live && c.visible) { c.el.style.visibility = 'hidden'; c.visible = false; c.m = 0; }
+    }
+  }
+
+  /** La carte la plus proche du curseur porte son nom. Une seule. */
+  function setNear(card) {
+    if (state.near === card) return;
+    state.near?.el.classList.remove('is-near');
+    state.near = card;
+    if (card) {
+      card.el.classList.add('is-near');
+      showInPill(card.work, performance.now(), true);
     }
   }
 
@@ -344,80 +446,28 @@ export default defineSection('hero', '[data-hero]', (hero) => {
   function frontWork() {
     const chain = chains[0].path ? chains[0] : chains[1];
     if (!chain.path) return null;
-    let best = null, dist = 2;
+    let found = null, dist = 2;
     for (const c of chain.pool) {
       if (!c.live) continue;
       const d = Math.abs(c.u - 0.5);
-      if (d < dist) { dist = d; best = c; }
+      if (d < dist) { dist = d; found = c; }
     }
-    return best ? chain.works[mod(best.k, chain.works.length)] : null;
+    return found ? found.work : null;
   }
 
-  /* ── Etiquette ─────────────────────────────────────────────────── */
-  let capW = 0, capH = 0;
-  function showCaption(work) {
-    capTitle.textContent = work.title;
-    capKind.textContent = work.kind;
-    capW = caption.offsetWidth;
-    capH = caption.offsetHeight;
-    caption.classList.add('is-on');
-  }
-  function hideCaption() { caption.classList.remove('is-on'); }
-  function moveCaption(x, y) {
-    const cx = clamp(x, capW / 2 + 12, W - capW / 2 - 12);
-    const cy = clamp(y, 12, H - capH - 12);
-    caption.style.transform = `translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0)`;
-  }
-  function followHot() {
-    if (!state.hot) return;
-    const { card, chain } = state.hot;
-    const half = (chain.ch * card.sc * 1.08) / 2;
-    const below = chain.name === 'top';
-    moveCaption(card.x, below ? card.y + half + 12 : card.y - half - 12 - capH);
-  }
-
-  /* ── Arret et reprise ──────────────────────────────────────────── */
-  let holdTarget = 1, releaseTimer = 0, touchTimer = 0;
-  const syncHold = () => { holdTarget = (state.paused || state.hot || state.pillHover) ? 0 : 1; wake(); };
-
-  function setHot(card, chain) {
-    clearTimeout(releaseTimer);
-    if (state.hot?.card === card) return;
-    if (state.hot) state.hot.card.el.classList.remove('is-hot');
-    const work = chain.works[mod(card.k, chain.works.length)];
-    state.hot = { card, chain, work };
-    card.el.classList.add('is-hot');
-    layer.classList.add('has-hot');
-    showCaption(work);
-    followHot();
-    showInPill(work, performance.now(), true);
-    syncHold();
-    if (!running) render(performance.now());
-  }
-  function clearHot() {
-    clearTimeout(releaseTimer);
-    if (!state.hot) return;
-    state.hot.card.el.classList.remove('is-hot');
-    layer.classList.remove('has-hot');
-    state.hot = null;
-    hideCaption();
-    syncHold();
-  }
-  function releaseSoon(card) {
-    clearTimeout(releaseTimer);
-    releaseTimer = setTimeout(() => { if (state.hot?.card === card) clearHot(); }, 120);
-  }
-
+  /* ── Pause ─────────────────────────────────────────────────────── */
+  let holdTarget = 1;
   const PAUSE_KEY = 'kspynel:chains-paused';
   function setPaused(p) {
     state.paused = p;
     if (p) state.boost = 0;
+    holdTarget = p ? 0 : 1;
     pauseBtn.toggleAttribute('data-paused', p);
     pauseBtn.setAttribute('aria-label', p
       ? 'Reprendre le défilement des réalisations'
       : 'Mettre en pause le défilement des réalisations');
     try { localStorage.setItem(PAUSE_KEY, p ? '1' : '0'); } catch {}
-    syncHold();
+    wake();
   }
 
   /* ── Vitesse au defilement ─────────────────────────────────────── */
@@ -426,14 +476,16 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     if (state.paused || env.reduced || !dy) return;
     const d = clamp(dy, -160, 160);
     state.boost = clamp(state.boost + d * 9, -maxBoost(), maxBoost());
-    wake();
   }
-  // Le defilement reel donne l'elan. On ne lit qu'une valeur par
-  // evenement : le calcul se fait dans la boucle d'animation.
   let lastY = window.scrollY;
-  const onScroll = () => { const y = window.scrollY; impulse(y - lastY); lastY = y; };
-  // Quand la page ne peut plus defiler (en haut, en bas, ou trop courte),
-  // la molette et le doigt donnent quand meme l'elan : l'intention compte.
+  const onScroll = () => {
+    const y = window.scrollY;
+    impulse(y - lastY);
+    lastY = y;
+    wake();   // la scene avance meme en pause
+  };
+  // Quand la page ne peut plus defiler (en bas de la scene, ou trop
+  // courte), la molette et le doigt donnent quand meme l'elan.
   const blocked = (dy) => {
     const max = document.documentElement.scrollHeight - window.innerHeight;
     const y = window.scrollY;
@@ -441,7 +493,7 @@ export default defineSection('hero', '[data-hero]', (hero) => {
   };
   const onWheel = (e) => {
     const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1);
-    if (blocked(dy)) impulse(dy);
+    if (blocked(dy)) { impulse(dy); wake(); }
   };
   let touchY = null;
   const onTouchStart = (e) => { touchY = e.touches[0]?.clientY ?? null; };
@@ -450,32 +502,105 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     if (touchY == null || y == null) return;
     const dy = (touchY - y) * 1.6;
     touchY = y;
-    if (blocked(dy)) impulse(dy);
+    if (blocked(dy)) { impulse(dy); wake(); }
+  };
+
+  /* ── Le curseur ────────────────────────────────────────────────── */
+  const onPointerMove = (e) => {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    state.px = e.clientX; state.py = e.clientY;
+    state.pointer = true;
+    wake();
+  };
+  const onPointerLeave = () => { state.pointer = false; wake(); };
+  // Au doigt : la carte touchee enfle et se nomme, puis tout repart.
+  const onPointerDown = (e) => {
+    if (e.pointerType === 'mouse') return;
+    const sr = stage.getBoundingClientRect();
+    let found = null, dist = Infinity;
+    for (const chain of chains) {
+      for (const c of chain.pool) {
+        if (!c.live) continue;
+        const d = Math.hypot(c.x + sr.left - e.clientX, c.y + sr.top - e.clientY);
+        if (d < dist && d < chain.cw) { dist = d; found = c; }
+      }
+    }
+    state.tap = found;
+    state.tapUntil = found ? performance.now() + 2800 : 0;
+    if (!found) setNear(null);
+    wake();
   };
 
   /* ── Boucle ────────────────────────────────────────────────────── */
   let raf = 0, last = 0, running = false, onScreen = true, isReady = false;
+  let ctaGone = false, sceneOn = false;
 
   function render(now) {
     const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
     last = now;
+
+    // Deux lectures de geometrie par image, avant toute ecriture.
+    // La scene est collee en haut : c'est la section, derriere elle,
+    // qui recule. C'est donc elle qui mesure l'avancee.
+    const sr = stage.getBoundingClientRect();
+    const range = hero.offsetHeight - stage.offsetHeight;
+    const p = range > 4 ? clamp(-hero.getBoundingClientRect().top / range, 0, 1) : 0;
+    state.scene = p;
+
+    if (state.tap && now > state.tapUntil) { state.tap = null; setNear(null); }
+
+    // La scene : la phrase s'eloigne, le travail avance vers le lecteur.
+    if (!env.reduced && (p > 0 || sceneOn)) {
+      sceneOn = p > 0;
+      const fade = 1 - smooth(0, 0.45, p);
+      content.style.opacity = fade.toFixed(3);
+      content.style.transform = `translate3d(0,${(-p * 7).toFixed(2)}vh,0) scale(${(1 - p * 0.05).toFixed(3)})`;
+      content.style.visibility = fade < 0.02 ? 'hidden' : '';
+      layer.style.transform = `scale(${(1 + smooth(0.2, 1, p) * 0.22).toFixed(3)})`;
+      // L'action du hero n'est plus lisible : celle de la barre reprend.
+      const gone = fade < 0.5;
+      if (gone !== ctaGone) { ctaGone = gone; html.toggleAttribute('data-cta-gone', gone); }
+    }
+
     state.hold += (holdTarget - state.hold) * ease(dt, 0.16);
     state.boost *= Math.exp(-dt / 0.45);
-    const v = env.reduced ? 0 : (base + state.boost) * state.hold;
+    // Plus la scene avance, plus le flux est rapide.
+    const drive = 1 + p * 2.4;
+    const v = env.reduced ? 0 : (base * drive + state.boost) * state.hold;
     state.phase += v * dt;
-    const intensity = clamp(Math.abs(state.boost) / (base * 16), 0, 1) * state.hold;
+    const over = Math.abs(state.boost) + base * (drive - 1);
+    const intensity = clamp(over / (base * 16), 0, 1) * state.hold;
     state.stretch += (intensity - state.stretch) * ease(dt, 0.09);
 
-    for (const chain of chains) place(chain, state.phase + chain.offset, state.stretch);
-    if (state.hot) followHot();
-    else showInPill(frontWork(), now, false);
+    // Le curseur, ramene dans le repere de la scene a chaque image :
+    // la scene glisse sous lui pendant le defilement.
+    const sx = state.px - sr.left, sy = state.py - sr.top;
+    const wasPx = state.px, wasPy = state.py;
+    state.px = sx; state.py = sy;
+    // La scene deforme les courbes : des deux coins vers deux bandes
+    // qui traversent l'ecran. Le trace n'est refait que s'il change.
+    const q = env.reduced ? 0 : smooth(0.18, 1, p);
+    for (const chain of chains) {
+      if (!chain.near || Math.abs(q - chain.q) < 0.0015) continue;
+      chain.q = q;
+      chain.path = q <= 0 ? chain.pathNear : buildPath(lerpCtrl(chain.near, chain.far, q));
+    }
+
+    best = null;
+    for (const chain of chains) place(chain, state.phase + chain.offset, state.stretch, dt);
+    state.px = wasPx; state.py = wasPy;
+
+    // La carte touchee prime sur celle que le curseur designe.
+    setNear(state.tap || best);
+    if (!state.pillOpen && !state.near) showInPill(frontWork(), now, false);
   }
 
   function loop(now) {
     render(now);
     // La boucle s'endort d'elle-meme quand plus rien ne bouge.
-    const still = state.hold < 0.002 && Math.abs(state.boost) < 1 && state.stretch < 0.002;
-    raf = still && holdTarget === 0 ? 0 : requestAnimationFrame(loop);
+    const still = !state.pointer && !state.tap && state.hold < 0.002
+      && Math.abs(state.boost) < 1 && state.stretch < 0.002;
+    raf = still ? 0 : requestAnimationFrame(loop);
     running = raf !== 0;
   }
   function wake() {
@@ -492,27 +617,48 @@ export default defineSection('hero', '[data-hero]', (hero) => {
 
   /* ── Branchements ──────────────────────────────────────────────── */
   pauseBtn.addEventListener('click', () => setPaused(!state.paused));
-  pill.addEventListener('pointerenter', () => {
-    state.pillHover = true;
-    syncHold();
-    if (pillWork) {
-      showCaption(pillWork);
-      const r = pill.getBoundingClientRect(), hr = hero.getBoundingClientRect();
-      moveCaption(r.left - hr.left + r.width / 2, r.top - hr.top + r.height / 2 + pill.offsetHeight * 1.05 + 14);
-    }
+
+  // La pastille ouverte : les mots s'ecartent, l'image suit le curseur.
+  const openPill = () => {
+    state.pillOpen = true;
+    content.classList.add('is-open');
+  };
+  const closePill = () => {
+    state.pillOpen = false;
+    content.classList.remove('is-open');
+    pillBox.style.removeProperty('--dx');
+    pillBox.style.removeProperty('--dy');
+  };
+  pill.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') openPill(); });
+  // Au doigt, le pointeur est detruit a la fin du geste et declenche
+  // un pointerleave : il ne doit pas refermer ce que l'appui vient d'ouvrir.
+  pill.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') closePill(); });
+  pill.addEventListener('pointermove', (e) => {
+    if (!state.pillOpen || env.reduced) return;
+    const r = pill.getBoundingClientRect();
+    const dx = clamp((e.clientX - (r.left + r.width / 2)) / (r.width / 2), -1, 1);
+    const dy = clamp((e.clientY - (r.top + r.height / 2)) / (r.height / 2), -1, 1);
+    pillBox.style.setProperty('--dx', `${(-dx * 5).toFixed(1)}px`);
+    pillBox.style.setProperty('--dy', `${(-dy * 4).toFixed(1)}px`);
   });
-  pill.addEventListener('pointerleave', () => {
-    state.pillHover = false;
-    if (!state.hot) hideCaption();
-    syncHold();
+  // Au doigt, la pastille s'ouvre le temps d'un regard.
+  let pillTimer = 0;
+  pill.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') return;
+    e.stopPropagation();
+    openPill();
+    clearTimeout(pillTimer);
+    pillTimer = setTimeout(closePill, 2600);
   });
-  const onDocDown = (e) => { if (state.hot && !e.target.closest?.('.chain__card')) clearHot(); };
+
+  stage.addEventListener('pointermove', onPointerMove);
+  stage.addEventListener('pointerleave', onPointerLeave);
+  stage.addEventListener('pointerdown', onPointerDown);
 
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('wheel', onWheel, { passive: true });
   window.addEventListener('touchstart', onTouchStart, { passive: true });
   window.addEventListener('touchmove', onTouchMove, { passive: true });
-  document.addEventListener('pointerdown', onDocDown);
 
   // Hors de l'ecran ou onglet cache : rien ne tourne pour rien.
   const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; onScreen ? wake() : sleep(); });
@@ -535,27 +681,38 @@ export default defineSection('hero', '[data-hero]', (hero) => {
   /* ── Entree ────────────────────────────────────────────────────── */
   function splitWords(h1) {
     let i = 0;
-    [...h1.childNodes].forEach((node) => {
-      if (node.nodeType === Node.TEXT_NODE) {
-        const frag = document.createDocumentFragment();
-        node.textContent.split(/(\s+)/).forEach((part) => {
-          if (!part) return;
-          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
-          const w = document.createElement('span');
-          w.className = 'word';
-          w.textContent = part;
-          w.style.setProperty('--i', i++);
-          frag.appendChild(w);
-        });
-        node.replaceWith(frag);
-      } else if (node.nodeType === Node.ELEMENT_NODE) {
-        node.classList.add('word');
-        node.style.setProperty('--i', i++);
-      }
-    });
+    const walk = (parent) => {
+      [...parent.childNodes].forEach((node) => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          const frag = document.createDocumentFragment();
+          node.textContent.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+            const w = document.createElement('span');
+            w.className = 'word';
+            w.textContent = part;
+            w.style.setProperty('--i', i++);
+            frag.appendChild(w);
+          });
+          node.replaceWith(frag);
+        } else if (node.nodeType === Node.ELEMENT_NODE) {
+          // La pastille n'est pas un mot : elle a sa propre entree, et
+          // c'est autour d'elle que les autres s'ecartent.
+          if (node === pill) { node.style.setProperty('--i', i++); return; }
+          // Le groupe insecable garde ses enfants : « forme » doit
+          // pouvoir s'ecarter sans emmener la pastille avec lui.
+          if (node.classList.contains('nowrap')) { walk(node); return; }
+          node.classList.add('word');
+          node.style.setProperty('--i', i++);
+        }
+      });
+    };
+    walk(h1);
+    words = [...h1.querySelectorAll('.word')];
   }
 
   showInPill(WORKS.top[0], 0, true);
+  splitWords(title);
 
   let savedPause = false;
   try { savedPause = localStorage.getItem(PAUSE_KEY) === '1'; } catch {}
@@ -565,7 +722,6 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     // La phrase n'attend pas les polices : elle entre des que le DOM est
     // la. Seul le trace des courbes a besoin des mesures definitives,
     // donc seules les chaines attendent.
-    splitWords(title);
     html.dataset.intro = 'play';
     setTimeout(() => { html.dataset.intro = 'done'; }, 2000);
   }
@@ -597,7 +753,7 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     ? Promise.all([
         document.fonts.load('400 1em "Instrument Serif"'),
         document.fonts.load('italic 400 1em "Instrument Serif"'),
-        document.fonts.load('300 1em "Satoshi"'),
+        document.fonts.load('400 1em "Instrument Sans"'),
       ])
     : Promise.resolve();
   let started = false;
@@ -614,16 +770,18 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     io.disconnect();
     offEnv();
     clearTimeout(resizeTimer);
-    clearTimeout(releaseTimer);
-    clearTimeout(touchTimer);
+    clearTimeout(pillTimer);
+    stage.removeEventListener('pointermove', onPointerMove);
+    stage.removeEventListener('pointerleave', onPointerLeave);
+    stage.removeEventListener('pointerdown', onPointerDown);
     window.removeEventListener('scroll', onScroll);
     window.removeEventListener('wheel', onWheel);
     window.removeEventListener('touchstart', onTouchStart);
     window.removeEventListener('touchmove', onTouchMove);
     window.removeEventListener('resize', onResize);
-    document.removeEventListener('pointerdown', onDocDown);
     document.removeEventListener('visibilitychange', onVisibility);
     document.fonts?.removeEventListener?.('loadingdone', onFontsDone);
+    html.removeAttribute('data-cta-gone');
     layer.replaceChildren();
   };
 });

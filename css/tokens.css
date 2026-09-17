@@ -35,15 +35,16 @@
 
 
   /* ── 2. TYPOGRAPHIE ────────────────────────────────────────────
-   * Instrument Serif porte la voix, en une seule graisse fine.
-   * Satoshi en graisse legere porte tout le reste.                 */
+   * Instrument Serif porte la voix. Instrument Sans, sa compagne de
+   * la meme famille, porte tout le reste : une seule origine, donc un
+   * seul accord, et une requete de police au lieu de deux.          */
   --font-display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
-  --font-body:    "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --font-body:    "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono:    ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --w-display: 400;   /* Instrument Serif n'existe qu'en 400 */
   --w-strong:  500;
-  --w-body:    300;   /* texte leger, comme demande */
+  --w-body:    400;   /* la graisse la plus fine d'Instrument Sans */
 
   --step--1: clamp(0.80rem, 0.77rem + 0.15vw, 0.88rem);
   --step-0:  clamp(1.00rem, 0.96rem + 0.20vw, 1.13rem);

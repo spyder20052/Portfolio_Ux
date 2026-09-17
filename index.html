@@ -10,10 +10,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap">
-  <link rel="preconnect" href="https://api.fontshare.com">
-  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
-  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f%5B%5D=satoshi@300,400,500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..600&family=Instrument+Serif:ital@0;1&display=swap">
 
   <link rel="stylesheet" href="/css/main.css">
 
@@ -47,7 +44,7 @@
        celle du hero est à l'écran : jamais deux fois la même chose. -->
   <header class="nav" data-nav-root>
     <div class="shell nav__inner">
-      <a class="nav__brand" href="#hero">kspynel.</a>
+      <a class="nav__brand" href="#hero" data-brand>kspynel.</a>
       <div class="row">
         <a class="btn btn--primary nav__cta" href="mailto:kspynel@gmail.com">Démarrer un projet</a>
         <button class="theme" type="button" data-theme-toggle aria-label="Passer en thème sombre">
@@ -64,28 +61,31 @@
 
     <!-- ══ 02 · HERO ═══════════════════════════════════════════════
          Une phrase au centre. Le travail circule autour, sur deux
-         courbes, sans fin. La vitesse suit le défilement.
-         La pastille dans le titre montre la réalisation au premier
-         plan du flux, ou celle que l'on survole. -->
+         courbes, sans fin.
+
+         La section est une scène : elle dure une hauteur d'écran de
+         plus que ce qu'elle montre. En défilant, la phrase s'éloigne
+         et le travail avance jusqu'à occuper tout l'écran. -->
     <section class="hero" id="hero" aria-labelledby="hero-title" data-hero>
+      <div class="hero__stage" data-stage>
 
-      <div class="chains" data-chains aria-hidden="true"></div>
-      <p class="chains__caption" data-caption aria-hidden="true"><b></b><span></span></p>
+        <div class="chains" data-chains aria-hidden="true"></div>
 
-      <div class="hero__content" data-hero-content>
-        <h1 class="hero__title" id="hero-title" data-hero-title>Je donne une <span class="nowrap"><em>forme</em> <span class="pill" data-pill aria-hidden="true"><img alt="" data-pill-img><img alt="" data-pill-img></span></span> aux idées.</h1>
-        <p class="hero__lead">Spynel Kouton, designer graphique à Cotonou. Identités, affiches et interfaces pour les marques qui veulent être reconnues.</p>
-        <a class="cta" href="mailto:kspynel@gmail.com" data-hero-cta>
-          <span>Démarrer un projet</span>
-          <span class="cta__icon" aria-hidden="true"></span>
-        </a>
+        <div class="hero__content" data-hero-content>
+          <h1 class="hero__title" id="hero-title" data-hero-title>Je donne une <span class="nowrap"><em>forme</em> <span class="pill" data-pill aria-hidden="true"><span class="pill__box" data-pill-box><img alt="" data-pill-img><img alt="" data-pill-img></span></span></span> aux idées.</h1>
+          <p class="hero__lead">Spynel Kouton, designer graphique à Cotonou. Identités, affiches et interfaces pour les marques qui veulent être reconnues.</p>
+          <a class="cta" href="mailto:kspynel@gmail.com" data-hero-cta>
+            <span>Démarrer un projet</span>
+            <span class="cta__icon" aria-hidden="true"></span>
+          </a>
+        </div>
+
+        <p class="visually-hidden" data-chains-list></p>
+
+        <button class="hero__pause" type="button" data-pause aria-label="Mettre en pause le défilement des réalisations">
+          <span class="hero__glyph" aria-hidden="true"></span>
+        </button>
       </div>
-
-      <p class="visually-hidden" data-chains-list></p>
-
-      <button class="hero__pause" type="button" data-pause aria-label="Mettre en pause le défilement des réalisations">
-        <span class="hero__glyph" aria-hidden="true"></span>
-      </button>
     </section>
 
   </main>

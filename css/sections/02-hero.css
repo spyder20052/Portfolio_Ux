@@ -2,21 +2,37 @@
  * 02 — HERO
  *
  * Une phrase au centre, deux chaines de realisations autour.
+ * La section est une scene : elle dure une hauteur d'ecran de plus que
+ * ce qu'elle montre. En defilant, la phrase s'eloigne et le travail
+ * avance jusqu'a occuper tout l'ecran.
+ *
  * Chaque animation de ce fichier a une fonction ecrite a cote d'elle.
  * S'il n'y en a pas, l'animation n'existe pas.
  * ══════════════════════════════════════════════════════════════════ */
 
 .hero {
   position: relative;
+  /* La longueur de la scene : une hauteur d'ecran de plus que ce qui
+     est montre. C'est ce que l'on parcourt pendant que la phrase s'en
+     va et que le travail avance. Cette hauteur est portee par la
+     section elle-meme : un element colle ne tient que dans la boite de
+     contenu de son parent, pas dans sa marge interieure. */
+  min-height: calc(max(100svh, 40rem) + 92svh);
+}
+.hero__stage {
+  position: sticky;
+  inset-block-start: 0;
   isolation: isolate;
   display: grid;
   place-items: center;
   /* Un plancher : sous 640 px de haut, les deux chaines n'ont plus la
-     place de passer autour du texte. La hero depasse alors l'ecran et
-     la chaine du bas se decouvre en defilant. */
+     place de passer autour du texte. */
   min-height: max(100svh, 40rem);
   padding: calc(var(--nav-h) + var(--sp-4)) var(--gutter) var(--sp-7);
   overflow: clip;
+  /* L'ouverture de la pastille : une seule valeur, lue aussi par le
+     script pour savoir de combien ecarter les mots. */
+  --pill-s: 2.15;
 }
 
 /* ── Le texte ─────────────────────────────────────────────────────*/
@@ -41,24 +57,28 @@
 .hero__title em { font-style: italic; }
 .hero__title .nowrap { white-space: nowrap; }
 
-/* Les mots sont decoupes en JS pour l'entree. Sans JS ils n'existent
-   pas et le titre reste un texte normal. */
-.hero__title .word { display: inline-block; }
+/* Les mots sont decoupes en JS : pour l'entree, et pour s'ecarter
+   devant la pastille. Sans JS le titre reste un texte normal. */
+.hero__title .word {
+  display: inline-block;
+  transition: transform 0.55s var(--e-spring), opacity 0.3s var(--e-out);
+}
 
 .hero__lead {
-  max-width: 44ch;
+  max-width: 42ch;
   font-family: var(--font-body);
   font-weight: var(--w-body);
-  font-size: var(--step-1);
-  line-height: 1.5;
+  font-size: clamp(0.95rem, 0.88rem + 0.28vw, 1.08rem);
+  line-height: 1.6;
   color: var(--fg-muted);
   text-wrap: pretty;
+  transition: opacity 0.3s var(--e-out);
 }
 
 /* ── La pastille ──────────────────────────────────────────────────
  * Une « forme » posee dans la phrase. Elle montre la realisation au
- * premier plan de la chaine du haut, ou celle que l'on survole.
- * Fonction : relier le texte au travail.                           */
+ * premier plan du flux. Ouverte, elle ecarte vraiment les mots : la
+ * phrase lui fait de la place, puis la reprend.                     */
 .pill {
   position: relative;
   display: inline-block;
@@ -70,8 +90,16 @@
   overflow: hidden;
   background: var(--bg-sunken);
   transform-origin: 50% 55%;
-  transition: transform var(--t-slow) var(--e-spring), box-shadow var(--t-slow) var(--e-out);
+  transition: transform 0.5s var(--e-spring), box-shadow 0.5s var(--e-out);
   cursor: zoom-in;
+}
+/* Le cadre bouge legerement sous le curseur : l'image prend du relief
+   sans que la pastille ne se deforme. */
+.pill__box {
+  position: absolute;
+  inset: -7%;
+  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0);
+  transition: transform 0.35s var(--e-out);
 }
 .pill img {
   position: absolute;
@@ -95,13 +123,25 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 16%, transparent);
 }
 
-/* Survol : la pastille s'ouvre pour laisser voir le visuel.
-   Fonction : permettre de regarder sans quitter la phrase. */
-.pill:hover {
+/* Ouverte : la pastille s'agrandit, les mots de sa ligne s'ecartent
+   pour la laisser passer, et le reste de la phrase recule. */
+.hero__content.is-open .pill {
   z-index: 3;
-  transform: scale(1.95) rotate(-4deg);
+  transform: scale(var(--pill-s)) rotate(-3deg);
   box-shadow: var(--shadow-lift);
+  /* Les mots partent d'abord, l'image suit. A la fermeture, aucun
+     retard : tout revient ensemble. */
+  transition-delay: 70ms;
 }
+.hero__content.is-open .word {
+  opacity: 0.34;
+  /* Le mot le plus eloigne part le premier : l'espace s'ouvre devant
+     l'image au lieu de se pousser dessus. */
+  transition-delay: calc(var(--pd, 0) * 45ms);
+}
+.hero__content.is-open .word[data-push="l"] { transform: translate3d(calc(var(--push, 0px) * -1), 0, 0); }
+.hero__content.is-open .word[data-push="r"] { transform: translate3d(var(--push, 0px), 0, 0); }
+.hero__content.is-open .hero__lead { opacity: 0.3; }
 
 /* ── L'action ─────────────────────────────────────────────────────*/
 .cta {
@@ -155,6 +195,8 @@
   position: absolute;
   inset: 0;
   z-index: 1;
+  /* Le pointeur n'est jamais teste sur les cartes : le script compare
+     sa position a celle des cartes. Rien a survoler, rien a manquer. */
   pointer-events: none;
 }
 .chain__card {
@@ -165,20 +207,19 @@
   aspect-ratio: 4 / 5;
   transform-origin: 0 0;          /* le JS centre la carte lui-meme */
   will-change: transform, opacity;
-  pointer-events: auto;
   visibility: hidden;             /* le JS l'affiche quand elle est sur la courbe */
 }
 .chain__face {
+  position: relative;
   width: 100%;
   height: 100%;
   border-radius: var(--r-card);
   overflow: hidden;
   background: var(--bg-sunken);
   box-shadow: var(--shadow-card);
-  transition:
-    transform var(--t-slow) var(--e-out),
-    box-shadow var(--t-slow) var(--e-out),
-    opacity var(--t-base) var(--e-out);
+  /* Le nom se dimensionne sur la carte, pas sur la page. */
+  font-size: calc(var(--cw, 120px) * 0.086);
+  transition: box-shadow var(--t-slow) var(--e-out);
 }
 .chain__face img {
   display: block;
@@ -188,43 +229,29 @@
   user-select: none;
   -webkit-user-drag: none;
 }
-/* Fonction : isoler la realisation que l'on regarde. */
-.chain__card.is-hot { z-index: 2; }
-.chain__card.is-hot .chain__face { transform: translate3d(0, -5%, 0) scale(1.08); box-shadow: var(--shadow-lift); }
-.chains.has-hot .chain__card:not(.is-hot) .chain__face { opacity: 0.42; }
+.chain__card.is-near .chain__face { box-shadow: var(--shadow-lift); }
 
-/* L'etiquette : nom et nature de la realisation survolee. */
-.chains__caption {
+/* Le nom, pose sur la carte la plus proche du curseur. Le degrade
+   n'est pas un effet : sans lui le nom se perd dans l'image. */
+.chain__name {
   position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 3;
+  inset-inline: 0;
+  inset-block-end: 0;
   display: grid;
-  gap: 0.05rem;
-  padding: 0.42rem 0.8rem 0.5rem;
-  border-radius: var(--r-md);
-  background: var(--bg-raised);
-  box-shadow: var(--shadow-card);
+  gap: 0.1em;
+  padding: 1.7em 0.6em 0.55em;
   text-align: center;
-  white-space: nowrap;
-  pointer-events: none;
+  color: #fff;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.76), rgb(0 0 0 / 0.34) 55%, transparent);
   opacity: 0;
-  translate: -50% 4px;
-  transition: opacity var(--t-fast) var(--e-out), translate var(--t-base) var(--e-out);
+  translate: 0 20%;
+  transition: opacity 0.22s var(--e-out), translate 0.34s var(--e-out);
 }
-.chains__caption.is-on { opacity: 1; translate: -50% 0; }
-.chains__caption b {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.2rem;
-  line-height: 1.1;
-}
-.chains__caption span {
-  font-family: var(--font-body);
-  font-weight: var(--w-body);
-  font-size: 0.78rem;
-  color: var(--fg-muted);
-}
+.chain__card.is-near .chain__name { opacity: 1; translate: 0 0; }
+.chain__name b { font-family: var(--font-display); font-weight: 400; font-size: 1.2em; line-height: 1.05; }
+.chain__name i { font-style: normal; font-family: var(--font-body); font-size: 0.8em; opacity: 0.8; }
+/* Sous cette taille, une carte ne peut pas porter de nom lisible. */
+.chain__card--plain .chain__name { display: none; }
 
 /* ── Pause ────────────────────────────────────────────────────────
  * Obligatoire : un contenu qui bouge sans fin doit pouvoir etre
@@ -264,6 +291,7 @@
 /* Sans script, rien ne circule : la pastille n'a rien a montrer et la
    pause n'a rien a arreter. La phrase se lit alors telle quelle. */
 html:not(.js) :is(.pill, .hero__pause) { display: none; }
+html:not(.js) .hero { min-height: 0; }
 
 /* ── Entree ───────────────────────────────────────────────────────
  * Fonction : poser la hierarchie. La phrase d'abord, mot par mot,
@@ -310,20 +338,22 @@ html[data-intro="play"] .hero__pause { animation: fade-in 0.6s var(--e-out) 1.2s
 
 /* ── Ecrans etroits ───────────────────────────────────────────────*/
 @media (max-width: 640px) {
-  .hero { padding-bottom: var(--sp-8); }
+  .hero__stage { padding-bottom: var(--sp-8); --pill-s: 1.75; }
   /* La phrase tient en deux lignes sur tout telephone : la plus longue
      mesure 7 em. Deux lignes au lieu de trois laissent la place a la
      chaine du haut. */
   .hero__title { max-width: 8em; font-size: min(var(--step-hero), calc(14vw - 0.4rem)); }
-  .pill:hover { transform: scale(1.7) rotate(-4deg); }
 }
 
 /* ── Mouvement reduit ─────────────────────────────────────────────
- * Les chaines restent visibles mais immobiles. Rien ne grossit,
- * rien ne glisse. Le controle de pause n'a plus d'objet.           */
+ * Les chaines restent visibles mais immobiles, la scene n'existe pas :
+ * la section tient en un ecran et rien ne bouge au defilement.      */
 @media (prefers-reduced-motion: reduce) {
+  .hero { min-height: 0; }
+  /* relative, jamais static : les cartes se placent dans la scene,
+     et c'est elle qui les rogne. */
+  .hero__stage { position: relative; }
   .hero__pause { display: none; }
-  .pill, .pill img, .chain__face, .chains__caption, .cta, .cta__icon { transition: none; }
-  .pill:hover { transform: none; }
-  .chain__card.is-hot .chain__face { transform: none; }
+  .pill, .pill__box, .pill img, .hero__title .word, .hero__lead, .chain__face, .chain__name, .cta, .cta__icon { transition: none; }
+  .hero__content.is-open :is(.word, .pill) { transform: none; }
 }

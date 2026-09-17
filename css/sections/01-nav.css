@@ -36,13 +36,31 @@ html[data-nav="solid"] .nav { background: color-mix(in srgb, var(--bg) 88%, tran
 .nav__inner > .row { flex-wrap: nowrap; }
 .nav__brand, .nav__cta, .theme { pointer-events: auto; }
 
-/* La marque parle avec la voix du titre. */
+/* ── La marque ────────────────────────────────────────────────────
+ * Elle parle avec la voix du titre. Au survol et au focus, les lettres
+ * se penchent l'une apres l'autre et le point enfle : le logotype
+ * repond, sans jamais changer de largeur — une bascule en italique
+ * deplacerait les lettres, un cisaillement non.                     */
 .nav__brand {
   font-family: var(--font-display);
-  font-size: 1.55rem;
+  font-size: 1.8rem;
   line-height: 1;
-  letter-spacing: var(--ls-title);
+  letter-spacing: -0.012em;
+  padding-block: 0.15em;   /* la place que prend la lettre qui se leve */
 }
+.nav__l,
+.nav__dot {
+  display: inline-block;
+  transform-origin: 50% 100%;
+  transition: transform 0.5s var(--e-spring);
+  transition-delay: calc(var(--i, 0) * 32ms);
+}
+.nav__dot { transform-origin: 50% 70%; }
+.nav__brand:hover .nav__l,
+.nav__brand:focus-visible .nav__l { transform: skewX(-12deg) translateY(-0.055em); }
+/* Le point arrive apres la derniere lettre : c'est la signature. */
+.nav__brand:hover .nav__dot,
+.nav__brand:focus-visible .nav__dot { transform: translateX(0.07em) scale(1.95); }
 
 /* Fonction : ne jamais montrer deux fois la meme action a l'ecran.
    Absent tant que le bouton du hero est la — donc absent aussi quand
@@ -56,7 +74,9 @@ html[data-nav="solid"] .nav { background: color-mix(in srgb, var(--bg) 88%, tran
   transition: opacity var(--t-base) var(--e-out), visibility 0s linear var(--t-base),
               background-color var(--t-base) var(--e-out), color var(--t-base) var(--e-out);
 }
-html[data-nav-cta] .nav__cta {
+/* Elle revient quand le hero est passe, ou quand sa phrase s'est
+   effacee pendant la scene : l'action ne disparait jamais. */
+html:is([data-nav-cta], [data-cta-gone]) .nav__cta {
   opacity: 1;
   visibility: visible;
   transition: opacity var(--t-base) var(--e-out), visibility 0s linear 0s,
@@ -83,3 +103,8 @@ html[data-nav-cta] .nav__cta {
 .theme:active { transform: scale(0.94); }
 .theme svg { transition: transform var(--t-slow) var(--e-out); }
 :root[data-theme="dark"] .theme svg { transform: rotate(180deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .nav__l, .nav__dot, .theme svg { transition: none; }
+  .nav__brand:is(:hover, :focus-visible) :is(.nav__l, .nav__dot) { transform: none; }
+}
