@@ -1,152 +1,329 @@
 /* ══════════════════════════════════════════════════════════════════
  * 02 — HERO
  *
- * Un mur du travail, et au-dessus la phrase. Chaque tuile a deux
- * faces : le visuel, et le bloc de code d'ou il sort. Le survol et le
- * focus retournent la tuile. La cinematique fait le meme geste dans
- * l'autre sens, sur les douze a la fois.
+ * Une phrase au centre, deux chaines de realisations autour.
+ * Chaque animation de ce fichier a une fonction ecrite a cote d'elle.
+ * S'il n'y en a pas, l'animation n'existe pas.
  * ══════════════════════════════════════════════════════════════════ */
 
 .hero {
   position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  min-height: 100svh;
-  padding-block: calc(var(--nav-h) + clamp(var(--sp-5), 4vh, var(--sp-8))) 0;
+  place-items: center;
+  /* Un plancher : sous 640 px de haut, les deux chaines n'ont plus la
+     place de passer autour du texte. La hero depasse alors l'ecran et
+     la chaine du bas se decouvre en defilant. */
+  min-height: max(100svh, 40rem);
+  padding: calc(var(--nav-h) + var(--sp-4)) var(--gutter) var(--sp-7);
   overflow: clip;
+}
+
+/* ── Le texte ─────────────────────────────────────────────────────*/
+.hero__content {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: clamp(1.1rem, 2.2vw, 1.8rem);
   text-align: center;
 }
 
-.hero__head { position: relative; z-index: 2; display: grid; justify-items: center; gap: var(--sp-4); }
-
-/* La ligne de commande : la voix machine, minuscule, au-dessus du titre. */
-.hero__cmd {
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  letter-spacing: 0;
-  color: var(--code);
-  min-height: 1.2em;
-}
-.caret {
-  display: inline-block;
-  width: 0.55em; height: 1em;
-  margin-left: 0.15em;
-  vertical-align: -0.16em;
-  background: currentColor;
-  animation: caret 1.05s steps(1, end) infinite;
-}
-@keyframes caret { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
-
 .hero__title {
-  max-width: 15ch;
-  margin-inline: auto;
-  font-size: var(--step-6);
+  max-width: 11em;
+  font-family: var(--font-display);
+  font-weight: var(--w-display);
+  font-size: var(--step-hero);
   line-height: var(--lh-display);
   letter-spacing: var(--ls-display);
+  text-wrap: balance;
 }
-.hero__lead { max-width: 48ch; font-size: var(--step-0); color: var(--fg-muted); }
-.hero__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); margin-top: var(--sp-2); }
+.hero__title em { font-style: italic; }
+.hero__title .nowrap { white-space: nowrap; }
 
-/* ── Le mur ───────────────────────────────────────────────────────
- * Pleine largeur, il deborde volontairement par le bas : il reste du
- * travail sous la ligne de flottaison, et ca se voit.              */
-.wall {
+/* Les mots sont decoupes en JS pour l'entree. Sans JS ils n'existent
+   pas et le titre reste un texte normal. */
+.hero__title .word { display: inline-block; }
+
+.hero__lead {
+  max-width: 44ch;
+  font-family: var(--font-body);
+  font-weight: var(--w-body);
+  font-size: var(--step-1);
+  line-height: 1.5;
+  color: var(--fg-muted);
+  text-wrap: pretty;
+}
+
+/* ── La pastille ──────────────────────────────────────────────────
+ * Une « forme » posee dans la phrase. Elle montre la realisation au
+ * premier plan de la chaine du haut, ou celle que l'on survole.
+ * Fonction : relier le texte au travail.                           */
+.pill {
   position: relative;
-  z-index: 1;
-  align-self: end;
-  width: 100%;
-  /* Le mur deborde volontairement par le bas, mais c'est le hero qui
-     le rogne : la page ne doit pas s'allonger pour autant. */
-  min-height: 0;
-  height: clamp(16rem, 50vh, 38rem);
+  display: inline-block;
+  width: 1.5em;
+  height: 0.72em;
+  margin-inline: 0.02em;
+  vertical-align: 0.02em;
+  border-radius: var(--r-full);
   overflow: hidden;
-  margin-top: clamp(var(--sp-4), 2.5vh, var(--sp-6));
-  padding-inline: var(--gutter);
-  mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
+  background: var(--bg-sunken);
+  transform-origin: 50% 55%;
+  transition: transform var(--t-slow) var(--e-spring), box-shadow var(--t-slow) var(--e-out);
+  cursor: zoom-in;
 }
-.wall__grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: clamp(0.5rem, 1vw, 0.9rem);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  will-change: transform;
+.pill img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.12);
+  /* Fonction : signaler que la realisation montree a change. */
+  transition: opacity 0.38s var(--e-out), transform 0.7s var(--e-out);
 }
-/* Une colonne sur deux descend d'une demi-tuile : le mur respire au
-   lieu de s'aligner comme un tableau. */
-.wall__cell:nth-child(6n+2),
-.wall__cell:nth-child(6n+4),
-.wall__cell:nth-child(6n+6) { transform: translateY(clamp(1.1rem, 2.4vw, 2.4rem)); }
+.pill img.is-on { opacity: 1; transform: none; }
+/* Un liseré au-dessus des images : sans lui, une réalisation sur fond
+   clair dissout la forme de la pastille dans la phrase. */
+.pill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 16%, transparent);
+}
 
-/* ── La tuile, ses deux faces ─────────────────────────────────────*/
-.tile {
+/* Survol : la pastille s'ouvre pour laisser voir le visuel.
+   Fonction : permettre de regarder sans quitter la phrase. */
+.pill:hover {
+  z-index: 3;
+  transform: scale(1.95) rotate(-4deg);
+  box-shadow: var(--shadow-lift);
+}
+
+/* ── L'action ─────────────────────────────────────────────────────*/
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.4rem 0.4rem 0.4rem 1.35rem;
+  border-radius: var(--r-full);
+  background: var(--fg);
+  color: var(--bg);
+  font-family: var(--font-body);
+  font-weight: var(--w-strong);
+  font-size: var(--step-0);
+  white-space: nowrap;
+  transition: transform var(--t-fast) var(--e-out), background-color var(--t-base) var(--e-out);
+}
+.cta__icon {
   position: relative;
   display: block;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: var(--r-full);
+  background: color-mix(in srgb, var(--bg) 14%, transparent);
+  transition: transform var(--t-base) var(--e-out), background-color var(--t-base) var(--e-out);
+}
+/* La fleche : un trait et un angle, traces en CSS. */
+.cta__icon::before,
+.cta__icon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: currentColor;
+}
+.cta__icon::before { width: 0.78rem; height: 1.5px; translate: -50% -50%; rotate: -45deg; }
+.cta__icon::after {
+  width: 0.46rem; height: 0.46rem;
+  background: none;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  translate: -35% -65%;
+}
+/* Fonction : annoncer le mouvement vers l'exterieur (un courriel). */
+.cta:hover .cta__icon,
+.cta:focus-visible .cta__icon { transform: translate(2px, -2px) scale(1.06); background: color-mix(in srgb, var(--bg) 24%, transparent); }
+/* Fonction : confirmer l'appui. */
+.cta:active { transform: scale(0.97); }
+
+/* ── Les chaines ──────────────────────────────────────────────────*/
+.chains {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.chain__card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--cw, 120px);
+  aspect-ratio: 4 / 5;
+  transform-origin: 0 0;          /* le JS centre la carte lui-meme */
+  will-change: transform, opacity;
+  pointer-events: auto;
+  visibility: hidden;             /* le JS l'affiche quand elle est sur la courbe */
+}
+.chain__face {
   width: 100%;
-  aspect-ratio: 3 / 4;
-  padding: 0;
-  border: 0;
-  border-radius: var(--r-tile);
+  height: 100%;
+  border-radius: var(--r-card);
+  overflow: hidden;
   background: var(--bg-sunken);
-  box-shadow: var(--shadow-tile);
-  overflow: hidden;
-  cursor: pointer;
-  transform: translate3d(0, 0, 0);
-  transition: transform var(--t-slow) var(--e-out), box-shadow var(--t-slow) var(--e-out);
+  box-shadow: var(--shadow-card);
+  transition:
+    transform var(--t-slow) var(--e-out),
+    box-shadow var(--t-slow) var(--e-out),
+    opacity var(--t-base) var(--e-out);
 }
-.tile__art,
-.tile__code { position: absolute; inset: 0; }
-
-.tile__art {
-  width: 100%; height: 100%;
+.chain__face img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  transition: opacity var(--t-base) var(--e-out), filter var(--t-base) var(--e-out);
+  user-select: none;
+  -webkit-user-drag: none;
 }
+/* Fonction : isoler la realisation que l'on regarde. */
+.chain__card.is-hot { z-index: 2; }
+.chain__card.is-hot .chain__face { transform: translate3d(0, -5%, 0) scale(1.08); box-shadow: var(--shadow-lift); }
+.chains.has-hot .chain__card:not(.is-hot) .chain__face { opacity: 0.42; }
 
-/* La face code : le bloc d'ou sort le visuel. */
-.tile__code {
+/* L'etiquette : nom et nature de la realisation survolee. */
+.chains__caption {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
   display: grid;
-  place-content: center start;
-  padding: clamp(0.5rem, 1.1vw, 0.9rem);
+  gap: 0.05rem;
+  padding: 0.42rem 0.8rem 0.5rem;
+  border-radius: var(--r-md);
   background: var(--bg-raised);
-  color: var(--fg-muted);
-  font-family: var(--font-mono);
-  font-variant-ligatures: none;
-  font-size: clamp(0.56rem, 0.94vw, 0.82rem);
-  line-height: var(--lh-code);
-  text-align: left;
-  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
   opacity: 0;
-  transition: opacity var(--t-base) var(--e-out);
+  translate: -50% 4px;
+  transition: opacity var(--t-fast) var(--e-out), translate var(--t-base) var(--e-out);
 }
-.tile__src { display: block; white-space: pre; }
-.tile__code .k { color: var(--code); }
-.tile__code .p { color: var(--fg); }
-.tile__code .v { color: var(--code); }
-.tile__code .n { color: var(--fg); }
-
-/* Le retournement. Le visuel s'efface, le code parait. */
-.tile:hover, .tile:focus-visible { transform: translate3d(0, -0.5rem, 0); box-shadow: var(--shadow-lift); }
-.tile:hover .tile__art,
-.tile:focus-visible .tile__art { opacity: 0; filter: blur(6px); }
-.tile:hover .tile__code,
-.tile:focus-visible .tile__code { opacity: 1; }
-.tile:focus-visible { outline: 3px solid var(--code); outline-offset: 3px; }
-
-/* ── Ecrans etroits : moins de colonnes, le mur reste dense ───────*/
-@media (max-width: 1100px) { .wall__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (max-width: 700px)  {
-  .wall__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .wall__cell:nth-child(n) { transform: none; }
-  .wall__cell:nth-child(3n+2) { transform: translateY(1rem); }
-  .tile__code { font-size: 0.52rem; }
+.chains__caption.is-on { opacity: 1; translate: -50% 0; }
+.chains__caption b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.2rem;
+  line-height: 1.1;
+}
+.chains__caption span {
+  font-family: var(--font-body);
+  font-weight: var(--w-body);
+  font-size: 0.78rem;
+  color: var(--fg-muted);
 }
 
+/* ── Pause ────────────────────────────────────────────────────────
+ * Obligatoire : un contenu qui bouge sans fin doit pouvoir etre
+ * arrete. Le glyphe passe de deux barres a un triangle.            */
+.hero__pause {
+  position: absolute;
+  z-index: 4;
+  inset-block-end: var(--sp-5);
+  inset-inline-end: var(--gutter);
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: var(--stroke) solid var(--line-strong);
+  border-radius: var(--r-full);
+  color: var(--fg-muted);
+  cursor: pointer;
+  transition: color var(--t-base) var(--e-out), border-color var(--t-base) var(--e-out),
+              transform var(--t-fast) var(--e-out);
+}
+.hero__pause:hover { color: var(--fg); border-color: var(--fg); }
+.hero__pause:active { transform: scale(0.92); }
+.hero__glyph { position: relative; width: 0.72rem; height: 0.8rem; }
+.hero__glyph::before,
+.hero__glyph::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  transition: clip-path var(--t-base) var(--e-out);
+}
+.hero__glyph::before { clip-path: polygon(0 0, 34% 0, 34% 100%, 0 100%); }
+.hero__glyph::after  { clip-path: polygon(66% 0, 100% 0, 100% 100%, 66% 100%); }
+.hero__pause[data-paused] .hero__glyph::before { clip-path: polygon(10% 0, 55% 25%, 55% 75%, 10% 100%); }
+.hero__pause[data-paused] .hero__glyph::after  { clip-path: polygon(55% 25%, 100% 50%, 100% 50%, 55% 75%); }
+
+/* Sans script, rien ne circule : la pastille n'a rien a montrer et la
+   pause n'a rien a arreter. La phrase se lit alors telle quelle. */
+html:not(.js) :is(.pill, .hero__pause) { display: none; }
+
+/* ── Entree ───────────────────────────────────────────────────────
+ * Fonction : poser la hierarchie. La phrase d'abord, mot par mot,
+ * puis ce qui la complete, puis le controle.                       */
+html[data-intro="pending"] :is(.hero__content, .nav__inner) > *,
+html[data-intro="pending"] .hero__pause,
+html[data-intro="pending"] .chains {
+  opacity: 0;
+  /* Filet : si le script ne demarre jamais, tout reapparait. */
+  animation: intro-failsafe 0s linear 2.6s forwards;
+}
+@keyframes intro-failsafe { to { opacity: 1; } }
+
+/* Le script a trop tarde : tout parait ensemble, en un fondu simple. */
+html[data-intro="late"] :is(.hero__content, .nav__inner) > *,
+html[data-intro="late"] .hero__pause { animation: fade-in 0.5s var(--e-out) both; }
+
+html[data-intro="play"] .nav__inner > * { animation: fade-in 0.7s var(--e-out) both; }
+html[data-intro="play"] .hero__title .word {
+  animation: word-in var(--t-scene) var(--e-out) both;
+  animation-delay: calc(120ms + var(--i, 0) * 64ms);
+}
+html[data-intro="play"] .hero__title .pill {
+  animation: pill-in 0.9s var(--e-spring) both;
+  animation-delay: calc(160ms + var(--i, 0) * 64ms);
+}
+html[data-intro="play"] .hero__lead { animation: rise-in 0.8s var(--e-out) 0.55s both; }
+html[data-intro="play"] .cta        { animation: rise-in 0.8s var(--e-out) 0.68s both; }
+html[data-intro="play"] .hero__pause { animation: fade-in 0.6s var(--e-out) 1.2s both; }
+/* Les chaines paraissent quand elles sont tracees, pas avant : leur
+   mesure attend les polices. */
+.chains.is-ready { animation: fade-in 0.5s var(--e-out) both; }
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes rise-in { from { opacity: 0; transform: translate3d(0, 0.9rem, 0); } }
+@keyframes word-in {
+  from { opacity: 0; transform: translate3d(0, 0.32em, 0); filter: blur(10px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes pill-in {
+  from { opacity: 0; transform: scale(0.2) rotate(-12deg); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ── Ecrans etroits ───────────────────────────────────────────────*/
+@media (max-width: 640px) {
+  .hero { padding-bottom: var(--sp-8); }
+  /* La phrase tient en deux lignes sur tout telephone : la plus longue
+     mesure 7 em. Deux lignes au lieu de trois laissent la place a la
+     chaine du haut. */
+  .hero__title { max-width: 8em; font-size: min(var(--step-hero), calc(14vw - 0.4rem)); }
+  .pill:hover { transform: scale(1.7) rotate(-4deg); }
+}
+
+/* ── Mouvement reduit ─────────────────────────────────────────────
+ * Les chaines restent visibles mais immobiles. Rien ne grossit,
+ * rien ne glisse. Le controle de pause n'a plus d'objet.           */
 @media (prefers-reduced-motion: reduce) {
-  .caret { animation: none; }
-  .tile { transition: box-shadow var(--t-fast) linear; }
-  .tile:hover, .tile:focus-visible { transform: none; }
-  .tile__art { transition: opacity var(--t-fast) linear; filter: none !important; }
+  .hero__pause { display: none; }
+  .pill, .pill img, .chain__face, .chains__caption, .cta, .cta__icon { transition: none; }
+  .pill:hover { transform: none; }
+  .chain__card.is-hot .chain__face { transform: none; }
 }

@@ -1,7 +1,10 @@
-/* 01 — NAVIGATION
- * Persistante, discrete, se retire quand on descend, revient quand
- * on remonte. Etat pose en JS via data-nav sur <html>.           */
+/* ══════════════════════════════════════════════════════════════════
+ * 01 — NAVIGATION
+ * La marque, le theme, l'action. Rien d'autre tant qu'il n'y a pas
+ * d'autres sections vers lesquelles pointer.
+ * ══════════════════════════════════════════════════════════════════ */
 :root { --nav-h: 4.5rem; }
+
 .nav {
   position: fixed;
   inset-block-start: 0;
@@ -10,32 +13,65 @@
   height: var(--nav-h);
   display: flex;
   align-items: center;
+  /* La barre ne couvre que ses propres commandes : sans cela, elle
+     capterait le pointeur sur toute la largeur et les realisations qui
+     passent sous elle ne seraient plus survolables. */
+  pointer-events: none;
   transition: transform var(--t-base) var(--e-out), background-color var(--t-base) var(--e-out);
 }
 html[data-nav="hidden"] .nav { transform: translateY(-100%); }
-html[data-nav="solid"] .nav { background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); }
-.nav__inner { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between;
-  gap: var(--sp-4); width: 100%; min-width: 0; }
-.nav__inner > .row { flex-wrap: nowrap; }
-.nav__brand { font-family: var(--font-display); font-size: var(--step-1); letter-spacing: var(--ls-title); }
-.nav__links { display: flex; gap: var(--sp-5); font-size: var(--step-0); }
-.nav__toggle { display: none; width: 3rem; height: 3rem; }
-@media (max-width: 860px) {
-  .nav__links { display: none; }
-  .nav__toggle { display: grid; place-items: center; }
+/* Une fois opaque, la barre redevient une surface : elle couvre ce qui
+   passe derriere elle, donc elle en recoit aussi le pointeur. */
+html[data-nav="solid"] .nav { background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); pointer-events: auto; }
+
+.nav__inner {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  width: 100%;
+  min-width: 0;
 }
-/* Sous 560 px la barre ne garde que l'essentiel : la marque, le theme,
-   le menu. L'appel a l'action vit dans le menu, pas en double. */
+.nav__inner > .row { flex-wrap: nowrap; }
+.nav__brand, .nav__cta, .theme { pointer-events: auto; }
+
+/* La marque parle avec la voix du titre. */
+.nav__brand {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  line-height: 1;
+  letter-spacing: var(--ls-title);
+}
+
+/* Fonction : ne jamais montrer deux fois la meme action a l'ecran.
+   Absent tant que le bouton du hero est la — donc absent aussi quand
+   il n'y a pas de script pour en juger. */
+.nav__cta {
+  min-height: 2.6rem;
+  padding-inline: var(--sp-5);
+  font-size: var(--step--1);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--t-base) var(--e-out), visibility 0s linear var(--t-base),
+              background-color var(--t-base) var(--e-out), color var(--t-base) var(--e-out);
+}
+html[data-nav-cta] .nav__cta {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--t-base) var(--e-out), visibility 0s linear 0s,
+              background-color var(--t-base) var(--e-out), color var(--t-base) var(--e-out);
+}
 @media (max-width: 560px) {
-  .nav .btn--primary { display: none; }
+  .nav__cta { display: none; }
 }
 
 /* Bascule de theme : un seul controle pour tout le site. */
 .theme {
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.6rem;
+  height: 2.6rem;
   border: var(--stroke) solid var(--line-strong);
   border-radius: var(--r-full);
   color: var(--fg-muted);

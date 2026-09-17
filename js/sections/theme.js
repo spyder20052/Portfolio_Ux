@@ -21,7 +21,7 @@ export default defineSection('theme', '[data-theme-toggle]', (btn) => {
     btn.setAttribute('aria-label', goingDark ? 'Passer en thème sombre' : 'Passer en thème clair');
     btn.setAttribute('aria-pressed', String(current() === 'dark'));
     document.querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', current() === 'dark' ? '#0B0F0C' : '#F3F6F2');
+      ?.setAttribute('content', current() === 'dark' ? '#0E0E0F' : '#F2F2EF');
   };
 
   const onClick = () => {

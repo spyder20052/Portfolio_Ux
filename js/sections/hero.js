@@ -1,37 +1,629 @@
 /**
  * 02 — Hero.
  *
- * Le mur ne bouge pas tout seul : il derive tres legerement sous le
- * pointeur, ce qui suffit a lui donner de la profondeur sans jamais
- * gener la lecture. Le retournement des tuiles est en CSS pur, donc
- * il marche aussi bien a la souris qu'au clavier.
+ * Deux chaines de realisations circulent sans fin sur deux courbes :
+ *   - en haut a droite, elles descendent du haut et se fondent dans le coin droit ;
+ *   - en bas a gauche, elles partent du bord gauche et se fondent en bas.
+ * La vitesse suit le defilement : descendre accelere, remonter renverse.
+ *
+ * Le trace n'est pas code en dur. Chaque courbe est ajustee a l'espace
+ * reellement libre autour du texte, de la barre et du bouton pause, pour
+ * qu'aucune carte ne passe jamais sur ce qu'il faut lire.
+ *
+ * Toutes les interactions, dans l'ordre ou le visiteur les rencontre :
+ *   entree        les cartes arrivent vite puis se calment ; la phrase se pose mot par mot
+ *   defilement    la chaine accelere et s'etire dans le sens du mouvement
+ *   survol carte  la chaine s'arrete, la carte se leve, son nom s'affiche,
+ *                 la pastille du titre montre cette realisation
+ *   survol pastille  la pastille s'ouvre, la chaine s'arrete, son nom s'affiche
+ *   toucher       comme le survol, pendant quelques secondes
+ *   pause         arrete tout, choix retenu d'une visite a l'autre
  */
 import { defineSection } from '../lib/section.js';
-import { env } from '../lib/env.js';
+import { env, onEnvChange } from '../lib/env.js';
 
-export default defineSection('hero', '[data-wall]', (wall) => {
-  const grid = wall.querySelector('.wall__grid');
-  if (!grid || env.reduced || !env.fine) return;
+const ROOT = '/assets/projects/';
 
-  let raf = 0, tx = 0, ty = 0, cx = 0, cy = 0;
+/** Les realisations de chaque chaine. Titres et natures reprennent les fiches projet. */
+const WORKS = {
+  top: [
+    { src: 'snaki/gallery-01',         title: 'Snaki',             kind: 'Identité visuelle' },
+    { src: 'visual-3/gallery-01',      title: 'Campagnes BDE',     kind: 'Affiche' },
+    { src: 'shooting-1/hero',          title: 'In Haircare',       kind: 'Direction artistique' },
+    { src: 'lab/gallery-01',           title: 'Design Lab',        kind: 'Affiche' },
+    { src: 'zitawi/hero',              title: 'Zitawi',            kind: 'Branding' },
+    { src: 'visual-2/gallery-01',      title: 'Vintage Social',    kind: 'Contenu de marque' },
+    { src: 'future-studio/gallery-02', title: 'Future Studio',     kind: 'Identité visuelle' },
+  ],
+  bottom: [
+    { src: 'experiments-1/gallery-01', title: 'Halloween BDE',     kind: 'Affiche' },
+    { src: 'snaki/gallery-02',         title: 'Snaki',             kind: 'Packaging' },
+    { src: 'branding-1/gallery-01',    title: 'ArbitraChain',      kind: 'Logotype' },
+    { src: 'shooting-1/gallery-02',    title: 'In Haircare',       kind: 'Campagne' },
+    { src: 'visual-3/gallery-02',      title: 'Campagnes BDE',     kind: 'Affiche' },
+    { src: 'zitawi/gallery-01',        title: 'Zitawi',            kind: 'Édition' },
+    { src: 'divers-1/gallery-01',      title: 'Diversity Concept', kind: 'Design graphique' },
+    { src: 'branding-2/gallery-01',    title: 'Ilôt Foncier',      kind: 'Branding' },
+  ],
+};
+const url = (w) => `${ROOT}${w.src}-small.webp`;
 
-  const loop = () => {
-    cx += (tx - cx) * 0.07;
-    cy += (ty - cy) * 0.07;
-    grid.style.transform = `translate3d(${cx.toFixed(2)}px, ${cy.toFixed(2)}px, 0)`;
-    raf = (Math.abs(tx - cx) > 0.04 || Math.abs(ty - cy) > 0.04) ? requestAnimationFrame(loop) : 0;
+/* ── Petits outils ─────────────────────────────────────────────── */
+const mod = (k, m) => ((k % m) + m) % m;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const angleDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+const ease = (dt, tau) => 1 - Math.exp(-dt / tau);
+
+/* ── Geometrie ─────────────────────────────────────────────────── */
+function bez(c, t) {
+  const m = 1 - t, a = m * m * m, b = 3 * m * m * t, d = 3 * m * t * t, e = t * t * t;
+  return { x: a * c[0].x + b * c[1].x + d * c[2].x + e * c[3].x,
+           y: a * c[0].y + b * c[1].y + d * c[2].y + e * c[3].y };
+}
+function bezD(c, t) {
+  const m = 1 - t;
+  return { x: 3 * m * m * (c[1].x - c[0].x) + 6 * m * t * (c[2].x - c[1].x) + 3 * t * t * (c[3].x - c[2].x),
+           y: 3 * m * m * (c[1].y - c[0].y) + 6 * m * t * (c[2].y - c[1].y) + 3 * t * t * (c[3].y - c[2].y) };
+}
+
+/**
+ * La forme d'une courbe, decrite depuis le coin haut droit : u compte
+ * vers la gauche, v vers le bas. Elle entre par le haut en biais,
+ * s'arrondit, et sort par la droite un peu plus bas. La courbe du bas
+ * est la meme forme tournee d'un demi-tour et parcourue a l'envers :
+ * elle entre par la gauche et sort par le bas.
+ */
+function shape(corner, A, B, W, H, D) {
+  const local = [
+    { u: A * 1.08, v: -D },
+    { u: A * 0.8,  v: B * 0.4 },
+    { u: A * 0.36, v: B * 0.95 },
+    { u: -D,       v: B * 1.1 },
+  ];
+  if (corner === 'top') return local.map((p) => ({ x: W - p.u, y: p.v }));
+  return local.slice().reverse().map((p) => ({ x: p.u, y: H - p.v }));
+}
+
+/** Echantillonne la courbe a longueur constante pour une vitesse reguliere. */
+function buildPath(ctrl, samples = 220) {
+  const pts = [];
+  let len = 0, prev = null;
+  for (let i = 0; i <= samples; i++) {
+    const t = i / samples, p = bez(ctrl, t), d = bezD(ctrl, t);
+    if (prev) len += Math.hypot(p.x - prev.x, p.y - prev.y);
+    pts.push({ x: p.x, y: p.y, a: Math.atan2(d.y, d.x), s: len });
+    prev = p;
+  }
+  const path = { pts, length: len };
+  path.aMid = pointAt(path, len / 2).a;
+  return path;
+}
+
+function pointAt(path, s) {
+  const pts = path.pts;
+  let lo = 0, hi = pts.length - 1;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (pts[mid].s < s) lo = mid; else hi = mid; }
+  const A = pts[lo], B = pts[hi], f = clamp((s - A.s) / ((B.s - A.s) || 1), 0, 1);
+  return { x: A.x + (B.x - A.x) * f, y: A.y + (B.y - A.y) * f, a: A.a + angleDiff(B.a, A.a) * f };
+}
+
+/** La courbe evite-t-elle tout ce qui doit rester lisible ? */
+function clears(ctrl, obstacles) {
+  for (let i = 0; i <= 90; i++) {
+    const p = bez(ctrl, i / 90);
+    for (const r of obstacles) if (p.x > r.l && p.x < r.r && p.y > r.t && p.y < r.b) return false;
+  }
+  return true;
+}
+
+/** Longueur de courbe reellement a l'ecran. */
+function visibleLength(ctrl, W, H) {
+  let len = 0, prev = null;
+  for (let i = 0; i <= 90; i++) {
+    const p = bez(ctrl, i / 90);
+    const inside = p.x >= 0 && p.x <= W && p.y >= 0 && p.y <= H;
+    if (prev && inside) len += Math.hypot(p.x - prev.x, p.y - prev.y);
+    prev = p;
+  }
+  return len;
+}
+
+/**
+ * Cherche la plus grande courbe qui laisse le texte libre. On part de
+ * la taille voulue et on reduit, en essayant plusieurs proportions.
+ */
+function fit(corner, W, H, D, obstacles, minVisible) {
+  const landscape = W >= H;
+  const A0 = landscape ? W * 0.64 : W * 0.95;
+  const B0 = landscape ? H * 0.4 : H * 0.2;
+  // Proportions essayees, de la forme voulue vers les formes plus
+  // plates ou plus creusees. Le calcul ne tourne qu'au redimensionnement.
+  const aspects = [1, 0.85, 1.18, 0.7, 1.4, 0.56, 1.7, 0.44, 2.1, 0.34];
+  for (let lam = 1; lam >= 0.24; lam -= 0.03) {
+    for (const k of aspects) {
+      const ctrl = shape(corner, A0 * lam, B0 * lam * k, W, H, D);
+      if (clears(ctrl, obstacles) && visibleLength(ctrl, W, H) >= minVisible) return ctrl;
+    }
+  }
+  return null;
+}
+
+/* ── Section ───────────────────────────────────────────────────── */
+export default defineSection('hero', '[data-hero]', (hero) => {
+  const html = document.documentElement;
+  const layer = hero.querySelector('[data-chains]');
+  const caption = hero.querySelector('[data-caption]');
+  const capTitle = caption.querySelector('b');
+  const capKind = caption.querySelector('span');
+  const content = hero.querySelector('[data-hero-content]');
+  const title = hero.querySelector('[data-hero-title]');
+  const pill = hero.querySelector('[data-pill]');
+  const pillImgs = [...pill.querySelectorAll('[data-pill-img]')];
+  const pauseBtn = hero.querySelector('[data-pause]');
+  const list = hero.querySelector('[data-chains-list]');
+
+  // Pour les lecteurs d'ecran : les chaines sont decoratives, leur
+  // contenu est donne une fois, en clair.
+  const names = [...new Set([...WORKS.top, ...WORKS.bottom].map((w) => w.title))];
+  list.textContent = `Réalisations présentées : ${names.join(', ')}.`;
+
+  // Les images sont chargees d'avance : un changement de visuel ne doit
+  // jamais laisser une carte vide.
+  [...WORKS.top, ...WORKS.bottom].forEach((w) => { const i = new Image(); i.decoding = 'async'; i.src = url(w); });
+
+  const state = {
+    phase: 0,          // distance parcourue, sans borne, dans les deux sens
+    boost: 0,          // vitesse ajoutee par le defilement, en px/s
+    hold: 1,           // 1 : circule ; 0 : arrete
+    stretch: 0,        // intensite de l'etirement de vitesse
+    paused: false,
+    pillHover: false,
+    hot: null,         // { card, chain, work }
   };
 
-  const onMove = (e) => {
-    tx = (e.clientX / innerWidth - 0.5) * -22;
-    ty = (e.clientY / innerHeight - 0.5) * -12;
-    if (!raf) raf = requestAnimationFrame(loop);
+  let W = 0, H = 0, base = 40;
+  const chains = [
+    { name: 'top', works: WORKS.top, offset: 0, pool: [], path: null, cw: 120, ch: 150 },
+    { name: 'bottom', works: WORKS.bottom, offset: 0, pool: [], path: null, cw: 120, ch: 150 },
+  ];
+  // Si une chaine ne trouve pas sa place, elle reessaie avec des cartes
+  // plus petites avant de renoncer (ecrans courts).
+  const SIZES = [1, 0.82, 0.68];
+
+  /* ── Mise en place ─────────────────────────────────────────────── */
+  const rectIn = (el, hr, fixed) => {
+    const r = el.getBoundingClientRect();
+    const top = fixed ? r.top - (hr.top + window.scrollY) : r.top - hr.top;
+    return { l: r.left - hr.left, r: r.right - hr.left, t: top, b: top + r.height };
   };
-  window.addEventListener('pointermove', onMove, { passive: true });
+  const grow = (r, m) => ({ l: r.l - m, r: r.r + m, t: r.t - m, b: r.b + m });
+  /**
+   * Les lignes de texte telles qu'elles sont ecrites. Un titre centre
+   * est bien plus etroit que sa boite : mesurer la boite ferait fuir les
+   * courbes pour rien.
+   */
+  const lineRects = (el, hr) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const lines = [];
+    for (const r of range.getClientRects()) {
+      if (r.width < 1 || r.height < 1) continue;
+      const cy = (r.top + r.bottom) / 2;
+      const line = lines.find((l) => Math.abs(l.cy - cy) < r.height * 0.5);
+      if (!line) lines.push({ cy, l: r.left, r: r.right, t: r.top, b: r.bottom });
+      else {
+        line.l = Math.min(line.l, r.left); line.r = Math.max(line.r, r.right);
+        line.t = Math.min(line.t, r.top);  line.b = Math.max(line.b, r.bottom);
+      }
+    }
+    return lines.map((l) => ({ l: l.l - hr.left, r: l.r - hr.left, t: l.t - hr.top, b: l.b - hr.top }));
+  };
+  const shown = (el) => el && getComputedStyle(el).visibility !== 'hidden' && getComputedStyle(el).display !== 'none';
+
+  function makeCard(chain) {
+    const el = document.createElement('div');
+    el.className = 'chain__card';
+    el.innerHTML = '<div class="chain__face"><img alt="" draggable="false" decoding="async"></div>';
+    const card = { el, img: el.querySelector('img'), k: null, visible: false, x: 0, y: 0, sc: 1, u: 0 };
+    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') setHot(card, chain); });
+    el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') releaseSoon(card); });
+    el.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      e.stopPropagation();
+      setHot(card, chain);
+      clearTimeout(touchTimer);
+      touchTimer = setTimeout(clearHot, 2800);
+    });
+    layer.appendChild(el);
+    return card;
+  }
+
+  function layout() {
+    const hr = hero.getBoundingClientRect();
+    W = hr.width;
+    H = hr.height;
+    const cw0 = clamp(W * 0.088, 64, 138);
+    base = cw0 * 0.33;
+
+    const cta = content.querySelector('[data-hero-cta]');
+    const lead = content.querySelector('.hero__lead');
+    const text = [...lineRects(title, hr), ...lineRects(lead, hr), rectIn(cta, hr, false)];
+    const chrome = ['.nav__brand', '[data-theme-toggle]', '.nav__cta']   // .nav__cta : visible seulement hors du hero
+      .map((s) => document.querySelector(s))
+      .filter(shown)
+      .map((el) => rectIn(el, hr, true));
+    if (shown(pauseBtn)) chrome.push(rectIn(pauseBtn, hr, false));
+
+    for (const chain of chains) {
+      let ctrl = null, cw = cw0;
+      for (const f of SIZES) {
+        cw = Math.round(cw0 * f);
+        // Marge de securite : la demi-diagonale d'une carte, plus un souffle.
+        const D = Math.hypot(cw, cw * 1.25) / 2 + 12;
+        const obstacles = [...text.map((r) => grow(r, D)), ...chrome.map((r) => grow(r, D * 0.8))];
+        ctrl = fit(chain.name, W, H, D, obstacles, cw * 1.32 * 2.2);
+        if (ctrl) break;
+      }
+      chain.cw = cw;
+      chain.ch = cw * 1.25;
+      const gapTarget = cw * 1.32;
+      chain.path = ctrl ? buildPath(ctrl) : null;
+      const n = chain.path ? Math.max(2, Math.round(chain.path.length / gapTarget)) : 0;
+      chain.gap = chain.path ? chain.path.length / n : 0;
+      chain.offset = chain.name === 'bottom' ? chain.gap * 0.5 : 0;
+      // Le pool compte une carte de plus que d'intervalles : la chaine
+      // n'a jamais de trou quand une carte sort et qu'une autre entre.
+      const want = chain.path ? n + 1 : 0;
+      while (chain.pool.length < want) chain.pool.push(makeCard(chain));
+      while (chain.pool.length > want) chain.pool.pop().el.remove();
+      chain.pool.forEach((c) => { c.k = null; c.el.style.setProperty('--cw', `${cw}px`); });
+    }
+  }
+
+  /* ── Rendu d'une chaine ────────────────────────────────────────── */
+  function place(chain, P, stretch) {
+    const { path, gap, pool, works } = chain;
+    if (!path) return;
+    const L = path.length;
+    const kMax = Math.floor(P / gap);
+    const kMin = Math.ceil((P - L) / gap);
+    for (const c of pool) c.live = false;
+
+    for (let k = kMin; k <= kMax; k++) {
+      const card = pool[mod(k, pool.length)];
+      if (card.live) continue;
+      const s = P - k * gap;
+      if (card.k !== k) { card.k = k; card.img.src = url(works[mod(k, works.length)]); }
+      card.live = true;
+
+      const u = s / L;
+      const pt = pointAt(path, s);
+      // Profondeur : legere a l'entree, pleine au milieu, puis la carte
+      // se retracte et s'efface a la sortie. C'est la disparition douce.
+      const sc = u < 0.3 ? 0.9 + (u / 0.3) * 0.1 : u > 0.7 ? 1 - smooth(0.7, 1, u) * 0.48 : 1;
+      const op = 1 - smooth(0.74, 0.97, u);
+      // La carte suit a moitie la courbe : elle s'incline sans chavirer.
+      const r = angleDiff(pt.a, path.aMid) * 0.5;
+      // Vitesse : etirement le long de la trajectoire.
+      const sx = 1 + stretch * 0.2, sy = 1 - stretch * 0.08;
+
+      card.x = pt.x; card.y = pt.y; card.sc = sc; card.u = u;
+      card.el.style.transform =
+        `translate3d(${pt.x.toFixed(1)}px,${pt.y.toFixed(1)}px,0) scale(${sc.toFixed(3)}) ` +
+        `rotate(${pt.a.toFixed(4)}rad) scale(${sx.toFixed(3)},${sy.toFixed(3)}) ` +
+        `rotate(${(r - pt.a).toFixed(4)}rad) translate(-50%,-50%)`;
+      card.el.style.opacity = op.toFixed(3);
+      if (!card.visible) { card.el.style.visibility = 'visible'; card.visible = true; }
+    }
+    for (const c of pool) {
+      if (!c.live && c.visible) { c.el.style.visibility = 'hidden'; c.visible = false; }
+    }
+  }
+
+  /* ── La pastille du titre ──────────────────────────────────────── */
+  let pillWork = null, pillOn = 0, pillToken = 0, pillAt = -1e9;
+  function showInPill(work, now, force) {
+    if (!work || work === pillWork) return;
+    if (!force && now - pillAt < 340) return;   // jamais plus de trois changements par seconde
+    pillWork = work;
+    pillAt = now;
+    const token = ++pillToken;
+    const next = pillImgs[1 - pillOn];
+    next.src = url(work);
+    const swap = () => {
+      if (token !== pillToken) return;
+      next.classList.add('is-on');
+      pillImgs[pillOn].classList.remove('is-on');
+      pillOn = 1 - pillOn;
+    };
+    (next.decode ? next.decode() : Promise.resolve()).then(swap, swap);
+  }
+
+  /** La realisation au premier plan : la plus proche du milieu de la chaine du haut. */
+  function frontWork() {
+    const chain = chains[0].path ? chains[0] : chains[1];
+    if (!chain.path) return null;
+    let best = null, dist = 2;
+    for (const c of chain.pool) {
+      if (!c.live) continue;
+      const d = Math.abs(c.u - 0.5);
+      if (d < dist) { dist = d; best = c; }
+    }
+    return best ? chain.works[mod(best.k, chain.works.length)] : null;
+  }
+
+  /* ── Etiquette ─────────────────────────────────────────────────── */
+  let capW = 0, capH = 0;
+  function showCaption(work) {
+    capTitle.textContent = work.title;
+    capKind.textContent = work.kind;
+    capW = caption.offsetWidth;
+    capH = caption.offsetHeight;
+    caption.classList.add('is-on');
+  }
+  function hideCaption() { caption.classList.remove('is-on'); }
+  function moveCaption(x, y) {
+    const cx = clamp(x, capW / 2 + 12, W - capW / 2 - 12);
+    const cy = clamp(y, 12, H - capH - 12);
+    caption.style.transform = `translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0)`;
+  }
+  function followHot() {
+    if (!state.hot) return;
+    const { card, chain } = state.hot;
+    const half = (chain.ch * card.sc * 1.08) / 2;
+    const below = chain.name === 'top';
+    moveCaption(card.x, below ? card.y + half + 12 : card.y - half - 12 - capH);
+  }
+
+  /* ── Arret et reprise ──────────────────────────────────────────── */
+  let holdTarget = 1, releaseTimer = 0, touchTimer = 0;
+  const syncHold = () => { holdTarget = (state.paused || state.hot || state.pillHover) ? 0 : 1; wake(); };
+
+  function setHot(card, chain) {
+    clearTimeout(releaseTimer);
+    if (state.hot?.card === card) return;
+    if (state.hot) state.hot.card.el.classList.remove('is-hot');
+    const work = chain.works[mod(card.k, chain.works.length)];
+    state.hot = { card, chain, work };
+    card.el.classList.add('is-hot');
+    layer.classList.add('has-hot');
+    showCaption(work);
+    followHot();
+    showInPill(work, performance.now(), true);
+    syncHold();
+    if (!running) render(performance.now());
+  }
+  function clearHot() {
+    clearTimeout(releaseTimer);
+    if (!state.hot) return;
+    state.hot.card.el.classList.remove('is-hot');
+    layer.classList.remove('has-hot');
+    state.hot = null;
+    hideCaption();
+    syncHold();
+  }
+  function releaseSoon(card) {
+    clearTimeout(releaseTimer);
+    releaseTimer = setTimeout(() => { if (state.hot?.card === card) clearHot(); }, 120);
+  }
+
+  const PAUSE_KEY = 'kspynel:chains-paused';
+  function setPaused(p) {
+    state.paused = p;
+    if (p) state.boost = 0;
+    pauseBtn.toggleAttribute('data-paused', p);
+    pauseBtn.setAttribute('aria-label', p
+      ? 'Reprendre le défilement des réalisations'
+      : 'Mettre en pause le défilement des réalisations');
+    try { localStorage.setItem(PAUSE_KEY, p ? '1' : '0'); } catch {}
+    syncHold();
+  }
+
+  /* ── Vitesse au defilement ─────────────────────────────────────── */
+  const maxBoost = () => base * 34;
+  function impulse(dy) {
+    if (state.paused || env.reduced || !dy) return;
+    const d = clamp(dy, -160, 160);
+    state.boost = clamp(state.boost + d * 9, -maxBoost(), maxBoost());
+    wake();
+  }
+  // Le defilement reel donne l'elan. On ne lit qu'une valeur par
+  // evenement : le calcul se fait dans la boucle d'animation.
+  let lastY = window.scrollY;
+  const onScroll = () => { const y = window.scrollY; impulse(y - lastY); lastY = y; };
+  // Quand la page ne peut plus defiler (en haut, en bas, ou trop courte),
+  // la molette et le doigt donnent quand meme l'elan : l'intention compte.
+  const blocked = (dy) => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const y = window.scrollY;
+    return max <= 1 || (y <= 0 && dy < 0) || (y >= max - 1 && dy > 0);
+  };
+  const onWheel = (e) => {
+    const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1);
+    if (blocked(dy)) impulse(dy);
+  };
+  let touchY = null;
+  const onTouchStart = (e) => { touchY = e.touches[0]?.clientY ?? null; };
+  const onTouchMove = (e) => {
+    const y = e.touches[0]?.clientY;
+    if (touchY == null || y == null) return;
+    const dy = (touchY - y) * 1.6;
+    touchY = y;
+    if (blocked(dy)) impulse(dy);
+  };
+
+  /* ── Boucle ────────────────────────────────────────────────────── */
+  let raf = 0, last = 0, running = false, onScreen = true, isReady = false;
+
+  function render(now) {
+    const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
+    last = now;
+    state.hold += (holdTarget - state.hold) * ease(dt, 0.16);
+    state.boost *= Math.exp(-dt / 0.45);
+    const v = env.reduced ? 0 : (base + state.boost) * state.hold;
+    state.phase += v * dt;
+    const intensity = clamp(Math.abs(state.boost) / (base * 16), 0, 1) * state.hold;
+    state.stretch += (intensity - state.stretch) * ease(dt, 0.09);
+
+    for (const chain of chains) place(chain, state.phase + chain.offset, state.stretch);
+    if (state.hot) followHot();
+    else showInPill(frontWork(), now, false);
+  }
+
+  function loop(now) {
+    render(now);
+    // La boucle s'endort d'elle-meme quand plus rien ne bouge.
+    const still = state.hold < 0.002 && Math.abs(state.boost) < 1 && state.stretch < 0.002;
+    raf = still && holdTarget === 0 ? 0 : requestAnimationFrame(loop);
+    running = raf !== 0;
+  }
+  function wake() {
+    if (!isReady || running || env.reduced || !onScreen || document.hidden) return;
+    last = 0;
+    running = true;
+    raf = requestAnimationFrame(loop);
+  }
+  function sleep() {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    running = false;
+  }
+
+  /* ── Branchements ──────────────────────────────────────────────── */
+  pauseBtn.addEventListener('click', () => setPaused(!state.paused));
+  pill.addEventListener('pointerenter', () => {
+    state.pillHover = true;
+    syncHold();
+    if (pillWork) {
+      showCaption(pillWork);
+      const r = pill.getBoundingClientRect(), hr = hero.getBoundingClientRect();
+      moveCaption(r.left - hr.left + r.width / 2, r.top - hr.top + r.height / 2 + pill.offsetHeight * 1.05 + 14);
+    }
+  });
+  pill.addEventListener('pointerleave', () => {
+    state.pillHover = false;
+    if (!state.hot) hideCaption();
+    syncHold();
+  });
+  const onDocDown = (e) => { if (state.hot && !e.target.closest?.('.chain__card')) clearHot(); };
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('wheel', onWheel, { passive: true });
+  window.addEventListener('touchstart', onTouchStart, { passive: true });
+  window.addEventListener('touchmove', onTouchMove, { passive: true });
+  document.addEventListener('pointerdown', onDocDown);
+
+  // Hors de l'ecran ou onglet cache : rien ne tourne pour rien.
+  const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; onScreen ? wake() : sleep(); });
+  io.observe(hero);
+  const onVisibility = () => { document.hidden ? sleep() : wake(); };
+  document.addEventListener('visibilitychange', onVisibility);
+
+  let resizeTimer = 0;
+  const onResize = () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { layout(); render(performance.now()); wake(); }, 120);
+  };
+  window.addEventListener('resize', onResize);
+
+  const offEnv = onEnvChange(() => {
+    if (env.reduced) { sleep(); state.boost = 0; state.stretch = 0; render(performance.now()); }
+    else wake();
+  });
+
+  /* ── Entree ────────────────────────────────────────────────────── */
+  function splitWords(h1) {
+    let i = 0;
+    [...h1.childNodes].forEach((node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const frag = document.createDocumentFragment();
+        node.textContent.split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+          const w = document.createElement('span');
+          w.className = 'word';
+          w.textContent = part;
+          w.style.setProperty('--i', i++);
+          frag.appendChild(w);
+        });
+        node.replaceWith(frag);
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        node.classList.add('word');
+        node.style.setProperty('--i', i++);
+      }
+    });
+  }
+
+  showInPill(WORKS.top[0], 0, true);
+
+  let savedPause = false;
+  try { savedPause = localStorage.getItem(PAUSE_KEY) === '1'; } catch {}
+
+  const intro = html.dataset.intro === 'pending';
+  if (intro) {
+    // La phrase n'attend pas les polices : elle entre des que le DOM est
+    // la. Seul le trace des courbes a besoin des mesures definitives,
+    // donc seules les chaines attendent.
+    splitWords(title);
+    html.dataset.intro = 'play';
+    setTimeout(() => { html.dataset.intro = 'done'; }, 2000);
+  }
+
+  const start = () => {
+    isReady = true;
+    layout();
+    layer.classList.add('is-ready');
+    setPaused(savedPause);
+    state.hold = holdTarget;
+    if (env.reduced) {
+      // Immobile : les cartes sont posees une fois, a mi-parcours.
+      state.phase = chains[0].gap * 0.35;
+      render(performance.now());
+      showInPill(frontWork(), performance.now(), true);
+      return;
+    }
+    // Les cartes arrivent lancees puis se calment : l'entree de la
+    // chaine utilise le meme ressort que le defilement.
+    if (intro && !savedPause) state.boost = base * 26;
+    render(performance.now());
+    showInPill(frontWork(), performance.now(), true);
+    wake();
+  };
+
+  // Le trace depend de la taille reelle du texte : on charge d'abord les
+  // polices, sinon la mesure se ferait sur la police de secours.
+  const fonts = document.fonts
+    ? Promise.all([
+        document.fonts.load('400 1em "Instrument Serif"'),
+        document.fonts.load('italic 400 1em "Instrument Serif"'),
+        document.fonts.load('300 1em "Satoshi"'),
+      ])
+    : Promise.resolve();
+  let started = false;
+  const go = () => { if (!started) { started = true; requestAnimationFrame(start); } };
+  fonts.then(go, go);
+  setTimeout(go, 900);   // les polices tardent : on n'attend pas plus
+  // Si une police arrive apres coup, le texte change de taille : on
+  // refait le trace.
+  const onFontsDone = () => { if (started) onResize(); };
+  document.fonts?.addEventListener?.('loadingdone', onFontsDone);
 
   return () => {
-    window.removeEventListener('pointermove', onMove);
-    cancelAnimationFrame(raf);
-    grid.style.transform = '';
+    sleep();
+    io.disconnect();
+    offEnv();
+    clearTimeout(resizeTimer);
+    clearTimeout(releaseTimer);
+    clearTimeout(touchTimer);
+    window.removeEventListener('scroll', onScroll);
+    window.removeEventListener('wheel', onWheel);
+    window.removeEventListener('touchstart', onTouchStart);
+    window.removeEventListener('touchmove', onTouchMove);
+    window.removeEventListener('resize', onResize);
+    document.removeEventListener('pointerdown', onDocDown);
+    document.removeEventListener('visibilitychange', onVisibility);
+    document.fonts?.removeEventListener?.('loadingdone', onFontsDone);
+    layer.replaceChildren();
   };
 });

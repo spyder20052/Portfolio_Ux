@@ -3,94 +3,106 @@
 Branche `landing-2026`. Une seule page. On construit un bloc a la fois.
 
 ```
-npx vite --port 5190
+node ./node_modules/vite/bin/vite.js --port 5190     # `npx vite` prend une version hors projet
+node ./node_modules/vite/bin/vite.js build
 ```
 
 ## L'idee
 
-**Le code devient image.**
+**Une phrase au centre, le travail qui circule autour.**
 
-Spynel ecrit du code et il en sort des visuels. Le site montre exactement ce
-passage, dans les deux sens : la cinematique compile un mur de blocs de code en
-images, et le survol d'une image la fait redevenir le bloc dont elle sort.
+Le site n'annonce pas le travail : il le fait passer. Une seule phrase tient le
+centre de l'ecran, et les realisations defilent sans fin sur deux courbes, dans
+les coins laisses libres. Elles descendent du haut pour se fondre dans le coin
+droit, et partent du bord gauche pour se fondre en bas. La vitesse du defilement
+de la page devient la vitesse du flux.
 
 Trois voix, jamais plus :
 
 | Voix | Ce qu'elle est |
 |---|---|
 | le decor | encre ou papier, aucune couleur propre |
-| le code | une seule teinte verte, uniquement sur du monospace |
+| la phrase | Instrument Serif, un seul poids, tres grande |
 | le travail | les visuels des projets, seule vraie couleur de la page |
 
 ## Les valeurs
 
 | Axe | Papier | Encre |
 |---|---|---|
-| Fond | `#FAFAF7` | `#0B0C0B` |
-| Texte | `#101210`, contraste 18,0 | `#F2F3F0`, contraste 17,6 |
-| Attenue | `#61665F`, 5,6 | `#9AA09A`, 7,3 |
-| Action | encre, papier dessus, 18,0 | papier, encre dessus, 17,6 |
-| Code | `#0B6B3A`, 6,3 | `#5BE49B`, 12,2 |
+| Fond | `#F2F2EF` | `#0E0E0F` |
+| Texte | `#161616`, contraste 16,1 | `#ECECE8`, contraste 15,8 |
+| Attenue | `#63635F`, 5,4 | `#9B9B96`, 7,0 |
+| Traits | `#8C8C87`, 3,0 — jamais du texte | idem cote encre |
+| Action | encre, papier dessus | papier, encre dessus |
 
-Les deux modes suivent la preference systeme, avec une bascule dans la barre.
+Aucun accent : `--accent` vaut l'encre. La couleur vient des visuels, jamais de
+l'interface. Les deux modes suivent la preference systeme, avec une bascule dans
+la barre, retenue d'une visite a l'autre.
 
-| Role | Police |
-|---|---|
-| Affichage | Cabinet Grotesk 800 |
-| Texte | Satoshi |
-| Code | JetBrains Mono, ligatures desactivees |
+| Role | Police | Source |
+|---|---|---|
+| Affichage | Instrument Serif, regulier et italique | Google Fonts |
+| Texte | Satoshi 300, 400, 500 | Fontshare |
 
-Les trois viennent de Fontshare. A auto-heberger avant mise en ligne.
+A auto-heberger avant mise en ligne.
 
 ## Les blocs
 
 | # | Bloc | Etat |
 |---|---|---|
-| 00 | Cinematique de lancement | **fait** |
-| 01 | Navigation | fonctionnelle, bascule de theme, menu mobile |
+| 01 | Navigation | marque, theme, action ; l'action ne parait qu'une fois le hero passe |
 | 02 | Hero | **fait** |
 | 03 et suivants | a construire | un par un |
 
-## 00 — Cinematique de lancement
-
-Une ligne de commande s'ecrit, puis les douze blocs de code du mur se compilent
-en visuels, un par un.
-
-Il n'y a ni voile, ni ecran de chargement, ni doublure : ce sont les vraies
-tuiles du hero qui se retournent. Sans JavaScript le mur est deja en images et
-la page est complete. En mouvement reduit la scene ne se joue pas. Un filet
-libere la page au bout de 4,6 s. Une seule fois par session.
-
-| Geste | Effet |
-|---|---|
-| ne rien faire | la scene se joue en 2,2 s |
-| une touche, un clic, un toucher | la scene accelere |
-| Echap ou le bouton Passer | sortie immediate |
+La cinematique de lancement a ete retiree : elle compilait le mur de tuiles qui
+n'existe plus. Elle reste dans l'historique au commit `2f3421d`.
 
 ## 02 — Hero
 
-La ligne de commande, la phrase en tres grand, les actions, puis le mur du
-travail qui deborde volontairement sous la ligne de flottaison.
+Une phrase centree, deux chaines de realisations, un bouton de pause. Rien
+d'autre.
 
-Chaque tuile a deux faces. Le survol et le focus clavier la retournent et
-montrent le bloc de code dont sort le visuel : c'est la cinematique rejouee a
-l'envers, une tuile a la fois. Le mur derive tres legerement sous le pointeur.
+**Le trace n'est pas dessine a la main.** Chaque courbe est cherchee a
+l'execution : le script mesure les lignes de texte reellement ecrites, le bouton
+d'action, la marque, la bascule de theme et la pause, puis essaie des courbes de
+plus en plus petites jusqu'a en trouver une qui ne passe sur rien. Une carte ne
+recouvre donc jamais un mot, quelle que soit la taille de l'ecran ou la longueur
+du texte. Si une chaine ne trouve toujours pas sa place, elle reduit ses cartes,
+puis renonce : mieux vaut une seule chaine qu'un texte illisible.
 
-Piege a ne pas reintroduire : la face code contient un bloc interieur. Sans lui,
-en `display: grid` ou `flex`, chaque `span` devient un element a part entiere et
-le code se casse sur une ligne par mot.
+**La chaine est infinie sans couture.** Les cartes occupent des positions
+regulieres le long de la courbe ; le vivier compte un element de plus que
+d'intervalles, si bien qu'une carte qui sort est reemployee a l'entree sans
+jamais laisser de trou.
+
+| Geste | Effet |
+|---|---|
+| ne rien faire | les chaines circulent, lentement |
+| defiler | elles accelerent jusqu'a trente fois, s'etirent dans le sens du mouvement, puis se calment en une demi-seconde |
+| remonter | elles repartent a l'envers |
+| survoler une carte | tout s'arrete, la carte se leve, les autres s'attenuent, son nom parait, la pastille du titre montre cette realisation |
+| survoler la pastille | elle s'ouvre, le flux s'arrete, le nom parait |
+| toucher une carte | comme le survol, pendant 2,8 s |
+| bouton pause | arrete tout ; le choix est retenu d'une visite a l'autre |
+
+La pastille posee dans la phrase montre la realisation au premier plan de la
+chaine du haut : le texte et le flux parlent de la meme chose au meme instant.
+
+**Ce qui n'arrive jamais :** le defilement n'est pas detourne, aucune carte ne
+recouvre un mot, rien ne bouge en mouvement reduit, et sans JavaScript la page
+est une phrase et une action.
 
 ## Regles actees
 
 - Aucun push, aucun deploiement sans demande explicite.
 - Aucune decoration sans fonction.
 - Defilement natif, jamais detourne.
+- Les visuels de projet ne sont jamais recadres de force.
 
 ## Verifie
 
-Papier, encre, 390, 1440, 1920, tactile, clavier, mouvement reduit, et sans
-JavaScript. Aucune erreur console, aucun debordement lateral. Build de
-production reussi.
-
-Note : lancer le build avec `node ./node_modules/vite/bin/vite.js build`.
-`npx vite` prend une version hors projet et echoue.
+Papier et encre ; 320, 360, 375, 390, 768, 1024, 1366, 1440, 1920, 2560 ;
+hauteurs courtes de telephone (553, 664) et de portable (610, 657) ; tactile ;
+clavier ; mouvement reduit ; sans JavaScript. Aucune erreur console, aucun
+debordement lateral, aucune carte sur un mot, 120 images par seconde sans image
+longue. Build de production reussi.
