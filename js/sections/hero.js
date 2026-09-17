@@ -255,27 +255,29 @@ export default defineSection('hero', '[data-hero]', (hero) => {
   }
 
   /**
-   * De combien les mots doivent s'ecarter, et dans quel ordre. Le mot le
-   * plus eloigne part le premier : l'espace s'ouvre devant l'image.
+   * Ou chaque morceau de texte part quand la pastille s'ouvre. Une onde :
+   * direction radiale depuis le centre de la pastille, force d'autant
+   * plus grande qu'on en est proche, et depart d'autant plus tot.
    */
   let words = [];
-  function markWords(sr, pr, pushPx) {
-    title.style.setProperty('--push', `${pushPx.toFixed(1)}px`);
+  function markScatter(sr, pr) {
     const cx = (pr.l + pr.r) / 2, cy = (pr.t + pr.b) / 2;
-    const online = [];
-    for (const w of words) {
-      const r = rel(w, sr);
-      if (cy > r.t - 2 && cy < r.b + 2) {
-        const wcx = (r.l + r.r) / 2;
-        w.dataset.push = wcx < cx ? 'l' : 'r';
-        online.push([w, Math.abs(wcx - cx)]);
-      } else {
-        delete w.dataset.push;
-        w.style.removeProperty('--pd');
-      }
+    const reach = (pr.r - pr.l) * 1.2;
+    const items = [];
+    for (const el of [...words, lead, cta]) {
+      const r = rel(el, sr);
+      const vx = (r.l + r.r) / 2 - cx, vy = (r.t + r.b) / 2 - cy;
+      const d = Math.hypot(vx, vy) || 1;
+      items.push({ el, ux: vx / d, uy: vy / d, d });
     }
-    const far = Math.max(1, ...online.map(([, d]) => d));
-    for (const [w, d] of online) w.style.setProperty('--pd', (1 - d / far).toFixed(2));
+    const near = Math.min(...items.map((i) => i.d));
+    for (const it of items) {
+      const force = reach * (reach / (it.d + reach));
+      it.el.style.setProperty('--ex', `${(it.ux * force).toFixed(1)}px`);
+      it.el.style.setProperty('--ey', `${(it.uy * force * 0.85).toFixed(1)}px`);
+      it.el.style.setProperty('--er', `${(it.ux * 8).toFixed(1)}deg`);
+      it.el.style.setProperty('--pd', ((it.d - near) / reach).toFixed(2));
+    }
   }
 
   function layout() {
@@ -290,7 +292,7 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     const pr = rel(pill, sr);
     const open = parseFloat(getComputedStyle(stage).getPropertyValue('--pill-s')) || 1;
     const pushPx = ((pr.r - pr.l) * (open - 1)) / 2;
-    markWords(sr, pr, pushPx);
+    markScatter(sr, pr);
 
     const lines = [...lineRects(title, sr), ...lineRects(lead, sr)];
     // La ligne de la pastille s'ouvre : on reserve des maintenant la
@@ -651,6 +653,32 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     pillTimer = setTimeout(closePill, 2600);
   });
 
+  /* ── Le bouton ─────────────────────────────────────────────────── */
+  // Le remplissage part de la ou le curseur est entre, et le bouton se
+  // penche vers la main. Le clavier a le meme etat, sans l'aimant.
+  const ctaAim = (e) => {
+    const r = cta.getBoundingClientRect();
+    cta.style.setProperty('--mx', `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+    cta.style.setProperty('--my', `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+    if (env.reduced || e.pointerType === 'touch') return;
+    const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+    const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+    cta.style.setProperty('--tx', `${(clamp(dx, -1, 1) * 5).toFixed(1)}px`);
+    cta.style.setProperty('--ty', `${(clamp(dy, -1, 1) * 3).toFixed(1)}px`);
+  };
+  const ctaRest = () => { cta.style.setProperty('--tx', '0px'); cta.style.setProperty('--ty', '0px'); };
+  cta.addEventListener('pointerenter', ctaAim);
+  cta.addEventListener('pointermove', ctaAim);
+  cta.addEventListener('pointerleave', ctaRest);
+  // Un courrier qui s'ouvre dans une autre application ne se voit pas
+  // toujours : le bouton le dit lui-meme, puis revient.
+  let sentTimer = 0;
+  cta.addEventListener('click', () => {
+    cta.setAttribute('data-sent', '');
+    clearTimeout(sentTimer);
+    sentTimer = setTimeout(() => { cta.removeAttribute('data-sent'); ctaRest(); }, 2600);
+  });
+
   stage.addEventListener('pointermove', onPointerMove);
   stage.addEventListener('pointerleave', onPointerLeave);
   stage.addEventListener('pointerdown', onPointerDown);
@@ -771,6 +799,7 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     offEnv();
     clearTimeout(resizeTimer);
     clearTimeout(pillTimer);
+    clearTimeout(sentTimer);
     stage.removeEventListener('pointermove', onPointerMove);
     stage.removeEventListener('pointerleave', onPointerLeave);
     stage.removeEventListener('pointerdown', onPointerDown);

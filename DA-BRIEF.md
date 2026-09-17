@@ -88,9 +88,11 @@ scene ne fait que suivre la position de la page.
 | approcher le curseur | les cartes enflent au passage de la main, la plus proche donne son nom, la pastille du titre la reprend. **Le flux ne s'arrete jamais** |
 | defiler | la scene avance, les chaines accelerent jusqu'a trois fois et s'etirent dans le sens du mouvement |
 | remonter | elles repartent a l'envers |
-| survoler la pastille | elle s'ouvre et **ecarte les mots de sa ligne** ; l'image se decale sous le curseur ; le reste de la phrase recule ; tout revient d'un bloc a la sortie |
+| survoler la pastille | elle s'ouvre et **souffle toute la phrase** : chaque mot, le chapo et le bouton partent en ligne droite depuis son centre, plus loin s'ils en sont proches, en tournant et en se brouillant. L'image se decale sous le curseur. Tout revient d'un bloc a la sortie |
 | survoler la marque | les lettres se penchent l'une apres l'autre et le point enfle ; la largeur ne bouge pas |
 | toucher une carte | elle enfle et se nomme pendant 2,8 s |
+| survoler le bouton | le remplissage part du curseur, le libelle roule, la fleche s'envole et une autre la remplace, le bouton se penche vers la main |
+| cliquer le bouton | il confirme que le courrier s'ouvre, puis revient : un courrier qui part dans une autre application ne se voit pas toujours |
 | bouton pause | arrete tout ; le choix est retenu d'une visite a l'autre |
 
 La pastille posee dans la phrase montre la realisation au premier plan de la

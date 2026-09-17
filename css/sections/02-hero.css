@@ -32,7 +32,7 @@
   overflow: clip;
   /* L'ouverture de la pastille : une seule valeur, lue aussi par le
      script pour savoir de combien ecarter les mots. */
-  --pill-s: 2.15;
+  --pill-s: 2.4;
 }
 
 /* ── Le texte ─────────────────────────────────────────────────────*/
@@ -57,11 +57,19 @@
 .hero__title em { font-style: italic; }
 .hero__title .nowrap { white-space: nowrap; }
 
-/* Les mots sont decoupes en JS : pour l'entree, et pour s'ecarter
+/* Les mots sont decoupes en JS : pour l'entree, et pour se disperser
    devant la pastille. Sans JS le titre reste un texte normal. */
-.hero__title .word {
-  display: inline-block;
-  transition: transform 0.55s var(--e-spring), opacity 0.3s var(--e-out);
+.hero__title .word { display: inline-block; }
+
+/* Tout ce que l'ouverture de la pastille projette. Les proprietes
+   translate/rotate/scale sont separees du transform : l'entree, qui
+   anime transform, ne se dispute rien avec la dispersion. */
+.hero__title .word,
+.hero__lead,
+.cta {
+  transition: translate 0.62s var(--e-spring), rotate 0.62s var(--e-spring),
+              scale 0.62s var(--e-spring), opacity 0.34s var(--e-out),
+              filter 0.34s var(--e-out);
 }
 
 .hero__lead {
@@ -72,7 +80,6 @@
   line-height: 1.6;
   color: var(--fg-muted);
   text-wrap: pretty;
-  transition: opacity 0.3s var(--e-out);
 }
 
 /* ── La pastille ──────────────────────────────────────────────────
@@ -123,8 +130,11 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 16%, transparent);
 }
 
-/* Ouverte : la pastille s'agrandit, les mots de sa ligne s'ecartent
-   pour la laisser passer, et le reste de la phrase recule. */
+/* Ouverte : la pastille s'agrandit et souffle la phrase. Chaque mot,
+   le chapo et le bouton partent en ligne droite depuis son centre, plus
+   loin s'ils en sont proches, en tournant un peu et en se brouillant :
+   une onde, pas un ecartement. Rien a lire pendant ce temps — c'est
+   l'image qu'on regarde. A la fermeture, tout revient d'un bloc. */
 .hero__content.is-open .pill {
   z-index: 3;
   transform: scale(var(--pill-s)) rotate(-3deg);
@@ -133,62 +143,144 @@
      retard : tout revient ensemble. */
   transition-delay: 70ms;
 }
-.hero__content.is-open .word {
-  opacity: 0.34;
-  /* Le mot le plus eloigne part le premier : l'espace s'ouvre devant
-     l'image au lieu de se pousser dessus. */
-  transition-delay: calc(var(--pd, 0) * 45ms);
+.hero__content.is-open :is(.word, .hero__lead, .cta) {
+  translate: var(--ex, 0px) var(--ey, 0px);
+  rotate: var(--er, 0deg);
+  scale: 0.92;
+  opacity: 0.16;
+  filter: blur(3px);
+  /* L'onde part du centre : ce qui est pres bouge en premier. */
+  transition-delay: calc(var(--pd, 0) * 34ms);
 }
-.hero__content.is-open .word[data-push="l"] { transform: translate3d(calc(var(--push, 0px) * -1), 0, 0); }
-.hero__content.is-open .word[data-push="r"] { transform: translate3d(var(--push, 0px), 0, 0); }
-.hero__content.is-open .hero__lead { opacity: 0.3; }
 
-/* ── L'action ─────────────────────────────────────────────────────*/
+/* ── L'action ─────────────────────────────────────────────────────
+ * Un bouton a cinq etats, chacun avec sa raison :
+ *   repos     ce qu'il est
+ *   survol    le remplissage part du curseur — il dit ou l'on a vise —
+ *             le libelle roule, la fleche s'envole et une autre la
+ *             remplace, et le bouton se penche vers la main
+ *   focus     le meme etat, sans l'aimant : le clavier n'a pas de main
+ *   appui     il s'enfonce
+ *   apres     il confirme, parce qu'un courrier qui s'ouvre ailleurs ne
+ *             se voit pas toujours, puis il revient
+ * Les proprietes translate/rotate/scale sont separees du transform :
+ * l'aimant, l'appui et l'explosion peuvent ainsi cohabiter sans se
+ * disputer une meme valeur.                                         */
 .cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.85rem;
-  padding: 0.4rem 0.4rem 0.4rem 1.35rem;
+  --tx: 0px; --ty: 0px;
+  position: relative;
+  display: inline-block;
   border-radius: var(--r-full);
-  background: var(--fg);
-  color: var(--bg);
   font-family: var(--font-body);
   font-weight: var(--w-strong);
   font-size: var(--step-0);
   white-space: nowrap;
-  transition: transform var(--t-fast) var(--e-out), background-color var(--t-base) var(--e-out);
 }
+.cta__body {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.4rem 0.4rem 0.4rem 1.35rem;
+  border-radius: inherit;
+  overflow: hidden;
+  background: var(--fg);
+  color: var(--bg);
+  translate: var(--tx) var(--ty);
+  transition: translate 0.4s var(--e-out), color 0.32s var(--e-out), scale var(--t-fast) var(--e-out);
+}
+.cta:active .cta__body { scale: 0.965; }
+
+/* Le remplissage : un disque qui nait la ou le curseur est entre. */
+.cta__fill {
+  position: absolute;
+  left: var(--mx, 50%);
+  top: var(--my, 50%);
+  width: 240%;
+  aspect-ratio: 1;
+  border-radius: var(--r-full);
+  background: var(--bg);
+  translate: -50% -50%;
+  scale: 0;
+  transition: scale 0.52s var(--e-out);
+}
+.cta:is(:hover, :focus-visible) .cta__fill { scale: 1; }
+.cta:is(:hover, :focus-visible) .cta__body { color: var(--fg); }
+/* Rempli, le bouton a la couleur de la page : sans ce lisere il s'y
+   dissoudrait et n'aurait plus de bord. */
+.cta__body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1.5px var(--fg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s var(--e-out);
+}
+.cta:is(:hover, :focus-visible) .cta__body::after { opacity: 1; }
+
+/* Le libelle roule : trois lignes empilees, une seule visible. */
+.cta__label {
+  position: relative;
+  z-index: 1;
+  display: block;
+  height: 1.35em;
+  overflow: hidden;
+}
+.cta__line {
+  display: block;
+  height: 1.35em;
+  line-height: 1.35em;
+  translate: 0 calc(var(--roll, 0) * -100%);
+  transition: translate 0.44s var(--e-spring);
+}
+.cta:is(:hover, :focus-visible) { --roll: 1; }
+.cta[data-sent] { --roll: 2; }
+
+/* La fleche s'en va en haut a droite, une autre entre en bas a gauche. */
 .cta__icon {
   position: relative;
-  display: block;
+  z-index: 1;
+  display: grid;
+  place-items: center;
   width: 2.3rem;
   height: 2.3rem;
   border-radius: var(--r-full);
-  background: color-mix(in srgb, var(--bg) 14%, transparent);
-  transition: transform var(--t-base) var(--e-out), background-color var(--t-base) var(--e-out);
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  transition: background-color var(--t-base) var(--e-out), scale var(--t-base) var(--e-spring);
 }
-/* La fleche : un trait et un angle, traces en CSS. */
-.cta__icon::before,
-.cta__icon::after {
+.cta:is(:hover, :focus-visible) .cta__icon { scale: 1.08; background: color-mix(in srgb, currentColor 22%, transparent); }
+.cta__icon i {
+  position: absolute;
+  width: 0.78rem;
+  height: 0.78rem;
+  transition: translate 0.42s var(--e-out), opacity 0.42s var(--e-out);
+}
+/* La fleche elle-meme : un trait et un angle, traces en CSS. */
+.cta__icon i::before,
+.cta__icon i::after {
   content: "";
   position: absolute;
   left: 50%;
   top: 50%;
   background: currentColor;
 }
-.cta__icon::before { width: 0.78rem; height: 1.5px; translate: -50% -50%; rotate: -45deg; }
-.cta__icon::after {
-  width: 0.46rem; height: 0.46rem;
+.cta__icon i::before { width: 0.78rem; height: 1.5px; translate: -50% -50%; rotate: -45deg; }
+.cta__icon i::after {
+  width: 0.44rem; height: 0.44rem;
   background: none;
   border-top: 1.5px solid currentColor;
   border-right: 1.5px solid currentColor;
-  translate: -35% -65%;
+  translate: -28% -62%;
+  rotate: 0deg;
 }
-/* Fonction : annoncer le mouvement vers l'exterieur (un courriel). */
-.cta:hover .cta__icon,
-.cta:focus-visible .cta__icon { transform: translate(2px, -2px) scale(1.06); background: color-mix(in srgb, var(--bg) 24%, transparent); }
-/* Fonction : confirmer l'appui. */
-.cta:active { transform: scale(0.97); }
+.cta__icon i:last-child { translate: -110% 110%; opacity: 0; }
+.cta:is(:hover, :focus-visible) .cta__icon i:first-child { translate: 110% -110%; opacity: 0; }
+.cta:is(:hover, :focus-visible) .cta__icon i:last-child { translate: 0 0; opacity: 1; }
 
 /* ── Les chaines ──────────────────────────────────────────────────*/
 .chains {
@@ -338,7 +430,7 @@ html[data-intro="play"] .hero__pause { animation: fade-in 0.6s var(--e-out) 1.2s
 
 /* ── Ecrans etroits ───────────────────────────────────────────────*/
 @media (max-width: 640px) {
-  .hero__stage { padding-bottom: var(--sp-8); --pill-s: 1.75; }
+  .hero__stage { padding-bottom: var(--sp-8); --pill-s: 1.9; }
   /* La phrase tient en deux lignes sur tout telephone : la plus longue
      mesure 7 em. Deux lignes au lieu de trois laissent la place a la
      chaine du haut. */
@@ -354,6 +446,9 @@ html[data-intro="play"] .hero__pause { animation: fade-in 0.6s var(--e-out) 1.2s
      et c'est elle qui les rogne. */
   .hero__stage { position: relative; }
   .hero__pause { display: none; }
-  .pill, .pill__box, .pill img, .hero__title .word, .hero__lead, .chain__face, .chain__name, .cta, .cta__icon { transition: none; }
-  .hero__content.is-open :is(.word, .pill) { transform: none; }
+  .pill, .pill__box, .pill img, .hero__title .word, .hero__lead, .chain__face, .chain__name,
+  .cta, .cta__body, .cta__fill, .cta__line, .cta__icon, .cta__icon i { transition: none; }
+  /* Rien n'est projete : la pastille s'ouvre, le texte s'attenue. */
+  .hero__content.is-open :is(.word, .hero__lead, .cta) { translate: none; rotate: none; scale: none; filter: none; opacity: 0.35; }
+  .hero__content.is-open .pill { transform: none; }
 }
