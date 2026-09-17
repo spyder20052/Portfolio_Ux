@@ -178,6 +178,7 @@ export default defineSection('hero', '[data-hero]', (hero) => {
   const pill = stage.querySelector('[data-pill]');
   const pillBox = stage.querySelector('[data-pill-box]');
   const pillImgs = [...pill.querySelectorAll('[data-pill-img]')];
+  const pillLoop = stage.querySelector('[data-pill-loop]');
   const pauseBtn = stage.querySelector('[data-pause]');
   const list = stage.querySelector('[data-chains-list]');
 
@@ -422,13 +423,31 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     if (card) {
       card.el.classList.add('is-near');
       showInPill(card.work, performance.now(), true);
+    } else if (!state.pillOpen) {
+      clearPill();            // plus rien sous la main : la boucle revient
     }
   }
 
   /* ── La pastille du titre ──────────────────────────────────────── */
+  // Au repos elle montre la boucle : une forme qui se fait, comme le dit
+  // la phrase. Survoler une realisation la couvre le temps du regard.
+  const LOOP_ON = '/assets/hero/forme.webp';
+  const LOOP_OFF = '/assets/hero/forme-fixe.webp';
+  function loopMoving(on) {
+    const want = on ? LOOP_ON : LOOP_OFF;
+    if (!pillLoop.getAttribute('src').endsWith(want)) pillLoop.setAttribute('src', want);
+  }
+
   let pillWork = null, pillOn = 0, pillToken = 0, pillAt = -1e9;
+  function clearPill() {
+    if (!pillWork) return;
+    pillWork = null;
+    pillToken++;
+    pillImgs.forEach((i) => i.classList.remove('is-on'));
+  }
   function showInPill(work, now, force) {
-    if (!work || work === pillWork) return;
+    if (!work) { clearPill(); return; }
+    if (work === pillWork) return;
     if (!force && now - pillAt < 340) return;   // jamais plus de trois changements par seconde
     pillWork = work;
     pillAt = now;
@@ -444,19 +463,6 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     (next.decode ? next.decode() : Promise.resolve()).then(swap, swap);
   }
 
-  /** La realisation au premier plan : la plus proche du milieu de la chaine du haut. */
-  function frontWork() {
-    const chain = chains[0].path ? chains[0] : chains[1];
-    if (!chain.path) return null;
-    let found = null, dist = 2;
-    for (const c of chain.pool) {
-      if (!c.live) continue;
-      const d = Math.abs(c.u - 0.5);
-      if (d < dist) { dist = d; found = c; }
-    }
-    return found ? found.work : null;
-  }
-
   /* ── Pause ─────────────────────────────────────────────────────── */
   let holdTarget = 1;
   const PAUSE_KEY = 'kspynel:chains-paused';
@@ -469,6 +475,7 @@ export default defineSection('hero', '[data-hero]', (hero) => {
       ? 'Reprendre le défilement des réalisations'
       : 'Mettre en pause le défilement des réalisations');
     try { localStorage.setItem(PAUSE_KEY, p ? '1' : '0'); } catch {}
+    loopMoving(!p && !env.reduced);   // la pause arrete aussi la boucle
     wake();
   }
 
@@ -594,7 +601,6 @@ export default defineSection('hero', '[data-hero]', (hero) => {
 
     // La carte touchee prime sur celle que le curseur designe.
     setNear(state.tap || best);
-    if (!state.pillOpen && !state.near) showInPill(frontWork(), now, false);
   }
 
   function loop(now) {
@@ -702,6 +708,7 @@ export default defineSection('hero', '[data-hero]', (hero) => {
   window.addEventListener('resize', onResize);
 
   const offEnv = onEnvChange(() => {
+    loopMoving(!state.paused && !env.reduced);
     if (env.reduced) { sleep(); state.boost = 0; state.stretch = 0; render(performance.now()); }
     else wake();
   });
@@ -739,7 +746,6 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     words = [...h1.querySelectorAll('.word')];
   }
 
-  showInPill(WORKS.top[0], 0, true);
   splitWords(title);
 
   let savedPause = false;
@@ -764,14 +770,12 @@ export default defineSection('hero', '[data-hero]', (hero) => {
       // Immobile : les cartes sont posees une fois, a mi-parcours.
       state.phase = chains[0].gap * 0.35;
       render(performance.now());
-      showInPill(frontWork(), performance.now(), true);
       return;
     }
     // Les cartes arrivent lancees puis se calment : l'entree de la
     // chaine utilise le meme ressort que le defilement.
     if (intro && !savedPause) state.boost = base * 26;
     render(performance.now());
-    showInPill(frontWork(), performance.now(), true);
     wake();
   };
 

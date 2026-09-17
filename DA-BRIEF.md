@@ -95,8 +95,13 @@ scene ne fait que suivre la position de la page.
 | cliquer le bouton | il confirme que le courrier s'ouvre, puis revient : un courrier qui part dans une autre application ne se voit pas toujours |
 | bouton pause | arrete tout ; le choix est retenu d'une visite a l'autre |
 
-La pastille posee dans la phrase montre la realisation au premier plan de la
-chaine du haut : le texte et le flux parlent de la meme chose au meme instant.
+La pastille posee dans la phrase montre en permanence une **boucle animee** :
+une matiere chaude qui se rassemble et se defait, sans fin. « Je donne une forme
+aux idees » — la forme se fait dans le mot. Le fichier est original et genere
+pour ce site (`assets/hero/forme.webp`, 210 ko, fond transparent, donc valable
+sur papier comme sur encre) ; rien n'est emprunte a personne. Survoler une
+realisation la couvre le temps du regard, puis la boucle revient. La pause et le
+mouvement reduit la remplacent par son image fixe.
 
 **Ce qui n'arrive jamais :** le defilement n'est pas detourne, aucune carte ne
 recouvre un mot, le flux ne se fige pas sous la main, rien ne bouge en mouvement

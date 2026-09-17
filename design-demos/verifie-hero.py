@@ -55,7 +55,8 @@ SONDE = """()=>{
   return { cartes: cartes.length, collisions: touches,
     hautes: cartes.filter((c) => c.getBoundingClientRect().top < innerHeight / 2).length,
     tailles: [...new Set(cartes.map((c) => c.style.getPropertyValue('--cw')))],
-    pastille: document.querySelector('[data-pill] img.is-on')?.getAttribute('src')?.split('/').slice(-2, -1)[0],
+    pastille: document.querySelector('[data-pill] img.is-on')?.getAttribute('src')?.split('/').slice(-2, -1)[0]
+              || document.querySelector('[data-pill-loop]')?.getAttribute('src').split('/').pop(),
     debord: document.documentElement.scrollWidth > innerWidth };
 }"""
 

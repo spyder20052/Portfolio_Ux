@@ -108,7 +108,18 @@
   transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0);
   transition: transform 0.35s var(--e-out);
 }
-.pill img {
+/* La boucle : une matiere qui se rassemble et se defait, sans fin. Elle
+   est au fond de la pile et n'a pas de fond a elle, donc elle tient sur
+   le papier comme sur l'encre. Une realisation survolee la couvre. */
+.pill__loop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pill img:not(.pill__loop) {
   position: absolute;
   inset: 0;
   width: 100%;
