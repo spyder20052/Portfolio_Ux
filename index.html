@@ -8,9 +8,9 @@
   <meta name="theme-color" content="#F2F1EE">
   <link rel="icon" href="/favicon.svg">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f%5B%5D=cabinet-grotesk@800,700&f%5B%5D=satoshi@400,500,700&display=swap">
 
   <link rel="stylesheet" href="/css/main.css">
   <link rel="preload" as="image" href="/profil.webp" fetchpriority="high">
@@ -36,36 +36,13 @@
 <body>
   <a class="skip-link" href="#hero">Aller au contenu</a>
 
-  <!-- ══ 00 · CINÉMATIQUE DE LANCEMENT ══════════════════════════════
-       Le site se compile devant le visiteur, puis la derniere ligne
-       tapee se pose a l'emplacement exact du titre du hero.
-       Le voile n'apparait que si le script de la tete l'a demande. -->
-  <div class="boot" data-boot-screen>
-    <div class="boot__panel" data-boot-panel>
-      <div class="boot__screen">
-        <p class="boot__bar">
-          <span class="boot__path">~/kspynel</span>
-          <span class="boot__state" data-boot-state>compilation</span>
-        </p>
-        <pre class="boot__log" data-boot-log aria-hidden="true"></pre>
-        <p class="boot__out" data-boot-out aria-hidden="true" hidden><span data-boot-text></span><i class="boot__caret"></i></p>
-      </div>
-    </div>
-    <button class="boot__skip" type="button" data-boot-skip>Passer</button>
-    <p class="boot__hint" data-boot-hint>Une touche pour accélérer</p>
-    <p class="visually-hidden" role="status">Chargement du portfolio de Spynel Kouton.</p>
-  </div>
-
   <!-- ══ 01 · NAVIGATION ═══════════════════════════════════════════ -->
   <header class="nav" data-nav-root>
     <div class="shell nav__inner">
       <a class="nav__brand" href="#hero">kspynel.</a>
 
       <nav class="nav__links" data-nav-panel aria-label="Navigation principale">
-        <a class="ulink" href="#travaux">Travaux</a>
-        <a class="ulink" href="#disciplines">Disciplines</a>
-        <a class="ulink" href="#parcours">Parcours</a>
-        <a class="ulink" href="#contact">Contact</a>
+        <!-- Les liens reviendront au fur et a mesure des blocs. -->
       </nav>
 
       <div class="row">
@@ -75,7 +52,7 @@
             <path d="M10 2.8a7.2 7.2 0 0 0 0 14.4z" fill="currentColor"/>
           </svg>
         </button>
-        <a class="btn btn--primary" href="#contact">Me contacter</a>
+        <a class="btn btn--primary" href="mailto:kspynel@gmail.com">Me contacter</a>
         <button class="nav__toggle" type="button" data-nav-toggle
                 aria-expanded="false" aria-label="Ouvrir le menu">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
@@ -86,276 +63,85 @@
     </div>
   </header>
 
+  <button class="boot-skip" type="button" data-boot-skip>Passer l’introduction</button>
+
   <main id="main">
 
     <!-- ══ 02 · HERO ═══════════════════════════════════════════════
-         La thèse : qui, quoi, et la dualité design / développement. -->
+         Le décor est neutre, la couleur vient du travail. Une phrase en
+         très grand, et sous elle les projets déployés en éventail.
+         La cinématique d'ouverture assemble cet éventail : ce sont les
+         mêmes cartes, il n'y a pas de doublure. -->
     <section class="section hero" id="hero" aria-labelledby="hero-title">
-      <div class="shell hero__inner">
-        <h1 class="hero__title" id="hero-title" data-reveal data-split>
-          Je dessine et je code.
-        </h1>
-        <p class="hero__lead" data-reveal style="--reveal-delay:120ms">
+      <div class="shell hero__head">
+        <h1 class="hero__title" id="hero-title" data-split>Je dessine et je code.</h1>
+      </div>
+
+      <ul class="deck" data-deck aria-label="Aperçu des projets">
+        <li class="deck__slot" data-slot>
+          <button class="deck__card" type="button" data-card aria-label="Snaki, Identité de marque">
+            <img src="/assets/projects/snaki/gallery-01-small.webp" alt="" width="600" height="800" loading="eager" decoding="async" draggable="false">
+            <span class="deck__tag" aria-hidden="true">Snaki</span>
+          </button>
+        </li>
+        <li class="deck__slot" data-slot>
+          <button class="deck__card" type="button" data-card aria-label="Campagnes BDE, Affiches">
+            <img src="/assets/projects/visual-3/gallery-01-small.webp" alt="" width="600" height="800" loading="eager" decoding="async" draggable="false">
+            <span class="deck__tag" aria-hidden="true">Campagnes BDE</span>
+          </button>
+        </li>
+        <li class="deck__slot" data-slot>
+          <button class="deck__card" type="button" data-card aria-label="Vintage Social, Contenu de marque">
+            <img src="/assets/projects/visual-2/gallery-01-small.webp" alt="" width="600" height="800" loading="eager" decoding="async" draggable="false">
+            <span class="deck__tag" aria-hidden="true">Vintage Social</span>
+          </button>
+        </li>
+        <li class="deck__slot" data-slot>
+          <button class="deck__card" type="button" data-card aria-label="Halloween BDE, Événement">
+            <img src="/assets/projects/experiments-1/gallery-01-small.webp" alt="" width="600" height="800" loading="eager" decoding="async" draggable="false">
+            <span class="deck__tag" aria-hidden="true">Halloween BDE</span>
+          </button>
+        </li>
+        <li class="deck__slot" data-slot>
+          <button class="deck__card" type="button" data-card aria-label="Zitawi, Branding">
+            <img src="/assets/projects/zitawi/hero-small.webp" alt="" width="600" height="800" loading="eager" decoding="async" draggable="false">
+            <span class="deck__tag" aria-hidden="true">Zitawi</span>
+          </button>
+        </li>
+        <li class="deck__slot" data-slot>
+          <button class="deck__card" type="button" data-card aria-label="In Haircare, Campagne">
+            <img src="/assets/projects/shooting-1/hero-small.webp" alt="" width="600" height="800" loading="eager" decoding="async" draggable="false">
+            <span class="deck__tag" aria-hidden="true">In Haircare</span>
+          </button>
+        </li>
+        <li class="deck__slot" data-slot>
+          <button class="deck__card" type="button" data-card aria-label="Design Lab, Direction artistique">
+            <img src="/assets/projects/lab/gallery-01-small.webp" alt="" width="600" height="800" loading="eager" decoding="async" draggable="false">
+            <span class="deck__tag" aria-hidden="true">Design Lab</span>
+          </button>
+        </li>
+        <li class="deck__slot" data-slot>
+          <button class="deck__card" type="button" data-card aria-label="Vintage, Web design">
+            <img src="/assets/projects/divers-1/gallery-03-small.webp" alt="" width="600" height="800" loading="eager" decoding="async" draggable="false">
+            <span class="deck__tag" aria-hidden="true">Vintage</span>
+          </button>
+        </li>
+      </ul>
+
+      <div class="shell hero__foot">
+        <p class="hero__lead" data-hero-lead>
           Spynel Kouton, designer graphique et développeur web à Cotonou.
           Une seule main pour ce qui se voit et pour ce qui fait marcher.
         </p>
-        <div class="hero__actions" data-reveal style="--reveal-delay:200ms">
-          <a class="btn btn--primary" href="#travaux">Voir les travaux</a>
-          <a class="btn btn--ghost" href="#contact">Démarrer un projet</a>
+        <div class="hero__actions" data-hero-actions>
+          <a class="btn btn--primary" href="mailto:kspynel@gmail.com">Démarrer un projet</a>
+          <a class="btn btn--ghost" href="#travaux">Voir les travaux</a>
         </div>
-      </div>
-    </section>
-
-    <!-- ══ 03 · BANDEAU DE PREUVE ══════════════════════════════════
-         Les marques et structures réellement servies. -->
-    <section class="proof" id="preuve" data-proof aria-label="Marques et structures accompagnées">
-      <div class="shell">
-        <p class="section__eyebrow proof__label">Ils m’ont fait confiance</p>
-      </div>
-      <div class="marquee">
-        <div class="marquee__track">
-          <div class="marquee__group">
-            <span>Snaki</span><i class="proof__sep" aria-hidden="true"></i>
-            <span>Vintage Bénin</span><i class="proof__sep" aria-hidden="true"></i>
-            <span>ArbitraChain</span><i class="proof__sep" aria-hidden="true"></i>
-            <span>Scan 360</span><i class="proof__sep" aria-hidden="true"></i>
-            <span>Hub d’innovation Epitech</span><i class="proof__sep" aria-hidden="true"></i>
-            <span>Zitawi</span><i class="proof__sep" aria-hidden="true"></i>
-            <span>Crispy</span><i class="proof__sep" aria-hidden="true"></i>
-            <span>In Haircare</span><i class="proof__sep" aria-hidden="true"></i>
-            <span>Feller</span><i class="proof__sep" aria-hidden="true"></i>
-            <span>Ilôt Foncier</span><i class="proof__sep" aria-hidden="true"></i>
-            <span>NextGen</span><i class="proof__sep" aria-hidden="true"></i>
-            <span>Future Studio</span><i class="proof__sep" aria-hidden="true"></i>
-            <span>BDE Epitech</span><i class="proof__sep" aria-hidden="true"></i>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ══ 04 · MANIFESTE ══════════════════════════════════════════
-         Une seule idée, en très grand. -->
-    <section class="section section--lg manifesto" id="manifeste" aria-labelledby="manifesto-title">
-      <div class="shell">
-        <p class="manifesto__text" id="manifesto-title" data-reveal data-split>
-          Un projet réussi n’est pas un beau visuel.
-          C’est une décision <em>qui tient</em> jusqu’à l’écran.
-        </p>
-      </div>
-    </section>
-
-    <!-- ══ 05 · TRAVAUX ════════════════════════════════════════════
-         Le cœur de la page. Grille construite depuis data/projects.js. -->
-    <section class="section section--lg" id="travaux" data-work aria-labelledby="work-title">
-      <div class="shell">
-        <header class="section__head">
-          <p class="section__eyebrow">Travaux</p>
-          <h2 class="section__title" id="work-title" data-reveal>Vingt projets, deux métiers.</h2>
-          <p class="section__lead" data-reveal>
-            Identités, campagnes, interfaces et sites. Chaque visuel reste entier.
-          </p>
-        </header>
-
-        <div class="work__filters" data-work-filters role="group" aria-label="Filtrer les projets">
-          <button class="btn tag work__filter" type="button" data-face-filter="tout"   aria-pressed="true">Tout</button>
-          <button class="btn tag work__filter" type="button" data-face-filter="design" aria-pressed="false">Design</button>
-          <button class="btn tag work__filter" type="button" data-face-filter="dev"    aria-pressed="false">Développement</button>
-        </div>
-        <p class="visually-hidden" data-work-live role="status" aria-live="polite"></p>
-
-        <div class="work__grid" data-work-grid></div>
-      </div>
-    </section>
-
-    <!-- ══ 06 · DISCIPLINES ════════════════════════════════════════
-         Deux univers, une même trame. -->
-    <section class="section section--lg" id="disciplines" aria-labelledby="disc-title">
-      <div class="shell">
-        <header class="section__head">
-          <p class="section__eyebrow">Disciplines</p>
-          <h2 class="section__title" id="disc-title" data-reveal>Ce que je prends en charge.</h2>
-        </header>
-
-        <div class="disciplines__cols" data-stagger>
-          <article class="discipline" data-face="design" data-reveal>
-            <h3 class="discipline__title">Design</h3>
-            <ul class="discipline__list">
-              <li>Identité de marque et système visuel</li>
-              <li>Direction artistique de campagne</li>
-              <li>Affiches, éditions, contenus sociaux</li>
-              <li>Interfaces, maquettes, prototypes</li>
-            </ul>
-          </article>
-
-          <article class="discipline" data-face="dev" data-reveal>
-            <h3 class="discipline__title">Développement</h3>
-            <ul class="discipline__list">
-              <li>Sites vitrines et pages de lancement</li>
-              <li>Intégration fidèle à la maquette</li>
-              <li>Interfaces applicatives et tableaux de bord</li>
-              <li>Animation et performance</li>
-            </ul>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ══ 07 · MÉTHODE ════════════════════════════════════════════
-         Une vraie séquence : l'ordre porte l'information. -->
-    <section class="section section--lg" id="methode" aria-labelledby="method-title">
-      <div class="shell">
-        <header class="section__head">
-          <p class="section__eyebrow">Méthode</p>
-          <h2 class="section__title" id="method-title" data-reveal>Comment un projet se déroule.</h2>
-        </header>
-
-        <ol class="method__steps" data-stagger>
-          <li class="method__step" data-reveal>
-            <div>
-              <h3 class="method__title">On cadre</h3>
-              <p class="method__body">Un échange pour nommer le problème réel, l’audience et ce que le projet doit changer.</p>
-            </div>
-          </li>
-          <li class="method__step" data-reveal>
-            <div>
-              <h3 class="method__title">On décide</h3>
-              <p class="method__body">Une direction argumentée, chiffrée, avec ce qui est inclus et ce qui ne l’est pas.</p>
-            </div>
-          </li>
-          <li class="method__step" data-reveal>
-            <div>
-              <h3 class="method__title">On fabrique</h3>
-              <p class="method__body">Des points réguliers, des versions visibles, aucune surprise à la livraison.</p>
-            </div>
-          </li>
-          <li class="method__step" data-reveal>
-            <div>
-              <h3 class="method__title">On livre</h3>
-              <p class="method__body">Les fichiers sources, la mise en ligne, et de quoi faire vivre le projet sans moi.</p>
-            </div>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- ══ 08 · PARCOURS ═══════════════════════════════════════════
-         Cinq chapitres réels, de la cinquième à aujourd'hui. -->
-    <section class="section section--lg" id="parcours" aria-labelledby="journey-title">
-      <div class="shell">
-        <header class="section__head">
-          <p class="section__eyebrow">Parcours</p>
-          <h2 class="section__title" id="journey-title" data-reveal>Du téléphone au terminal.</h2>
-          <p class="section__lead" data-reveal>
-            Ça commence en classe de cinquième, avec un vieux téléphone Android.
-          </p>
-        </header>
-
-        <div class="journey__track" data-stagger>
-          <article class="chapter" data-reveal>
-            <span class="media chapter__media"><img src="/assets/story/chapter-college.png" alt="" loading="lazy" data-fit="cover"></span>
-            <p class="chapter__when">La cinquième</p>
-            <h3 class="chapter__title">Créer pour mes camarades</h3>
-            <p class="chapter__body">Cartes de visite, invitations et flyers pour le collège.</p>
-          </article>
-          <article class="chapter" data-reveal>
-            <span class="media chapter__media"><img src="/assets/story/chapter-pixellab.png" alt="" loading="lazy" data-fit="cover"></span>
-            <p class="chapter__when">PixelLab</p>
-            <h3 class="chapter__title">Faire beaucoup avec peu</h3>
-            <p class="chapter__body">Sur un vieux Android, mes premières créations payées.</p>
-          </article>
-          <article class="chapter" data-reveal>
-            <span class="media chapter__media"><img src="/assets/story/chapter-autodidacte.png" alt="" loading="lazy" data-fit="cover"></span>
-            <p class="chapter__when">Autodidacte</p>
-            <h3 class="chapter__title">Apprendre jusqu’à comprendre</h3>
-            <p class="chapter__body">Une journée entière à décortiquer un effet ou un outil.</p>
-          </article>
-          <article class="chapter" data-reveal>
-            <span class="media chapter__media"><img src="/assets/story/chapter-projets.png" alt="" loading="lazy" data-fit="cover"></span>
-            <p class="chapter__when">Après le bac</p>
-            <h3 class="chapter__title">Entrer dans les vrais projets</h3>
-            <p class="chapter__body">Des clients, des contraintes, des délais, des décisions qui tiennent.</p>
-          </article>
-          <article class="chapter" data-reveal>
-            <span class="media chapter__media"><img src="/assets/story/chapter-transmission.png" alt="" loading="lazy" data-fit="cover"></span>
-            <p class="chapter__when">Aujourd’hui</p>
-            <h3 class="chapter__title">Créer et transmettre</h3>
-            <p class="chapter__body">Je signe des projets et je collabore avec ceux que j’ai formés.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ══ 09 · À PROPOS ═══════════════════════════════════════════
-         Le portrait, la voix, et les chiffres réels. -->
-    <section class="section section--lg" id="apropos" data-about aria-labelledby="about-title">
-      <div class="shell about__grid">
-        <figure class="about__portrait">
-          <img src="/profil.webp" alt="Portrait de Spynel Kouton" width="1000" height="1334" data-fit="cover">
-          <img src="/profil4.webp" alt="" aria-hidden="true" loading="lazy" data-fit="cover">
-        </figure>
-
-        <div class="about__body">
-          <p class="section__eyebrow">À propos</p>
-          <h2 class="section__title" id="about-title" data-reveal>Autodidacte, puis formé, toujours curieux.</h2>
-          <p data-reveal>
-            J’ai appris seul avant d’être formé, et je continue d’apprendre.
-            Ce double parcours explique pourquoi je ne lâche jamais un projet
-            entre la maquette et la mise en ligne.
-          </p>
-          <dl class="about__figures" data-reveal>
-            <div class="about__figure">
-              <dt class="about__cap">projets livrés</dt>
-              <dd class="about__num counter" data-count="20">20</dd>
-            </div>
-            <div class="about__figure">
-              <dt class="about__cap">marques accompagnées</dt>
-              <dd class="about__num counter" data-count="14">14</dd>
-            </div>
-            <div class="about__figure">
-              <dt class="about__cap">métiers, une seule main</dt>
-              <dd class="about__num counter" data-count="2">2</dd>
-            </div>
-          </dl>
-        </div>
-      </div>
-    </section>
-
-    <!-- ══ 10 · CONTACT ════════════════════════════════════════════
-         Un seul geste attendu. -->
-    <section class="section section--lg contact" id="contact" aria-labelledby="contact-title">
-      <div class="shell">
-        <h2 class="contact__title" id="contact-title" data-reveal data-split>
-          Parlons de votre projet.
-        </h2>
-        <p class="contact__lead" data-reveal>
-          Dites-moi ce que vous voulez vraiment changer. Je réponds sous deux jours.
-        </p>
-        <div class="contact__actions" data-reveal>
-          <a class="btn btn--primary" href="mailto:kspynel@gmail.com">Écrire un message</a>
-          <a class="btn btn--ghost" href="https://wa.me/22943202239" target="_blank" rel="noreferrer">WhatsApp</a>
-        </div>
-        <p class="contact__meta">
-          <span>Cotonou, Bénin</span>
-          <span>Disponible pour missions et collaborations</span>
-        </p>
       </div>
     </section>
 
   </main>
 
-  <!-- ══ 11 · FOOTER, FERMETURE ════════════════════════════════════ -->
-  <footer class="footer">
-    <p class="footer__mark" aria-hidden="true">kspynel.</p>
-    <div class="shell footer__bar">
-      <p>Dessiné et codé à Cotonou</p>
-      <nav class="footer__links" aria-label="Réseaux">
-        <a class="ulink" href="https://github.com/spynelkouton" target="_blank" rel="noreferrer">GitHub</a>
-        <a class="ulink" href="https://linkedin.com/in/spynel-kouton-756444273" target="_blank" rel="noreferrer">LinkedIn</a>
-        <a class="ulink" href="mailto:kspynel@gmail.com">Email</a>
-      </nav>
-      <p>© 2026 Spynel Kouton</p>
-    </div>
-  </footer>
 
   <script type="module" src="/js/main.js"></script>
 </body>

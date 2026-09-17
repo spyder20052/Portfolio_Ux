@@ -29,16 +29,14 @@
   will-change: auto;
 }
 
-/* Revelation de lignes de texte : le JS enveloppe chaque ligne. */
+/* Revelation de lignes de texte : le JS enveloppe chaque ligne.
+ *
+ * Le CSS se contente de masquer le debordement. Il ne pose NI transform
+ * NI transition : sinon la transition CSS et la timeline se disputent la
+ * meme propriete et la ligne n'arrive jamais a destination. Un seul
+ * proprietaire par propriete. Sans JS, la ligne est simplement en place. */
 .line { display: block; overflow: hidden; }
-.line > span {
-  display: block;
-  transform: translate3d(0, 100%, 0);
-  transition: transform var(--t-scene) var(--e-out);
-  transition-delay: var(--line-delay, 0ms);
-}
-.is-in .line > span,
-.line.is-in > span { transform: none; }
+.line > span { display: block; }
 
 /* Echelonnement : le JS pose --i sur chaque enfant. */
 [data-stagger] > * { --reveal-delay: calc(var(--i, 0) * var(--stagger-step, 70ms)); }

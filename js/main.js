@@ -12,13 +12,12 @@ import { initScroll, initNavState } from './lib/scroll.js';
 
 import theme from './sections/theme.js';
 import boot  from './sections/boot.js';
+import hero  from './sections/hero.js';
 import nav   from './sections/nav.js';
-import proof from './sections/proof.js';
-import work  from './sections/work.js';
-import about from './sections/about.js';
 
 /** Les sections, dans l'ordre d'apparition a l'ecran. */
-const SECTIONS = [theme, boot, nav, proof, work, about];
+// hero avant boot : la cinematique lit la mise en place de l'eventail.
+const SECTIONS = [theme, nav, hero, boot];
 
 async function start() {
   document.documentElement.classList.add('js');

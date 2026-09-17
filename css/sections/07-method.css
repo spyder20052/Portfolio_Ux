@@ -1,8 +1,0 @@
-/* 07 — METHODE
- * Une vraie sequence : l'ordre porte l'information, donc les
- * numeros sont legitimes ici et nulle part ailleurs.            */
-.method__steps { display: grid; gap: var(--sp-6); margin-top: var(--sp-7); counter-reset: step; }
-.method__step { display: grid; grid-template-columns: auto 1fr; gap: var(--sp-5); align-items: start; padding-block: var(--sp-5); border-top: var(--stroke) solid var(--line); }
-.method__step::before { counter-increment: step; content: counter(step, decimal-leading-zero); font-family: var(--font-mono); font-size: var(--step--1); color: var(--fg-faint); }
-.method__title { font-size: var(--step-2); }
-.method__body { max-width: var(--measure); color: var(--fg-muted); margin-top: var(--sp-3); }

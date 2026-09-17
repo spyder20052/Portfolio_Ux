@@ -1,6 +1,0 @@
-/* 11 — FOOTER, fermeture du site
- * Derniere image de marque, puis les mentions.                  */
-.footer { padding-block: var(--sp-7) var(--sp-6); border-top: var(--stroke) solid var(--line); }
-.footer__mark { font-family: var(--font-display); font-size: var(--step-7); line-height: 0.85; letter-spacing: var(--ls-display); text-align: center; margin-bottom: var(--sp-7); user-select: none; }
-.footer__bar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-4); font-size: var(--step--1); color: var(--fg-muted); }
-.footer__links { display: flex; flex-wrap: wrap; gap: var(--sp-5); }
