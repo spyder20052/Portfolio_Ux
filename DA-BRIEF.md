@@ -51,6 +51,7 @@ de police. A auto-heberger avant mise en ligne.
 
 | # | Bloc | Etat |
 |---|---|---|
+| 02 | Le ciel | **fait** — le fond de la scene |
 | 01 | Navigation | marque, theme, action ; l'action ne parait qu'une fois le hero passe |
 | 02 | Hero | **fait** |
 | 03 et suivants | a construire | un par un |
@@ -108,6 +109,37 @@ recouvre un mot, le flux ne se fige pas sous la main, rien ne bouge en mouvement
 reduit — la scene n'existe alors pas et la section tient en un ecran — et sans
 JavaScript la page est une phrase et une action.
 
+## 02 — Le ciel
+
+Le travail flotte dans un ciel. De jour, des nuages traversent lentement et
+une volee d'oiseaux passe de temps en temps ; de nuit, un champ d'etoiles, des
+etoiles qui respirent et des etoiles filantes.
+
+Une seule regle tient tout : **le ciel reste sous le seuil d'attention**. Aucun
+de ses elements ne depasse quelques pour cent de contraste avec le fond. Il
+porte la scene, il ne la dispute jamais.
+
+| Geste | Effet |
+|---|---|
+| approcher la main d'un oiseau | il s'ecarte, d'autant plus vite qu'elle est proche, et la volee suit |
+| cliquer dans le vide, de jour | la volee se disperse |
+| cliquer dans le vide, de nuit | une etoile filante part de la ou l'on a clique |
+| defiler | le ciel recule pendant que le travail avance : deux plans |
+| bouton pause | arrete le ciel avec le reste |
+
+Les matieres sont **originales** et generees pour ce site : trois nuages et une
+tuile d'etoiles qui se repete sans couture (`assets/hero/ciel-*.webp`, 77 ko en
+tout). Les oiseaux sont deux arcs de SVG, jamais un dessin.
+
+**Ce qui n'arrive jamais :** le ciel ne prend pas le pointeur, il ne touche pas
+au contraste du texte, il ne bouge pas en mouvement reduit, et sans JavaScript
+il n'existe pas.
+
+Une lecon, mesuree : le fond du ciel (couleur, etoiles, degrade) tient dans
+**un seul calque opaque**. En couches transparentes separees, il coutait trente
+images par seconde au defilement — le navigateur devant melanger deux images
+plein ecran a chaque image.
+
 ## Regles actees
 
 - Aucun push, aucun deploiement sans demande explicite.
@@ -121,5 +153,5 @@ Papier et encre ; 320, 360, 375, 390, 768, 1024, 1366, 1440, 1920, 2560 ;
 hauteurs courtes de telephone (553, 664) et de portable (610, 657) ; tactile ;
 clavier ; mouvement reduit ; sans JavaScript. Aucune erreur console, aucun
 debordement lateral, aucune carte sur un mot, 120 images par seconde sans image
-longue, y compris a la fin de la scene avec vingt-cinq cartes a l'ecran. Build
-de production reussi.
+longue, y compris a la fin de la scene avec vingt-cinq cartes a l'ecran et le
+ciel en marche. Build de production reussi.

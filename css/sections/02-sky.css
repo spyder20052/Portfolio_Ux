@@ -1,0 +1,174 @@
+/* ══════════════════════════════════════════════════════════════════
+ * 02 — LE CIEL
+ *
+ * Le fond de la scene : le travail flotte dans un ciel. De jour des
+ * nuages passent et des oiseaux traversent ; de nuit un champ d'etoiles
+ * et des etoiles filantes.
+ *
+ * Une seule regle tient tout ce fichier : le ciel reste SOUS le seuil
+ * d'attention. Il porte la scene, il ne la dispute jamais. Aucun de ses
+ * elements ne depasse quelques pour cent de contraste avec le fond, et
+ * tout s'arrete avec le bouton pause du hero.
+ * ══════════════════════════════════════════════════════════════════ */
+
+.sky {
+  position: absolute;
+  inset: -12% -6%;          /* du large : le ciel deborde, on ne voit jamais son bord */
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;     /* le ciel ne prend jamais le pointeur */
+  /* Le ciel se deplace au defilement : on le promeut une fois pour
+     toutes plutot que de le repeindre a chaque image. */
+  will-change: transform;
+  /* Le script lit --sky-mode pour savoir quoi faire passer : des
+     oiseaux, ou des etoiles filantes. */
+  --sky-mode: day;
+  --cloud-a: 1;
+  --star-a: 0;
+}
+:root[data-theme="dark"] .sky {
+  --sky-mode: night;
+  --cloud-a: 0.07;
+  --star-a: 1;
+  --sky-stars: url("/assets/hero/ciel-etoiles.webp");
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sky {
+    --sky-mode: night;
+    --cloud-a: 0.07;
+    --star-a: 1;
+    --sky-stars: url("/assets/hero/ciel-etoiles.webp");
+  }
+}
+
+/* ── Le fond ──────────────────────────────────────────────────────
+ * Un seul calque, et il est OPAQUE : la couleur de la page, le champ
+ * d'etoiles la nuit, et par-dessus un degrade a peine marque, plus
+ * dense en haut — sans lui, un nuage blanc sur du papier blanc n'a rien
+ * contre quoi se detacher.
+ *
+ * Tout tient dans ce calque pour une raison mesuree : en couches
+ * transparentes separees, ce fond coutait trente images par seconde au
+ * defilement, le navigateur devant melanger deux images plein ecran a
+ * chaque image. Un calque opaque ne se melange a rien.               */
+.sky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(to bottom,
+      color-mix(in srgb, var(--fg) 5%, transparent),
+      color-mix(in srgb, var(--fg) 1%, transparent) 46%,
+      transparent 72%),
+    var(--sky-stars, none);
+  background-repeat: no-repeat, repeat;
+  background-size: auto, 600px;
+}
+
+/* ── Les nuages ───────────────────────────────────────────────────
+ * Des bandes tres douces qui traversent lentement. De nuit il en reste
+ * un souffle, juste assez pour que le ciel garde une profondeur.     */
+.sky__cloud {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: var(--y);
+  inset-inline-start: 0;
+  width: var(--w);
+  opacity: calc(var(--cloud-a) * var(--a));
+  will-change: transform;
+  animation: cloud-pass var(--d) linear var(--delay) infinite;
+  transition: opacity 0.7s var(--e-out);
+}
+@keyframes cloud-pass {
+  from { transform: translate3d(-40vw, 0, 0); }
+  to   { transform: translate3d(112vw, 0, 0); }
+}
+
+/* Quelques etoiles qui respirent : un ciel fixe est un papier peint. */
+.sky__twinkle {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: var(--y);
+  inset-inline-start: var(--x);
+  width: var(--s);
+  aspect-ratio: 1;
+  border-radius: var(--r-full);
+  background: radial-gradient(circle, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0) 68%);
+  opacity: 0;
+  animation: twinkle var(--d) ease-in-out var(--delay) infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.7); }
+  50%      { opacity: var(--star-a); transform: scale(1); }
+}
+
+/* ── Les etoiles filantes ─────────────────────────────────────────
+ * Elles passent seules, et un clic dans le vide en fait venir une :
+ * c'est la seule chose du site qui repond a un clic sur rien.        */
+.sky__shoot {
+  position: absolute;
+  z-index: 4;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: var(--len, 150px);
+  height: 1.5px;
+  border-radius: var(--r-full);
+  background: linear-gradient(90deg, rgb(255 255 255 / 0), rgb(255 255 255 / 0.85));
+  opacity: 0;
+}
+.sky__shoot::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: -1px;
+  inset-block-start: 50%;
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: var(--r-full);
+  background: #fff;
+  translate: 0 -50%;
+  box-shadow: 0 0 7px 1.5px rgb(255 255 255 / 0.6);
+}
+
+/* ── Les oiseaux ──────────────────────────────────────────────────
+ * Des silhouettes lointaines, jamais un dessin. Elles traversent de
+ * temps en temps, et s'ecartent de la main qui approche.             */
+.sky__bird {
+  position: absolute;
+  z-index: 5;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 34px;
+  height: 18px;
+  overflow: visible;
+  color: var(--fg);
+  opacity: 0.42;
+  will-change: transform;
+}
+.sky__bird path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+  animation: flap var(--flap, 0.5s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+.sky__bird path + path { transform-origin: 0 100%; }
+@keyframes flap {
+  from { transform: rotate(-16deg) scaleY(1); }
+  to   { transform: rotate(20deg) scaleY(0.72); }
+}
+
+/* ── Arrets ───────────────────────────────────────────────────────
+ * Le bouton pause du hero arrete le ciel avec le reste : un seul
+ * controle pour tout ce qui bouge sur la page.                       */
+html[data-paused] .sky * { animation-play-state: paused; }
+
+/* Mouvement reduit : le ciel reste, il ne bouge plus. Ni oiseau, ni
+   etoile filante — le script ne les fabrique meme pas. */
+@media (prefers-reduced-motion: reduce) {
+  .sky * { animation: none !important; }
+  .sky__twinkle { opacity: calc(var(--star-a) * 0.7); }
+}

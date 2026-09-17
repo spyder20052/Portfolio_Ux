@@ -10,4 +10,5 @@
 @import "./components.css";
 
 @import "./sections/01-nav.css";
+@import "./sections/02-sky.css";
 @import "./sections/02-hero.css";

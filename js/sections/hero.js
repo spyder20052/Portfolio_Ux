@@ -471,9 +471,12 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     if (p) state.boost = 0;
     holdTarget = p ? 0 : 1;
     pauseBtn.toggleAttribute('data-paused', p);
+    // Un seul controle pour tout ce qui bouge sur la page : les chaines,
+    // la forme du titre, et le ciel, qui lit cet attribut.
+    html.toggleAttribute('data-paused', p);
     pauseBtn.setAttribute('aria-label', p
-      ? 'Reprendre le défilement des réalisations'
-      : 'Mettre en pause le défilement des réalisations');
+      ? 'Reprendre les animations de la page'
+      : 'Mettre en pause les animations de la page');
     try { localStorage.setItem(PAUSE_KEY, p ? '1' : '0'); } catch {}
     loopMoving(!p && !env.reduced);   // la pause arrete aussi la boucle
     wake();
