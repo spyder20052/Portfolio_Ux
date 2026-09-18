@@ -97,6 +97,11 @@ scene ne fait que suivre la position de la page.
 
 ### La forme, et ce qu'elle veut
 
+**Elle a un caractere.** Approchee doucement, elle vient voir : elle se colle a
+la paroi du cote du curseur. Approchee brusquement, elle detale a l'oppose.
+C'est la seule chose du site qui reagisse a la maniere dont on la traite, et
+c'est ce qui donne envie de rester dessus.
+
 La pastille posee dans la phrase n'est pas une image : c'est une **matiere
 vivante**, quatre noyaux fondus les uns dans les autres qui rebondissent contre
 ses parois. Elle est enfermee, et chaque choc se voit — la pastille est poussee,
@@ -110,9 +115,12 @@ Le defilement du hero raconte son evasion, et rien d'autre :
 |---|---|
 | 0 % | elle circule et cogne doucement : on sent qu'elle est tenue. Une invitation dit qui la libere |
 | 0 → 48 % | la phrase s'eloigne, la lutte s'intensifie, la paroi chauffe et s'eclaire |
-| 48 % | **la paroi cede** : un eclat de lumiere, la cage part en vingt-deux morceaux dans toutes les directions, toute la scene encaisse la secousse |
-| 48 → 84 % | la matiere, libre, quitte la pastille et gonfle : c'est elle qu'on voit gagner du terrain |
-| 56 → 97 % | sa couleur prend tout le fond, derriere les realisations |
+| 52 % | **la paroi cede.** On ne montre pas l'explosion : la scene tremble de plus en plus fort, un eclat de lumiere emporte le detail, et la couleur est partout ensuite. Le souvenir qu'on en garde est plus net que ce qu'on aurait pu dessiner |
+| 52 → 66 % | sa couleur prend tout le fond, derriere les realisations |
+
+Au bout, les deux chaines sont devenues **deux arcs en perspective** : les
+cartes se tournent selon leur place sur la courbe, comme un cylindre vu de
+l'interieur.
 
 La scene dure **pres de deux hauteurs d'ecran** : il faut le temps de voir la
 matiere se debattre avant qu'elle ne cede.

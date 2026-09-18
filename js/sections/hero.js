@@ -94,13 +94,16 @@ function shape(corner, A, B, W, H, D) {
  * pour que le passage de l'une a l'autre ne retourne jamais le flux.
  */
 function band(corner, W, H) {
-  const y = corner === 'top' ? 0.38 : 0.62;
-  const w = corner === 'top' ? -0.1 : 0.1;
+  // Un arc, pas une ligne : les deux bandes se creusent en sens
+  // contraire et forment une lentille. Avec la rotation des cartes le
+  // long de la courbe, on lit un cylindre vu de l'interieur.
+  const y = corner === 'top' ? 0.28 : 0.74;
+  const creux = corner === 'top' ? 0.1 : -0.1;
   return [
-    { x: -0.26 * W, y: (y + w * 0.5) * H },
-    { x:  0.24 * W, y: (y - w) * H },
-    { x:  0.74 * W, y: (y + w) * H },
-    { x:  1.26 * W, y: (y - w * 0.5) * H },
+    { x: -0.3 * W, y: (y - creux) * H },
+    { x:  0.2 * W, y: (y + creux * 1.15) * H },
+    { x:  0.8 * W, y: (y + creux * 1.15) * H },
+    { x:  1.3 * W, y: (y - creux) * H },
   ];
 }
 const lerpCtrl = (a, b, t) => a.map((p, i) => ({ x: p.x + (b[i].x - p.x) * t, y: p.y + (b[i].y - p.y) * t }));
@@ -208,6 +211,7 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     tap: null,         // la carte touchee au doigt
     tapUntil: 0,
     px: 0, py: 0,      // le curseur, en coordonnees de la fenetre
+    pv: 0,             // sa vitesse, en pixels par seconde
     pointer: false,
   };
 
@@ -412,9 +416,16 @@ export default defineSection('hero', '[data-hero]', (hero) => {
       // Vitesse : etirement le long de la trajectoire.
       const sx = 1 + stretch * 0.2, sy = 1 - stretch * 0.08;
 
+      // En bande, les cartes se tournent selon leur place sur l'arc :
+      // celles des bords nous font face de biais. C'est ce qui donne le
+      // relief du carrousel, sans aucune image de plus.
+      const ry = chain.q > 0.001
+        ? (-chain.q * clamp((pt.x - W / 2) / (W / 2), -1, 1) * 30).toFixed(2)
+        : 0;
       card.x = pt.x; card.y = pt.y; card.sc = sc; card.u = u;
       card.el.style.transform =
-        `translate3d(${pt.x.toFixed(1)}px,${pt.y.toFixed(1)}px,0) scale(${sc.toFixed(3)}) ` +
+        `translate3d(${pt.x.toFixed(1)}px,${pt.y.toFixed(1)}px,0) perspective(1100px) ` +
+        `rotateY(${ry}deg) scale(${sc.toFixed(3)}) ` +
         `rotate(${pt.a.toFixed(4)}rad) scale(${sx.toFixed(3)},${sy.toFixed(3)}) ` +
         `rotate(${(r - pt.a).toFixed(4)}rad) translate(-50%,-50%)`;
       card.el.style.opacity = op.toFixed(3);
@@ -461,12 +472,36 @@ export default defineSection('hero', '[data-hero]', (hero) => {
   // s'amortissent toutes seules.
   const shove = { x: 0, y: 0, bulge: 0 };
 
-  function stir(dt, agit) {
-    // Une fois la paroi cedee, la matiere a disparu dans l'eclair :
-    // il n'y a plus rien a agiter.
-    if (escaped) return;
+  function stir(dt, agit) {   // agit est reassigne quand la main approche
+    // Une fois la paroi cedee, la matiere a disparu dans l'eclair ; en
+    // pause, elle s'arrete net.
+    if (escaped || state.hold < 0.02) return;
+    /* Elle sent la main. Approchee doucement, elle vient voir : elle se
+     * colle a la paroi du cote du curseur. Approchee brusquement, elle
+     * detale a l'oppose. C'est la seule chose du site qui ait un
+     * caractere — et c'est ce qui donne envie de rester dessus. */
+    if (state.pointer && !env.reduced) {
+      const pr = pill.getBoundingClientRect();
+      const dcx = state.px - (pr.left + pr.width / 2);
+      const dcy = state.py - (pr.top + pr.height / 2);
+      const proche = 1 - clamp(Math.hypot(dcx, dcy) / (pr.width * 1.7), 0, 1);
+      if (proche > 0.01) {
+        // Le curseur, ramene dans le repere du dessin.
+        const cxv = CAGE.x0 + ((state.px - pr.left) / pr.width) * (CAGE.x1 - CAGE.x0);
+        const cyv = CAGE.y0 + ((state.py - pr.top) / pr.height) * (CAGE.y1 - CAGE.y0);
+        const peur = smooth(340, 1000, state.pv);
+        const sens = 1 - 2 * peur;                 // + : elle vient ; − : elle fuit
+        const force = proche * (44 + peur * 250);
+        for (const b of blobs) {
+          const dx = cxv - b.x, dy = cyv - b.y, d = Math.hypot(dx, dy) || 1;
+          b.vx += (dx / d) * sens * force * dt;
+          b.vy += (dy / d) * sens * force * dt;
+        }
+        // Et elle s'anime : une presence la reveille.
+        agit = Math.max(agit, proche * 0.3 + peur * proche * 0.5);
+      }
+    }
     const speed = (1 + agit * 8) * state.hold;
-    if (speed < 0.02) return;   // en pause, la matiere s'arrete net
     // Le centre de la matiere : chaque noyau y est rappele, sinon ce
     // sont quatre billes qui se promenent au lieu d'une seule masse.
     let mx = 0, my = 0;
@@ -570,8 +605,16 @@ export default defineSection('hero', '[data-hero]', (hero) => {
   };
 
   /* ── Le curseur ────────────────────────────────────────────────── */
+  let lastMove = 0;
   const onPointerMove = (e) => {
     if (e.pointerType && e.pointerType !== 'mouse') return;
+    const now = performance.now();
+    const dt = lastMove ? Math.max(0.008, (now - lastMove) / 1000) : 0.016;
+    lastMove = now;
+    // La vitesse de la main, lissee : c'est elle qui dit a la matiere
+    // s'il faut s'approcher ou fuir.
+    const vx = (e.clientX - state.px) / dt, vy = (e.clientY - state.py) / dt;
+    state.pv += (Math.hypot(vx, vy) - state.pv) * 0.4;
     state.px = e.clientX; state.py = e.clientY;
     state.pointer = true;
     wake();
@@ -662,7 +705,7 @@ export default defineSection('hero', '[data-hero]', (hero) => {
       content.style.setProperty('--out', (1 - fade).toFixed(3));
       content.style.transform = `translate3d(0,${(-p * 6).toFixed(2)}vh,0) scale(${(1 - p * 0.04).toFixed(3)})`;
       cta.style.visibility = fade < 0.02 ? 'hidden' : '';
-      layer.style.transform = `scale(${(1 + smooth(0.3, 1, p) * 0.2).toFixed(3)})`;
+      layer.style.transform = `scale(${(1 + smooth(0.3, 1, p) * 0.45).toFixed(3)})`;
       // L'action du hero n'est plus lisible : celle de la barre reprend.
       const gone = fade < 0.5;
       if (gone !== ctaGone) { ctaGone = gone; html.toggleAttribute('data-cta-gone', gone); }
