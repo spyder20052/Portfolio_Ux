@@ -51,7 +51,7 @@ de police. A auto-heberger avant mise en ligne.
 
 | # | Bloc | Etat |
 |---|---|---|
-| — | Chargement | **fait** — aucune cage ne lui va |
+| — | Chargement | **fait** — la matiere libre, en attendant les polices |
 | 00 | Ouverture | **fait** — le visiteur entoure l'idee |
 | 01 | Navigation | **fait** — sans barre : deux marques dont l'encre suit le sol |
 | 02 | Hero | **fait** |
@@ -97,27 +97,22 @@ Elle ne se joue **qu'une fois par visite**, jamais en mouvement reduit, et se
 passe par le bouton, par Echap, ou toute seule au bout de vingt-deux secondes.
 Sans JavaScript, elle n'existe pas : la page commence au hero.
 
-## Le chargement — aucune cage ne lui va
+## Le chargement
 
-Il ne compte pas, il raconte. Un contour pointille se trace autour de la
-matiere : **un carre**. Elle y est aspiree, elle le remplit, elle force — et
-elle gicle par un cote. Le carre s'effondre. **Un triangle** se trace : elle se
-tasse dans le bas, essaie de grimper vers la pointe, glisse et s'echappe par
-l'angle. **Une fente** : elle s'y etire en colonne et jaillit par le haut.
-Chaque essai est plus court que le precedent.
+Il parait avant tout le reste, en ligne dans la page, et montre deja la
+matiere — **libre**, jamais en capsule : la capsule est la fin de l'histoire,
+et c'est le visiteur qui la dessine. Un trait fin dessous dit que ca travaille.
 
-**Jamais de cercle.** C'est la reponse, et c'est au visiteur de la trouver —
-trente secondes plus tard, c'est exactement ce qu'il dessinera. Le chargement
-pose le probleme ; l'ouverture le resout. La capsule, elle, n'apparait qu'a la
-toute fin : elle est ce que le visiteur a fabrique.
+Il s'efface quand les polices sont pretes, jamais avant sept cents
+millisecondes (un ecran qui clignote est pire qu'un ecran qui pose) et jamais
+au-dela de deux secondes et demie. Sans JavaScript, il se leve seul au bout de
+trois secondes et demie : rien ne doit pouvoir enfermer la page.
 
-Cote technique : en ligne dans la page, un SVG de 120 unites, un filtre de
-fusion et deux animations CSS — rien a telecharger, rien a executer. Il
-s'efface quand les polices sont pretes, jamais avant **1,2 s** (le temps de
-voir deux cages echouer) et jamais au-dela de deux secondes et demie. Sans
-JavaScript, il se leve seul au bout de trois secondes et demie : rien ne doit
-pouvoir enfermer la page. En mouvement reduit, il n'y a plus de poursuite :
-la matiere est posee la, et c'est tout.
+> Une version « aucune cage ne lui va » — des contours geometriques qui se
+> tracaient autour de la matiere — a ete construite puis **rejetee** : des fils
+> de fer gris lisent comme une demo de geometrie, pas comme cette DA. L'idee
+> narrative n'etait pas en cause, son vocabulaire visuel l'etait. Elle reste
+> dans l'historique au commit `cf63e0f`.
 
 ## 01 — La navigation, sans barre
 

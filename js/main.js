@@ -37,7 +37,7 @@ function fermeLeChargement() {
   const html = document.documentElement;
   if (!html || html.dataset.charge === 'parti') return;
 
-  const reste = 1200 - performance.now();   // performance.now() part de la navigation
+  const reste = 700 - performance.now();   // performance.now() part de la navigation
   if (reste > 0) { setTimeout(fermeLeChargement, reste); return; }
 
   html.dataset.charge = 'parti';
