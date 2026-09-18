@@ -81,7 +81,10 @@ function shape(corner, A, B, W, H, D) {
     { u: -D,       v: B * 1.1 },
   ];
   if (corner === 'top') return local.map((p) => ({ x: W - p.u, y: p.v }));
-  return local.slice().reverse().map((p) => ({ x: p.u, y: H - p.v }));
+  // La courbe du bas est remontee : posee au ras du bord, elle donnait
+  // l'impression que les cartes tombaient de la page.
+  const lift = H * 0.08;
+  return local.slice().reverse().map((p) => ({ x: p.u, y: H - p.v - lift }));
 }
 
 /**
@@ -268,7 +271,11 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     // L'onde se mesure sur la pastille OUVERTE, pas au repos : sinon
     // elle est plus courte que ce qu'il faut degager et la forme
     // recouvre encore les mots qu'elle vient de pousser.
-    const reach = ((pr.r - pr.l) * open / 2) * 1.25;
+    // Large exprès : la pastille grandit de deux fois et demie en meme
+    // temps, donc elle reprend la place liberee. Pour que l'ecartement
+    // se voie, il faut projeter les mots bien au-dela du strict
+    // necessaire.
+    const reach = ((pr.r - pr.l) * open / 2) * 1.42;
     const items = [];
     for (const el of [...words, lead, cta]) {
       const r = rel(el, sr);
@@ -455,19 +462,9 @@ export default defineSection('hero', '[data-hero]', (hero) => {
   const shove = { x: 0, y: 0, bulge: 0 };
 
   function stir(dt, agit) {
-    if (escaped) {
-      // Sortie : chaque noyau part dans sa direction et ne revient pas.
-      for (const b of blobs) {
-        // Ils s'ecartent a peine : c'est leur taille qui gagne du
-        // terrain. Trop ecartes, ils cessent de fusionner et l'on voit
-        // quatre cercles au lieu d'une matiere.
-        b.x = VB.w / 2 + b.dx * spread * 115;
-        b.y = VB.h / 2 + b.dy * spread * 115;
-        b.el.setAttribute('cx', b.x.toFixed(1));
-        b.el.setAttribute('cy', b.y.toFixed(1));
-      }
-      return;
-    }
+    // Une fois la paroi cedee, la matiere a disparu dans l'eclair :
+    // il n'y a plus rien a agiter.
+    if (escaped) return;
     const speed = (1 + agit * 8) * state.hold;
     if (speed < 0.02) return;   // en pause, la matiere s'arrete net
     // Le centre de la matiere : chaque noyau y est rappele, sinon ce
@@ -549,7 +546,7 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     const y = window.scrollY;
     impulse(y - lastY);
     lastY = y;
-    wake();   // la scene avance meme en pause
+    wake();                 // la scene avance meme en pause
   };
   // Quand la page ne peut plus defiler (en bas de la scene, ou trop
   // courte), la molette et le doigt donnent quand meme l'elan.
@@ -601,62 +598,26 @@ export default defineSection('hero', '[data-hero]', (hero) => {
   /* ── Boucle ────────────────────────────────────────────────────── */
   let raf = 0, last = 0, running = false, onScreen = true, isReady = false;
   let ctaGone = false, sceneOn = false, escaped = false, lastAgit = -1, flash = null;
+  let tremor = 0, shaking = false;
 
-  const shards = [];
-  let spread = 0, shakeNow = 0;
+  let shakeNow = 0;
 
-  /** La cage part en morceaux, chacun dans sa direction. */
-  function shatter(r, sr) {
-    const cx = r.left + r.width / 2 - sr.left, cy = r.top + r.height / 2 - sr.top;
-    for (let i = 0; i < 22; i++) {
-      const a = (i / 22) * Math.PI * 2 + (Math.random() - 0.5) * 0.22;
-      const el = document.createElement('span');
-      el.className = 'shard';
-      const L = 9 + Math.random() * 26;
-      el.style.cssText = `left:${(cx + Math.cos(a) * (r.width / 2 - 5)).toFixed(1)}px;`
-        + `top:${(cy + Math.sin(a) * (r.height / 2 - 3)).toFixed(1)}px;`
-        + `width:${L.toFixed(1)}px;height:${(2.2 + Math.random() * 1.8).toFixed(1)}px;`;
-      stage.appendChild(el);
-      shards.push(el);
-      const d = 160 + Math.random() * 420;
-      el.animate([
-        { transform: `translate(-50%,-50%) rotate(${a.toFixed(3)}rad)`, opacity: 0.85 },
-        { transform: `translate(calc(-50% + ${(Math.cos(a) * d).toFixed(0)}px), calc(-50% + ${(Math.sin(a) * d).toFixed(0)}px)) rotate(${(a + (Math.random() - 0.5) * 6).toFixed(2)}rad)`, opacity: 0 },
-      ], { duration: 780 + Math.random() * 620, easing: 'cubic-bezier(.12,.82,.3,1)', fill: 'forwards' });
-    }
-  }
+  /** Tout se referme : la matiere n'est jamais sortie. */
+  function reenferme() { escaped = false; }
 
-  /** La matiere rentre dans sa cage : tout se referme, sans trace. */
-  function reenferme() {
-    escaped = false;
-    gooSvg.classList.remove('goo--libre');
-    gooSvg.removeAttribute('style');
-    pillBox.prepend(gooSvg);
-    for (const el of shards) el.remove();
-    shards.length = 0;
-  }
-
-  /** La paroi cede : d'ou la matiere sort, l'eclair, et l'onde de choc. */
+  /**
+   * La paroi cede. On ne montre pas l'explosion : on la fait sentir.
+   * La scene tremble de plus en plus fort avant, un eclair emporte le
+   * detail, et la couleur est partout apres. Le souvenir qu'on en garde
+   * est plus fort que ce qu'on aurait pu dessiner.
+   */
   function breakOut(sr) {
     escaped = true;
     const r = pill.getBoundingClientRect();
-    const cx = r.left + r.width / 2 - sr.left, cy = r.top + r.height / 2 - sr.top;
-    const ex = `${(cx / sr.width * 100).toFixed(1)}%`;
-    const ey = `${(cy / sr.height * 100).toFixed(1)}%`;
+    const ex = `${((r.left + r.width / 2 - sr.left) / sr.width * 100).toFixed(1)}%`;
+    const ey = `${((r.top + r.height / 2 - sr.top) / sr.height * 100).toFixed(1)}%`;
     escape.style.setProperty('--ex', ex);
     escape.style.setProperty('--ey', ey);
-    // La matiere quitte la cage pour le fond de la scene, a la place
-    // exacte qu'elle occupait. La nappe passera par-dessus : elle n'a
-    // donc jamais besoin de s'effacer.
-    gooSvg.classList.add('goo--libre');
-    gooSvg.style.left = `${cx.toFixed(1)}px`;
-    gooSvg.style.top = `${cy.toFixed(1)}px`;
-    gooSvg.style.width = `${(r.width * 9).toFixed(0)}px`;
-    gooSvg.style.height = `${(r.height * 9).toFixed(0)}px`;
-    gooSvg.style.translate = '-50% -50%';
-    stage.insertBefore(gooSvg, escape);
-    shatter(r, sr);
-    shakeNow = 1;
     if (!flash) {
       flash = document.createElement('div');
       flash.className = 'flash';
@@ -664,16 +625,9 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     }
     flash.style.setProperty('--ex', ex);
     flash.style.setProperty('--ey', ey);
-    // Un seul eclair, bref et sans repetition : une lumiere, pas un
-    // clignotement.
-    flash.animate([{ opacity: 0 }, { opacity: 0.9, offset: 0.1 }, { opacity: 0 }],
-      { duration: 460, easing: 'ease-out' });
-    // L'anneau quitte la pastille en onde de choc.
-    burst.animate([
-      { opacity: 0.8, transform: 'scale(1)' },
-      { opacity: 0.32, transform: 'scale(2.4)', offset: 0.34 },
-      { opacity: 0, transform: 'scale(4.2)' },
-    ], { duration: 760, easing: 'cubic-bezier(.16,1,.3,1)' });
+    flash.animate([{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 0 }],
+      { duration: 540, easing: 'ease-out' });
+    shakeNow = 1;
   }
 
   function render(now) {
@@ -690,51 +644,52 @@ export default defineSection('hero', '[data-hero]', (hero) => {
 
     if (state.tap && now > state.tapUntil) { state.tap = null; setNear(null); }
 
-    // La scene, en quatre temps, et longue exprès : on doit avoir le
-    // temps de voir la matiere se debattre avant qu'elle ne cede.
-    //   0 -> 46 %   la lutte monte, la phrase s'eloigne
-    //   50 %        la paroi cede : eclair, eclats, secousse
-    //   50 -> 76 %  la matiere s'etale
-    //   54 -> 94 %  sa couleur prend tout le fond
-    const agit = env.reduced ? 0 : Math.max(smooth(0.04, 0.46, p), cueHover ? 0.42 : 0);
+    // La scene, en quatre temps :
+    //   0 -> 44 %   la lutte monte, la phrase s'eloigne
+    //   38 -> 52 %  toute la scene se met a trembler, de plus en plus fort
+    //   52 %        l'eclair : la paroi a cede, on ne voit pas comment
+    //   52 -> 64 %  la couleur est partout
+    const agit = env.reduced ? 0 : smooth(0.04, 0.5, p);
     if (!env.reduced && (p > 0 || sceneOn || escaped)) {
       sceneOn = p > 0;
-      const fade = 1 - smooth(0.22, 0.48, p);
-      spread = smooth(0.48, 0.84, p);
-      const flood = smooth(0.56, 0.97, p);
+      const fade = 1 - smooth(0.2, 0.46, p);
+      const rupture = smooth(0.52, 0.56, p);
+      const flood = smooth(0.53, 0.66, p);
+      // Elle monte, culmine a la rupture, et retombe : une secousse qui
+      // dure est une panne, pas un evenement.
+      tremor = smooth(0.36, 0.52, p) * (1 - smooth(0.52, 0.6, p));
 
       content.style.setProperty('--out', (1 - fade).toFixed(3));
       content.style.transform = `translate3d(0,${(-p * 6).toFixed(2)}vh,0) scale(${(1 - p * 0.04).toFixed(3)})`;
       cta.style.visibility = fade < 0.02 ? 'hidden' : '';
       layer.style.transform = `scale(${(1 + smooth(0.3, 1, p) * 0.2).toFixed(3)})`;
-      cue.style.setProperty('--gone', Math.min(1, p * 24).toFixed(2));
       // L'action du hero n'est plus lisible : celle de la barre reprend.
       const gone = fade < 0.5;
       if (gone !== ctaGone) { ctaGone = gone; html.toggleAttribute('data-cta-gone', gone); }
 
-      // La rupture, et son exact inverse quand on remonte.
-      if (spread > 0.001 && !escaped) breakOut(sr);
-      else if (spread <= 0.001 && escaped) reenferme();
+      if (rupture > 0.001 && !escaped) breakOut(sr);
+      else if (rupture <= 0.001 && escaped) reenferme();
 
-      // Les noyaux grossissent en s'ecartant : c'est la matiere elle-meme
-      // que l'on voit gagner du terrain, pas un fondu.
-      for (const b of blobs) b.el.setAttribute('r', (b.r0 * (1 + spread * 9)).toFixed(1));
-      pill.style.opacity = (1 - smooth(0.49, 0.6, p)).toFixed(3);
-      escape.style.setProperty('--esc', smooth(0.55, 0.68, p).toFixed(3));
-      escape.style.setProperty('--er', `${(escaped ? 10 + flood * 148 : 0).toFixed(1)}%`);
+      // La cage et ce qu'elle tenait disparaissent dans l'eclair.
+      pill.style.opacity = (1 - smooth(0.51, 0.56, p)).toFixed(3);
+      escape.style.setProperty('--esc', smooth(0.52, 0.58, p).toFixed(3));
+      escape.style.setProperty('--er', `${(escaped ? 12 + flood * 150 : 0).toFixed(1)}%`);
     }
 
-    // La secousse de la rupture : toute la scene encaisse, puis se
-    // calme. Jamais en mouvement reduit.
-    if (shakeNow > 0.002) {
-      shakeNow *= Math.exp(-dt / 0.17);
-      const amp = shakeNow * 12;
-      stage.style.setProperty('--shake-x', `${((Math.random() - 0.5) * amp).toFixed(2)}px`);
-      stage.style.setProperty('--shake-y', `${((Math.random() - 0.5) * amp).toFixed(2)}px`);
-    } else if (shakeNow) {
-      shakeNow = 0;
-      stage.style.setProperty('--shake-x', '0px');
-      stage.style.setProperty('--shake-y', '0px');
+    // Le tremblement : il monte avec la lutte, et la rupture lui donne
+    // un dernier coup. C'est lui qui raconte l'explosion, pas le dessin.
+    if (!env.reduced) {
+      shakeNow *= Math.exp(-dt / 0.19);
+      const amp = tremor * 15 + shakeNow * 16;
+      if (amp > 0.05) {
+        stage.style.setProperty('--shake-x', `${((Math.random() - 0.5) * amp).toFixed(2)}px`);
+        stage.style.setProperty('--shake-y', `${((Math.random() - 0.5) * amp * 0.72).toFixed(2)}px`);
+        shaking = true;
+      } else if (shaking) {
+        shaking = false;
+        stage.style.setProperty('--shake-x', '0px');
+        stage.style.setProperty('--shake-y', '0px');
+      }
     }
 
     if (!env.reduced) {
@@ -832,24 +787,6 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     clearTimeout(pillTimer);
     pillTimer = setTimeout(closePill, 2600);
   });
-
-  /* ── L'invitation ──────────────────────────────────────────────
-   * C'est le visiteur qui libere la matiere. La survoler l'agite deja :
-   * elle entend qu'on parle d'elle. La cliquer emmene jusqu'a la
-   * rupture, pour qui ne veut pas chercher.                          */
-  const cue = stage.querySelector('[data-cue]');
-  let cueHover = false;
-  const onCueIn = () => { cueHover = true; wake(); };
-  const onCueOut = () => { cueHover = false; };
-  const onCueClick = () => {
-    const range = hero.offsetHeight - stage.offsetHeight;
-    window.scrollTo({ top: hero.offsetTop + range * 0.56, behavior: env.reduced ? 'auto' : 'smooth' });
-  };
-  cue.addEventListener('pointerenter', onCueIn);
-  cue.addEventListener('pointerleave', onCueOut);
-  cue.addEventListener('focus', onCueIn);
-  cue.addEventListener('blur', onCueOut);
-  cue.addEventListener('click', onCueClick);
 
   /* ── Le bouton ─────────────────────────────────────────────────── */
   // Le remplissage part de la ou le curseur est entre, et le bouton se
@@ -976,7 +913,7 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     ? Promise.all([
         document.fonts.load('400 1em "Instrument Serif"'),
         document.fonts.load('italic 400 1em "Instrument Serif"'),
-        document.fonts.load('400 1em "Instrument Sans"'),
+        document.fonts.load('300 1em "Switzer"'),
       ])
     : Promise.resolve();
   let started = false;

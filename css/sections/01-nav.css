@@ -43,7 +43,7 @@ html[data-nav="solid"] .nav { background: color-mix(in srgb, var(--bg) 88%, tran
  * deplacerait les lettres, un cisaillement non.                     */
 .nav__brand {
   font-family: var(--font-display);
-  font-size: 1.8rem;
+  font-size: 1.62rem;
   line-height: 1;
   letter-spacing: -0.012em;
   padding-block: 0.15em;   /* la place que prend la lettre qui se leve */

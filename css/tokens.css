@@ -41,24 +41,25 @@
 
 
   /* ── 2. TYPOGRAPHIE ────────────────────────────────────────────
-   * Instrument Serif porte la voix. Instrument Sans, sa compagne de
-   * la meme famille, porte tout le reste : une seule origine, donc un
-   * seul accord, et une requete de police au lieu de deux.          */
+   * Instrument Serif porte la voix. Switzer, en graisse legere, porte
+   * tout le reste : une grotesque neutre qui ne dispute rien au serif. */
   --font-display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
-  --font-body:    "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body:    "Switzer", ui-sans-serif, system-ui, sans-serif;
   --font-mono:    ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --w-display: 400;   /* Instrument Serif n'existe qu'en 400 */
   --w-strong:  500;
-  --w-body:    400;   /* la graisse la plus fine d'Instrument Sans */
+  --w-body:    300;   /* Switzer Light : c'est la que le texte respire */
 
-  --step--1: clamp(0.80rem, 0.77rem + 0.15vw, 0.88rem);
-  --step-0:  clamp(1.00rem, 0.96rem + 0.20vw, 1.13rem);
-  --step-1:  clamp(1.12rem, 1.05rem + 0.35vw, 1.34rem);
-  --step-2:  clamp(1.50rem, 1.37rem + 0.65vw, 1.94rem);
-  --step-3:  clamp(1.88rem, 1.65rem + 1.15vw, 2.60rem);
-  --step-4:  clamp(2.10rem, 1.74rem + 1.80vw, 3.50rem);
-  --step-hero: clamp(3.1rem, 1.55rem + 5.2vw, 7rem);
+  /* Echelle volontairement basse : le site respire par le vide, pas par
+     la taille des lettres. */
+  --step--1: clamp(0.76rem, 0.74rem + 0.12vw, 0.83rem);
+  --step-0:  clamp(0.92rem, 0.89rem + 0.16vw, 1.02rem);
+  --step-1:  clamp(1.02rem, 0.97rem + 0.26vw, 1.18rem);
+  --step-2:  clamp(1.36rem, 1.25rem + 0.55vw, 1.72rem);
+  --step-3:  clamp(1.70rem, 1.50rem + 0.98vw, 2.30rem);
+  --step-4:  clamp(1.95rem, 1.62rem + 1.60vw, 3.05rem);
+  --step-hero: clamp(2.6rem, 1.3rem + 4.5vw, 5.8rem);
 
   --lh-display: 0.98;
   --lh-title:   1.06;
