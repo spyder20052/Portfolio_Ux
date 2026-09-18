@@ -262,9 +262,12 @@ export default defineSection('hero', '[data-hero]', (hero) => {
    * plus grande qu'on en est proche, et depart d'autant plus tot.
    */
   let words = [];
-  function markScatter(sr, pr) {
+  function markScatter(sr, pr, open) {
     const cx = (pr.l + pr.r) / 2, cy = (pr.t + pr.b) / 2;
-    const reach = (pr.r - pr.l) * 1.2;
+    // L'onde se mesure sur la pastille OUVERTE, pas au repos : sinon
+    // elle est plus courte que ce qu'il faut degager et la forme
+    // recouvre encore les mots qu'elle vient de pousser.
+    const reach = ((pr.r - pr.l) * open / 2) * 1.25;
     const items = [];
     for (const el of [...words, lead, cta]) {
       const r = rel(el, sr);
@@ -294,7 +297,7 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     const pr = rel(pill, sr);
     const open = parseFloat(getComputedStyle(stage).getPropertyValue('--pill-s')) || 1;
     const pushPx = ((pr.r - pr.l) * (open - 1)) / 2;
-    markScatter(sr, pr);
+    markScatter(sr, pr, open);
 
     const lines = [...lineRects(title, sr), ...lineRects(lead, sr)];
     // La ligne de la pastille s'ouvre : on reserve des maintenant la
