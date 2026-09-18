@@ -769,7 +769,13 @@ export default defineSection('hero', '[data-hero]', (hero) => {
       // grille, deux arcs penches font une scene.
       const q2 = smooth(0.3, 0.78, p);
       layer.style.transform = `scale(${(1 + q2 * 0.3).toFixed(3)}) rotate(${(-q2 * 2).toFixed(2)}deg)`;
-      outro.style.setProperty('--fin', smooth(0.66, 0.82, p).toFixed(3));
+      // La conclusion parait, puis la couleur se repose : sans cela, le
+      // passage a la section suivante est une coupure franche du orange
+      // au papier. C'est le hero qui rend le sol, pas la section d'apres.
+      const repos = 1 - smooth(0.9, 1, p);
+      outro.style.setProperty('--fin', (smooth(0.66, 0.82, p) * repos).toFixed(3));
+      if (escaped && repos > 0.5) html.dataset.fond = 'couleur';
+      else if (repos <= 0.5) html.removeAttribute('data-fond');
       // L'action du hero n'est plus lisible : celle de la barre reprend.
       const gone = fade < 0.5;
       if (gone !== ctaGone) { ctaGone = gone; html.toggleAttribute('data-cta-gone', gone); }
@@ -787,7 +793,7 @@ export default defineSection('hero', '[data-hero]', (hero) => {
       pill.style.visibility = reste < 0.01 ? 'hidden' : '';
       // La couleur ne rampe pas sur l'ecran : elle est deja partout, et
       // elle parait dans l'eclair. On ne doit pas voir de front avancer.
-      escape.style.setProperty('--esc', smooth(0.524, 0.529, p).toFixed(3));
+      escape.style.setProperty('--esc', (smooth(0.524, 0.529, p) * repos).toFixed(3));
       escape.style.setProperty('--er', escaped ? '170%' : '0%');
     }
 

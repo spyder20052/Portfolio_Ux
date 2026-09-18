@@ -9,6 +9,10 @@
 /* ── Entrees au defilement ────────────────────────────────────────
  * Le JS pose data-reveal sur l'element, puis is-in quand il entre.
  * L'etat de depart est ecrit en CSS pour eviter tout clignotement. */
+/* Sans script, personne ne viendra poser is-in : le contenu doit donc
+   etre visible d'emblee. C'est `main.js` qui pose `js` sur la racine. */
+html:not(.js) [data-reveal] { opacity: 1; transform: none; }
+
 [data-reveal] {
   opacity: 0;
   transform: translate3d(0, var(--rise), 0);

@@ -1,0 +1,158 @@
+/* ══════════════════════════════════════════════════════════════════
+ * 03 — LE TRAVAIL
+ *
+ * Le hero fait passer les realisations, petites et en mouvement. Ici
+ * c'est l'inverse : elles s'arretent, elles sont grandes, et la page
+ * ne bouge plus. Le contraste est tout le propos — on a vu passer,
+ * maintenant on regarde.
+ *
+ * Une seule regle dure : un visuel n'est jamais rogne. Une affiche
+ * coupee n'est plus une affiche. Les images gardent donc leur forme,
+ * et c'est leur variete de formats qui donne son rythme a la page.
+ * ══════════════════════════════════════════════════════════════════ */
+
+.travail {
+  position: relative;
+  padding-block: var(--section-y-lg) var(--section-y);
+  background: var(--bg);
+}
+
+/* ── L'annonce ────────────────────────────────────────────────────*/
+.travail__tete {
+  max-width: 24ch;
+  margin-block-end: var(--section-y);
+}
+.travail__compte {
+  margin-block-end: var(--sp-4);
+  font-size: var(--step--1);
+  letter-spacing: var(--ls-caps);
+  text-transform: uppercase;
+  color: var(--fg-faint);
+}
+.travail__titre {
+  font-family: var(--font-display);
+  font-weight: var(--w-display);
+  font-size: var(--step-4);
+  line-height: var(--lh-display);
+  letter-spacing: var(--ls-display);
+  text-wrap: balance;
+}
+
+/* ── Une realisation ──────────────────────────────────────────────*/
+.travail__liste {
+  display: grid;
+  gap: var(--section-y);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.oeuvre {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 5.5rem);
+  align-items: center;
+}
+/* Une fois sur deux, le texte passe devant : la page ne se lit pas en
+   colonne, elle se balance. Les colonnes s'echangent aussi, sinon le
+   texte heriterait de la large et les titres ne casseraient pas au
+   meme endroit d'une entree a l'autre. */
+.oeuvre:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+.oeuvre:nth-child(even) > .oeuvre__vue { grid-column: 2; grid-row: 1; }
+.oeuvre:nth-child(even) > .oeuvre__mot { grid-column: 1; grid-row: 1; }
+
+/* Le visuel garde ses proportions : ni boite fixe, ni recadrage. Il
+   est seulement borne en hauteur, pour qu'une affiche verticale ne
+   prenne pas trois ecrans a elle seule. */
+.oeuvre__vue {
+  display: flex;
+  /* Le visuel se range contre la marge de la page, jamais au milieu de
+     sa colonne : une affiche verticale y flottait, et l'axe de lecture
+     se tordait d'une entree a l'autre. L'air se retrouve au centre,
+     entre le visuel et le texte — c'est la qu'il sert. */
+  justify-content: flex-start;
+  margin: 0;
+}
+.oeuvre:nth-child(even) > .oeuvre__vue { justify-content: flex-end; }
+.oeuvre__vue img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 76svh;
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+}
+
+.oeuvre__mot { min-width: 0; }
+
+/* Le numero est la seule couleur de l'interface — et c'est la meme
+   matiere que celle du titre du hero. La nuit renverse la teinte : le
+   fonce de la matiere disparaitrait sur le fond noir. */
+.oeuvre__no {
+  margin-block-end: var(--sp-4);
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  line-height: 1;
+  color: var(--forme-2);
+}
+:root[data-theme="dark"] .oeuvre__no { color: var(--forme-1); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .oeuvre__no { color: var(--forme-1); }
+}
+.oeuvre__titre {
+  font-family: var(--font-display);
+  font-weight: var(--w-display);
+  font-size: var(--step-3);
+  line-height: var(--lh-title);
+  letter-spacing: var(--ls-display);
+}
+.oeuvre__nature {
+  margin-block-start: var(--sp-2);
+  font-size: var(--step--1);
+  color: var(--fg-muted);
+}
+.oeuvre__nature span { color: var(--fg-faint); }
+.oeuvre__texte {
+  margin-block-start: var(--sp-4);
+  max-width: 34ch;
+  font-size: var(--step-0);
+  line-height: var(--lh-body);
+  color: var(--fg-muted);
+}
+
+/* ── La fin ───────────────────────────────────────────────────────
+ * On ne pretend pas que six projets sont tout le travail, et la seule
+ * action de la page reste la meme : ecrire.                         */
+.travail__fin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-5);
+  margin-block-start: var(--section-y);
+  padding-block-start: var(--sp-7);
+  border-block-start: var(--stroke) solid var(--line);
+}
+.travail__reste {
+  flex: 1 1 18ch;
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  line-height: var(--lh-title);
+}
+
+/* ── Ecrans etroits ───────────────────────────────────────────────
+ * Une seule colonne, le visuel d'abord : c'est lui qu'on est venu
+ * voir. Le texte se lit dessous, et la hauteur se relache — sur un
+ * telephone, 76svh laissait une affiche minuscule.                  */
+@media (max-width: 860px) {
+  .oeuvre,
+  .oeuvre:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-5);
+  }
+  .oeuvre:nth-child(even) > .oeuvre__vue,
+  .oeuvre:nth-child(even) > .oeuvre__mot { grid-column: 1; grid-row: auto; }
+  .oeuvre__vue, .oeuvre:nth-child(even) > .oeuvre__vue { justify-content: center; }
+  .oeuvre__vue img { max-height: 68svh; }
+  .oeuvre__no { margin-block-end: var(--sp-2); }
+}

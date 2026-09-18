@@ -55,7 +55,8 @@ de police. A auto-heberger avant mise en ligne.
 | 00 | Ouverture | **fait** — le visiteur entoure l'idee |
 | 01 | Navigation | **fait** — sans barre : deux marques dont l'encre suit le sol |
 | 02 | Hero | **fait** |
-| 03 et suivants | a construire | un par un |
+| 03 | Le travail | **fait** — six realisations, arretees et entieres |
+| 04 et suivants | a construire | un par un |
 
 La cinematique de lancement a ete retiree : elle compilait le mur de tuiles qui
 n'existe plus. Elle reste dans l'historique au commit `2f3421d`.
@@ -238,3 +239,32 @@ clavier ; mouvement reduit ; sans JavaScript. Aucune erreur console, aucun
 debordement lateral, aucune carte sur un mot, 120 images par seconde sans image
 longue, y compris a la fin de la scene avec vingt-cinq cartes a l'ecran. Build
 de production reussi.
+
+## 03 — Le travail
+
+Le hero fait passer les realisations : petites, en mouvement, dans les coins.
+Ici c'est l'inverse, et c'est tout le propos : elles **s'arretent**, elles sont
+**grandes**, et la page ne bouge plus. On a vu passer, maintenant on regarde.
+
+**Un visuel n'est jamais rogne.** Une affiche coupee n'est plus une affiche :
+les images gardent leur forme, bornees seulement en hauteur pour qu'une
+verticale ne prenne pas trois ecrans. C'est leur variete de formats — portrait,
+carre, seize-neuvieme — qui donne son rythme a la page, pas une grille.
+
+Chaque entree se range **contre la marge**, une fois a gauche une fois a
+droite, et l'air se retrouve au centre, entre le visuel et le texte. Les
+colonnes s'echangent avec elle : le texte garde toujours la meme largeur, sinon
+les titres ne casseraient pas au meme endroit d'une entree a l'autre.
+
+Le numero est **la seule couleur de l'interface**, et c'est la matiere du hero.
+La nuit la renverse : le fonce disparaitrait sur le noir, c'est donc la teinte
+claire qui porte.
+
+**Tout est dans le HTML.** Six entrees ecrites en clair, avec leurs `srcset` et
+leurs dimensions : c'est du contenu, pas un effet. Sans JavaScript la section
+est entiere et lisible — les entrees au defilement ne font que retarder ce qui
+est deja la.
+
+La selection dit la variete plutot que le volume : identite, campagne, affiche,
+produit numerique, branding. Et la fin ne fait pas semblant — quatorze autres
+attendent leur tour, et la seule action reste la meme : ecrire.

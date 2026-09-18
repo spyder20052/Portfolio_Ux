@@ -75,6 +75,12 @@ html[data-fond="couleur"] { --nav-ink: #FFF; }
   transition: transform 0.5s var(--e-spring), color var(--t-slow) var(--e-out);
 }
 html[data-fond="couleur"] .nav__dot { color: inherit; }
+/* Meme renversement que partout : la teinte foncee de la matiere ne se
+   voit pas sur la nuit. */
+:root[data-theme="dark"] .nav__dot { color: var(--forme-1); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .nav__dot { color: var(--forme-1); }
+}
 .nav__brand:hover .nav__l,
 .nav__brand:focus-visible .nav__l { transform: skewX(-12deg) translateY(-0.055em); }
 .nav__brand:hover .nav__dot,
