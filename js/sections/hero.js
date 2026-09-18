@@ -189,6 +189,7 @@ export default defineSection('hero', '[data-hero]', (hero) => {
   const escape = stage.querySelector('[data-escape]');
   const pauseBtn = stage.querySelector('[data-pause]');
   const list = stage.querySelector('[data-chains-list]');
+  const outro = stage.querySelector('[data-outro]');
 
   // Pour les lecteurs d'ecran : les chaines sont decoratives, leur
   // contenu est donne une fois, en clair.
@@ -368,14 +369,17 @@ export default defineSection('hero', '[data-hero]', (hero) => {
   /* ── Rendu d'une chaine ────────────────────────────────────────── */
   let best = null;
   function place(chain, P, stretch, dt) {
-    const { path, gap, pool, works } = chain;
+    const { path, pool, works } = chain;
     if (!path) return;
+    // En bande, les cartes prennent leurs distances : serrees, elles se
+    // chevauchent une fois tournees.
+    const gap = chain.gap * (1 + chain.q * 0.34);
     const L = path.length;
     const kMax = Math.floor(P / gap);
     const kMin = Math.ceil((P - L) / gap);
     for (const c of pool) c.live = false;
     // Le rayon de l'aimant : un peu plus d'une carte. Au-dela, rien.
-    const R2 = 2 * (chain.cw * 1.15) ** 2;
+    const R2 = 2 * (chain.cw * 1.0) ** 2;
 
     for (let k = kMin; k <= kMax; k++) {
       const card = pool[mod(k, pool.length)];
@@ -410,22 +414,23 @@ export default defineSection('hero', '[data-hero]', (hero) => {
       card.m += (target - card.m) * ease(dt, 0.11);
       if (card.m > (best?.m ?? 0.42)) best = card;
 
-      const sc = prof * (1 + card.m * 0.3);
+      const sc = prof * (1 + card.m * 0.13);
       // La carte suit a moitie la courbe : elle s'incline sans chavirer.
       const r = angleDiff(pt.a, path.aMid) * 0.5;
       // Vitesse : etirement le long de la trajectoire.
-      const sx = 1 + stretch * 0.2, sy = 1 - stretch * 0.08;
+      const sx = 1 + stretch * 0.11, sy = 1 - stretch * 0.045;
 
       // En bande, les cartes se tournent selon leur place sur l'arc :
       // celles des bords nous font face de biais. C'est ce qui donne le
       // relief du carrousel, sans aucune image de plus.
-      const ry = chain.q > 0.001
-        ? (-chain.q * clamp((pt.x - W / 2) / (W / 2), -1, 1) * 30).toFixed(2)
-        : 0;
+      const surArc = clamp((pt.x - W / 2) / (W / 2), -1, 1);
+      const ry = chain.q > 0.001 ? (-chain.q * surArc * 20).toFixed(2) : 0;
+      // Et de la profondeur : celles du milieu sont plus pres de nous.
+      const relief = 1 + chain.q * 0.16 * (1 - Math.abs(surArc));
       card.x = pt.x; card.y = pt.y; card.sc = sc; card.u = u;
       card.el.style.transform =
         `translate3d(${pt.x.toFixed(1)}px,${pt.y.toFixed(1)}px,0) perspective(1100px) ` +
-        `rotateY(${ry}deg) scale(${sc.toFixed(3)}) ` +
+        `rotateY(${ry}deg) scale(${(sc * relief).toFixed(3)}) ` +
         `rotate(${pt.a.toFixed(4)}rad) scale(${sx.toFixed(3)},${sy.toFixed(3)}) ` +
         `rotate(${(r - pt.a).toFixed(4)}rad) translate(-50%,-50%)`;
       card.el.style.opacity = op.toFixed(3);
@@ -668,8 +673,10 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     }
     flash.style.setProperty('--ex', ex);
     flash.style.setProperty('--ey', ey);
-    flash.animate([{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 0 }],
-      { duration: 540, easing: 'ease-out' });
+    // Un seul eclair, bref, jamais repete : une lumiere, pas un
+    // clignotement.
+    flash.animate([{ opacity: 0 }, { opacity: 1, offset: 0.14 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }],
+      { duration: 620, easing: 'ease-out' });
     shakeNow = 1;
   }
 
@@ -696,8 +703,8 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     if (!env.reduced && (p > 0 || sceneOn || escaped)) {
       sceneOn = p > 0;
       const fade = 1 - smooth(0.2, 0.46, p);
-      const rupture = smooth(0.52, 0.56, p);
-      const flood = smooth(0.53, 0.66, p);
+      const rupture = smooth(0.52, 0.53, p);
+
       // Elle monte, culmine a la rupture, et retombe : une secousse qui
       // dure est une panne, pas un evenement.
       tremor = smooth(0.36, 0.52, p) * (1 - smooth(0.52, 0.6, p));
@@ -705,7 +712,11 @@ export default defineSection('hero', '[data-hero]', (hero) => {
       content.style.setProperty('--out', (1 - fade).toFixed(3));
       content.style.transform = `translate3d(0,${(-p * 6).toFixed(2)}vh,0) scale(${(1 - p * 0.04).toFixed(3)})`;
       cta.style.visibility = fade < 0.02 ? 'hidden' : '';
-      layer.style.transform = `scale(${(1 + smooth(0.3, 1, p) * 0.45).toFixed(3)})`;
+      // L'ensemble s'incline legerement : deux arcs droits font une
+      // grille, deux arcs penches font une scene.
+      const q2 = smooth(0.3, 1, p);
+      layer.style.transform = `scale(${(1 + q2 * 0.45).toFixed(3)}) rotate(${(-q2 * 2.4).toFixed(2)}deg)`;
+      outro.style.setProperty('--fin', smooth(0.74, 0.92, p).toFixed(3));
       // L'action du hero n'est plus lisible : celle de la barre reprend.
       const gone = fade < 0.5;
       if (gone !== ctaGone) { ctaGone = gone; html.toggleAttribute('data-cta-gone', gone); }
@@ -714,9 +725,17 @@ export default defineSection('hero', '[data-hero]', (hero) => {
       else if (rupture <= 0.001 && escaped) reenferme();
 
       // La cage et ce qu'elle tenait disparaissent dans l'eclair.
-      pill.style.opacity = (1 - smooth(0.51, 0.56, p)).toFixed(3);
-      escape.style.setProperty('--esc', smooth(0.52, 0.58, p).toFixed(3));
-      escape.style.setProperty('--er', `${(escaped ? 12 + flood * 150 : 0).toFixed(1)}%`);
+      // La cage part avant que la couleur n'arrive : sinon on la voit
+      // palir derriere un fond a moitie monte.
+      const reste = 1 - smooth(0.47, 0.515, p);
+      pill.style.opacity = reste.toFixed(3);
+      // Invisible ne suffit pas : tant qu'elle est la, son filtre est
+      // calcule a chaque image. On la retire vraiment.
+      pill.style.visibility = reste < 0.01 ? 'hidden' : '';
+      // La couleur ne rampe pas sur l'ecran : elle est deja partout, et
+      // elle parait dans l'eclair. On ne doit pas voir de front avancer.
+      escape.style.setProperty('--esc', smooth(0.524, 0.529, p).toFixed(3));
+      escape.style.setProperty('--er', escaped ? '170%' : '0%');
     }
 
     // Le tremblement : il monte avec la lutte, et la rupture lui donne

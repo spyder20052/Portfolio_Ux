@@ -122,8 +122,13 @@ Au bout, les deux chaines sont devenues **deux arcs en perspective** : les
 cartes se tournent selon leur place sur la courbe, comme un cylindre vu de
 l'interieur.
 
-La scene dure **pres de deux hauteurs d'ecran** : il faut le temps de voir la
-matiere se debattre avant qu'elle ne cede.
+La scene dure **pres de trois hauteurs d'ecran** : chaque temps du recit doit
+pouvoir se regarder, pas se subir.
+
+Au bout, les deux chaines sont devenues **deux arcs en perspective**, inclines,
+avec de l'air entre les cartes — elles s'ecartent a mesure que la courbe se
+deploie, sinon elles se chevaucheraient une fois tournees. Au creux des deux
+arcs, une derniere phrase : « Et voila ce que ca donne. »
 
 Tout se joue **au defilement**, pas sur une minuterie : on peut remonter, et la
 matiere rentre dans sa cage. L'orange n'est pas l'etat final du site : la suite
