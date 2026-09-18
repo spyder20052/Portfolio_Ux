@@ -519,6 +519,9 @@ html[data-intro="play"] .hero__title .pill {
   animation: pill-in 0.9s var(--e-spring) both;
   animation-delay: calc(160ms + var(--i, 0) * 64ms);
 }
+/* Sauf si elle vient de l'ouverture : elle est deja a sa place, c'est
+   le visiteur qui l'y a mise. Ce sont les mots qui viennent a elle. */
+html[data-from-intro] .hero__title .pill { animation: none; opacity: 1; }
 html[data-intro="play"] .hero__lead { animation: rise-in 0.8s var(--e-out) 0.55s both; }
 html[data-intro="play"] .cta        { animation: rise-in 0.8s var(--e-out) 0.68s both; }
 html[data-intro="play"] .hero__pause { animation: fade-in 0.6s var(--e-out) 1.2s both; }

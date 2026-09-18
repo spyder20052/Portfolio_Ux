@@ -21,12 +21,40 @@ import nav   from './sections/nav.js';
 // intro en premier : le hero attend qu'elle ait fini pour poser sa phrase.
 const SECTIONS = [theme, intro, nav, hero];
 
+/**
+ * Le chargement s'efface quand les polices sont pretes — c'est d'elles
+ * que depend la mise en page — et jamais au-dela de deux secondes et
+ * demie : une page qui attend est pire qu'une page en police de secours.
+ * Il reste tout de meme 700 ms a l'ecran, comptees depuis l'ouverture
+ * de la page : un ecran qui clignote est plus desagreable qu'un ecran
+ * qui pose.
+ *
+ * L'etat vit sur `data-charge`, surtout pas sur `data-loader` : ce
+ * dernier appartient au bloc, et si la racine le portait aussi,
+ * `querySelector` la trouverait en premier — et l'effacerait.
+ */
+function fermeLeChargement() {
+  const html = document.documentElement;
+  if (!html || html.dataset.charge === 'parti') return;
+
+  const reste = 700 - performance.now();   // performance.now() part de la navigation
+  if (reste > 0) { setTimeout(fermeLeChargement, reste); return; }
+
+  html.dataset.charge = 'parti';
+  const bloc = document.querySelector('.loader[data-loader]');
+  setTimeout(() => bloc?.remove(), 600);
+}
+
 async function start() {
   document.documentElement.classList.add('js');
 
   initNavState();
   mountAll(SECTIONS);
   initReveal();
+
+  const polices = document.fonts ? document.fonts.ready : Promise.resolve();
+  polices.then(fermeLeChargement, fermeLeChargement);
+  setTimeout(fermeLeChargement, 2500);
 
   await initScroll();
 }

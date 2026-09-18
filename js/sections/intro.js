@@ -44,15 +44,33 @@ export default defineSection('intro', '[data-intro-scene]', (scene) => {
   const trace = scene.querySelector('[data-intro-trace]');
   const guide = scene.querySelector('[data-intro-guide]');
   const noyaux = [...scene.querySelectorAll('[data-intro-goo] circle')];
+  const jauge = scene.querySelector('[data-intro-jauge]');
   const mot1 = scene.querySelector('[data-intro-mot1]');
   const mot2 = scene.querySelector('[data-intro-mot2]');
   const passer = scene.querySelector('[data-intro-passer]');
 
+  // On ne parle pas de souris a un pouce : l'indication dit le geste
+  // que la personne peut reellement faire.
+  const auDoigt = matchMedia('(hover: none) and (pointer: coarse)').matches;
+  const petiteVoix = mot2.querySelector('small');
+  if (petiteVoix) petiteVoix.textContent = auDoigt ? 'Un cercle du doigt suffit' : 'Un cercle \u00e0 la souris suffit';
+
   let W = 0, H = 0, cx = 0, cy = 0;          // la matiere
   let vx = 0, vy = 0, taille = 1;
   const points = [];                          // le trace en cours
+  let long = 0;                               // le chemin parcouru
   let dessine = false, angle = 0, dernier = 0, fini = false;
   let ancre = null;                           // le centre autour duquel on tourne
+
+  /**
+   * Les rendez-vous de l'ouverture. Ils doivent tous pouvoir etre
+   * annules d'un coup : sans cela, un mot programme avant le geste
+   * reparaissait par-dessus la capture, et l'etat de la scene revenait
+   * en arriere.
+   */
+  const rdv = [];
+  const plusTard = (fn, ms) => { rdv.push(setTimeout(() => { if (!fini) fn(); }, ms)); };
+  const oublie = () => { rdv.forEach(clearTimeout); rdv.length = 0; };
 
   function mesure() {
     W = window.innerWidth; H = window.innerHeight;
@@ -67,6 +85,17 @@ export default defineSection('intro', '[data-intro-scene]', (scene) => {
   const pointeur = { x: -1e4, y: -1e4, vu: false };
   function bouge(dt) {
     if (fini) return;
+    // Cernee, elle se fige. C'est ce qu'on attend d'elle — et c'est
+    // surtout la seule facon que le centre du geste reste le sien : si
+    // elle derivait pendant qu'on tourne, on tournerait autour d'un
+    // point qu'elle a quitte, et le cercle ne se fermerait jamais.
+    if (dessine) {
+      vx *= 1 - Math.min(1, dt * 6);
+      vy *= 1 - Math.min(1, dt * 6);
+      cx += vx * dt; cy += vy * dt;
+      poseMatiere();
+      return;
+    }
     // Une derive lente, sans but : une idee ne tient pas en place.
     const t = performance.now() / 1000;
     vx += Math.cos(t * 0.7) * 26 * dt;
@@ -119,11 +148,23 @@ export default defineSection('intro', '[data-intro-scene]', (scene) => {
     dessine = true;
     angle = 0;
     points.length = 0;
+    long = 0;
     ancre = { x: cx, y: cy };                  // on tourne autour d'elle, la ou elle est
     dernier = Math.atan2(e.clientY - ancre.y, e.clientX - ancre.x);
     points.push({ x: e.clientX, y: e.clientY });
     scene.dataset.etat = 'dessine';
-    guide.style.opacity = '0';
+    // La jauge se pose autour d'elle et part de la main : le visiteur
+    // voit son propre geste se remplir.
+    jauge.setAttribute('cx', ancre.x.toFixed(1));
+    jauge.setAttribute('cy', ancre.y.toFixed(1));
+    jauge.setAttribute('r', (taille * 2.3).toFixed(1));
+    jauge.setAttribute('transform', `rotate(${(dernier * 180 / Math.PI).toFixed(1)} ${ancre.x.toFixed(1)} ${ancre.y.toFixed(1)})`);
+    jauge.style.strokeDasharray = '0 1';
+    // Le pointille cesse de se tracer et devient le rail de la jauge :
+    // pendant le geste, il faut voir ou l'on va, pas une animation.
+    guide.classList.remove('intro__guide--anime');
+    guide.setAttribute('d', cercle(ancre.x, ancre.y, taille * 2.3));
+    guide.style.opacity = '0.4';
     mot2.style.opacity = '0.35';          // le mot s'efface pendant le geste
   }
 
@@ -133,6 +174,13 @@ export default defineSection('intro', '[data-intro-scene]', (scene) => {
     const p = points[points.length - 1];
     if (Math.hypot(e.clientX - p.x, e.clientY - p.y) < 3) return;
     points.push({ x: e.clientX, y: e.clientY });
+    long += Math.hypot(e.clientX - p.x, e.clientY - p.y);
+
+    // Trop pres du centre, un frisson de souris balaie un demi-tour :
+    // on n'y compte pas d'angle. C'est ce qui fermait le cercle sur un
+    // simple clic.
+    const rayon = Math.hypot(e.clientX - ancre.x, e.clientY - ancre.y);
+    if (rayon < taille * 1.15) { dernier = Math.atan2(e.clientY - ancre.y, e.clientX - ancre.x); return; }
 
     // L'angle parcouru autour de la matiere : c'est la seule mesure.
     // Peu importe la forme, peu importe qu'on referme.
@@ -146,7 +194,13 @@ export default defineSection('intro', '[data-intro-scene]', (scene) => {
     trace.setAttribute('d', chemin(points));
     const part = clamp(Math.abs(angle) / OBJECTIF, 0, 1);
     scene.style.setProperty('--part', part.toFixed(3));
-    if (part >= 1) capture();
+    // Le cercle se remplit dans le sens ou l'on tourne : un decalage
+    // negatif fait courir le trait en arriere du depart.
+    jauge.style.strokeDasharray = `${part.toFixed(3)} 1`;
+    jauge.style.strokeDashoffset = angle < 0 ? part.toFixed(3) : '0';
+    // Un vrai tour, pas un sursaut : il faut aussi avoir parcouru du
+    // chemin.
+    if (part >= 1 && long > taille * 5) capture();
   }
 
   function fin() {
@@ -156,10 +210,12 @@ export default defineSection('intro', '[data-intro-scene]', (scene) => {
     mot2.style.opacity = '1';
     // Un tour inachevé s'efface : on recommence sans rien avoir casse.
     points.length = 0;
-    angle = 0;
+    angle = 0; long = 0;
     trace.setAttribute('d', '');
     scene.style.setProperty('--part', '0');
-    montreGuide(2200);
+    jauge.style.strokeDasharray = '0 1';
+    guide.style.opacity = '0';
+    montreGuide(1600);
   }
 
   /* ── L'indication ──────────────────────────────────────────────── */
@@ -204,6 +260,7 @@ export default defineSection('intro', '[data-intro-scene]', (scene) => {
     mot1.style.opacity = '0';
     mot2.style.opacity = '0';
     clearTimeout(tGuide);
+    oublie();
     // L'animation du guide a une valeur finale : il faut la lui retirer,
     // sinon elle gagne sur le style en ligne et le guide reste affiche.
     guide.classList.remove('intro__guide--anime');
@@ -246,6 +303,11 @@ export default defineSection('intro', '[data-intro-scene]', (scene) => {
     if (scene.dataset.etat === 'parti') return;
     scene.dataset.etat = 'parti';
     try { sessionStorage.setItem(CLE, '1'); } catch {}
+    // Le hero reprend exactement ou l'ouverture s'arrete : la pastille
+    // est deja a sa place, elle ne doit pas rejouer son entree. Sans ce
+    // drapeau, elle repartirait de zero et l'on croirait a un
+    // rechargement.
+    html.dataset.fromIntro = '';
     window.dispatchEvent(new CustomEvent('kspynel:intro'));
     setTimeout(() => { arrete(); scene.remove(); }, 900);
   }
@@ -283,6 +345,7 @@ export default defineSection('intro', '[data-intro-scene]', (scene) => {
 
   function arrete() {
     cancelAnimationFrame(raf);
+    oublie();
     clearTimeout(tGuide);
     clearTimeout(tSecours);
     window.removeEventListener('keydown', onKey);
@@ -296,11 +359,12 @@ export default defineSection('intro', '[data-intro-scene]', (scene) => {
   cx = W / 2; cy = H * 0.46;
   poseMatiere();
   raf = requestAnimationFrame(tourne);
-  // Les mots, puis l'invitation.
-  setTimeout(() => { mot1.style.opacity = '1'; }, 500);
-  setTimeout(() => { mot1.style.opacity = '0'; }, 3600);
-  setTimeout(() => { mot2.style.opacity = '1'; scene.dataset.etat = 'libre'; }, 4100);
-  montreGuide(5200);
+  // Les mots, puis l'invitation. Assez vite pour qu'on n'attende pas
+  // son tour : l'ouverture dure trois secondes avant qu'on puisse agir.
+  plusTard(() => { mot1.style.opacity = '1'; }, 420);
+  plusTard(() => { mot1.style.opacity = '0'; }, 2700);
+  plusTard(() => { mot2.style.opacity = '1'; scene.dataset.etat = 'libre'; }, 3100);
+  montreGuide(3900);
 
   return arrete;
 });

@@ -40,6 +40,47 @@
 </head>
 
 <body>
+  <!-- Le chargement. Il est en ligne parce qu'il doit paraitre avant la
+       feuille de styles elle-meme, et il montre deja la matiere : rien
+       ne s'annonce qui n'appartienne au recit. -->
+  <div class="loader" data-loader>
+    <span class="loader__forme"></span>
+    <span class="loader__trait"><i></i></span>
+  </div>
+  <style>
+    /* Le filet : sans script, rien ne viendrait le retirer. Il se leve
+       seul au bout de trois secondes et demie. */
+    .loader{position:fixed;inset:0;z-index:70;display:grid;place-items:center;gap:1.6rem;
+      align-content:center;background:#F2F2EF;transition:opacity .5s cubic-bezier(.16,1,.3,1);
+      animation:loader-secours 0s linear 3.6s forwards}
+    @keyframes loader-secours{to{opacity:0;visibility:hidden}}
+    /* La matiere, libre : la capsule n'arrive qu'a la fin de l'histoire,
+       quand le visiteur l'a dessinee. */
+    .loader__forme{width:62px;height:62px;
+      background:radial-gradient(60% 120% at 40% 25%,#F0A254,#CF4F26);
+      border-radius:58% 42% 47% 53%/46% 55% 45% 54%;
+      animation:loader-vit 3.4s cubic-bezier(.45,0,.55,1) infinite}
+    .loader__trait{display:block;width:86px;height:1px;background:rgba(22,22,22,.14);overflow:hidden}
+    .loader__trait i{display:block;height:100%;width:40%;background:#CF4F26;
+      animation:loader-va 1.4s cubic-bezier(.65,0,.35,1) infinite}
+    @keyframes loader-vit{
+      0%,100%{border-radius:58% 42% 47% 53%/46% 55% 45% 54%;transform:rotate(0) scale(1)}
+      33%{border-radius:44% 56% 62% 38%/58% 42% 58% 42%;transform:rotate(7deg) scale(1.06,.94)}
+      66%{border-radius:63% 37% 38% 62%/41% 62% 38% 59%;transform:rotate(-6deg) scale(.95,1.07)}}
+    @keyframes loader-va{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+    html[data-theme="dark"] .loader{background:#0E0E0F}
+    html[data-theme="dark"] .loader__forme{background:radial-gradient(60% 120% at 40% 25%,#8E93FF,#4A2ED0)}
+    html[data-theme="dark"] .loader__trait{background:rgba(236,236,232,.16)}
+    html[data-theme="dark"] .loader__trait i{background:#8E93FF}
+    html[data-charge="parti"] .loader{opacity:0;pointer-events:none}
+    @media (prefers-color-scheme:dark){html:not([data-theme="light"]) .loader{background:#0E0E0F}
+      html:not([data-theme="light"]) .loader__forme{background:radial-gradient(60% 120% at 40% 25%,#8E93FF,#4A2ED0)}
+      html:not([data-theme="light"]) .loader__trait{background:rgba(236,236,232,.16)}
+      html:not([data-theme="light"]) .loader__trait i{background:#8E93FF}}
+    @media (prefers-reduced-motion:reduce){.loader__forme{animation:none}
+      .loader__trait i{animation:none;width:100%;opacity:.5}}
+  </style>
+
   <a class="skip-link" href="#hero">Aller au contenu</a>
 
   <!-- ══ 01 · NAVIGATION ═══════════════════════════════════════════
@@ -80,6 +121,10 @@
         <circle/><circle/><circle/>
       </g>
       <path class="intro__trace" data-intro-trace></path>
+      <!-- La jauge : le cercle pointille du guide se remplit a mesure
+           que le geste cerne. C'est la seule reponse dont le visiteur
+           a besoin pour savoir qu'il a compris. -->
+      <circle class="intro__jauge" data-intro-jauge r="1" pathLength="1"></circle>
     </svg>
 
     <p class="intro__mot" data-intro-mot1>Une idée, ça ne tient pas en place.</p>

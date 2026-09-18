@@ -51,6 +51,7 @@ de police. A auto-heberger avant mise en ligne.
 
 | # | Bloc | Etat |
 |---|---|---|
+| — | Chargement | **fait** — la matiere libre, en attendant les polices |
 | 00 | Ouverture | **fait** — le visiteur entoure l'idee |
 | 01 | Navigation | marque, theme, action ; l'action ne parait qu'une fois le hero passe |
 | 02 | Hero | **fait** |
@@ -69,18 +70,40 @@ fermee : il enferme au debut ce qui se libere a la fin.
 1. Une matiere derive sur un fond nu et **fuit la main**. « Une idee, ca ne
    tient pas en place. »
 2. « **Entourez-la.** » — et, si l'on hesite, un cercle pointille se dessine
-   tout seul autour d'elle, et repasse tant qu'on ne bouge pas.
+   tout seul autour d'elle, et repasse tant qu'on ne bouge pas. L'indication
+   nomme le geste que la personne peut faire : le doigt sur telephone, la
+   souris ailleurs.
 3. Le trace se regularise, devient une capsule, et **va se poser exactement sur
    la pastille du titre**. La phrase se pose autour.
 
 **Le geste est volontairement tolerant** : trois cents degres parcourus autour
 de la matiere suffisent. Rien a viser, rien a refermer. Et elle **cesse de
-fuir des qu'on commence a dessiner** — sinon on lui courrait apres sans jamais
-pouvoir la cerner. Un tour inacheve s'efface sans rien casser : on recommence.
+fuir, puis se fige, des qu'on commence a dessiner** — sinon on lui courrait
+apres, et le centre du geste ne serait plus le sien. Un tour inacheve s'efface
+sans rien casser : on recommence.
+
+**Le geste se voit.** Pendant qu'on tourne, le cercle pointille devient un rail
+et **se remplit de la couleur de la matiere** : c'est la seule reponse dont on
+a besoin pour savoir qu'on a compris. Un simple clic, lui, ne compte pour rien
+— trop pres du centre, le moindre frisson balaierait un demi-tour, et il faut
+avoir parcouru du chemin pour que le tour soit un tour.
+
+**La reprise est continue.** La pastille du titre est deja a sa place : le
+visiteur vient de l'y mettre. Elle ne rejoue donc pas son entree, ce sont les
+mots qui viennent a elle — sans quoi l'on croirait a un rechargement.
 
 Elle ne se joue **qu'une fois par visite**, jamais en mouvement reduit, et se
 passe par le bouton, par Echap, ou toute seule au bout de vingt-deux secondes.
 Sans JavaScript, elle n'existe pas : la page commence au hero.
+
+## Le chargement
+
+Il parait avant la feuille de styles, en ligne dans la page, et montre deja la
+matiere — **libre**, jamais en capsule : la capsule est la fin de l'histoire,
+pas son debut. Il s'efface quand les polices sont pretes, jamais avant
+sept cents millisecondes (un ecran qui clignote est pire qu'un ecran qui pose)
+et jamais au-dela de deux secondes et demie. Sans JavaScript, il se leve tout
+seul au bout de trois secondes et demie : rien ne doit pouvoir enfermer la page.
 
 ## 02 — Hero
 

@@ -97,7 +97,7 @@ function band(corner, W, H) {
   // Un arc, pas une ligne : les deux bandes se creusent en sens
   // contraire et forment une lentille. Avec la rotation des cartes le
   // long de la courbe, on lit un cylindre vu de l'interieur.
-  const y = corner === 'top' ? 0.28 : 0.74;
+  const y = corner === 'top' ? 0.33 : 0.69;
   const creux = corner === 'top' ? 0.1 : -0.1;
   return [
     { x: -0.3 * W, y: (y - creux) * H },
@@ -345,6 +345,12 @@ export default defineSection('hero', '[data-hero]', (hero) => {
       const gapTarget = cw * 1.32;
       chain.gap = gapTarget;
       chain.offset = chain.name === 'bottom' ? gapTarget * 0.5 : 0;
+      // Si aucune courbe ne convient a cette taille, on garde celle
+      // d'avant : une chaine qui disparait d'un coup est pire qu'une
+      // chaine mal placee. C'est ce qui la faisait manquer au retour sur
+      // l'onglet, quand un redimensionnement passager fait echouer la
+      // recherche.
+      if (!ctrl && chain.near) ctrl = chain.near;
       chain.near = ctrl;
       chain.far = ctrl ? band(chain.name, W, H) : null;
       chain.pathNear = ctrl ? buildPath(ctrl) : null;
@@ -719,9 +725,9 @@ export default defineSection('hero', '[data-hero]', (hero) => {
       cta.style.visibility = fade < 0.02 ? 'hidden' : '';
       // L'ensemble s'incline legerement : deux arcs droits font une
       // grille, deux arcs penches font une scene.
-      const q2 = smooth(0.3, 1, p);
-      layer.style.transform = `scale(${(1 + q2 * 0.45).toFixed(3)}) rotate(${(-q2 * 2.4).toFixed(2)}deg)`;
-      outro.style.setProperty('--fin', smooth(0.74, 0.92, p).toFixed(3));
+      const q2 = smooth(0.3, 0.78, p);
+      layer.style.transform = `scale(${(1 + q2 * 0.3).toFixed(3)}) rotate(${(-q2 * 2).toFixed(2)}deg)`;
+      outro.style.setProperty('--fin', smooth(0.66, 0.82, p).toFixed(3));
       // L'action du hero n'est plus lisible : celle de la barre reprend.
       const gone = fade < 0.5;
       if (gone !== ctaGone) { ctaGone = gone; html.toggleAttribute('data-cta-gone', gone); }
@@ -770,7 +776,7 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     state.hold += (holdTarget - state.hold) * ease(dt, 0.16);
     state.boost *= Math.exp(-dt / 0.45);
     // Plus la scene avance, plus le flux est rapide.
-    const drive = 1 + p * 2.4;
+    const drive = 1 + p * 1.5;
     const v = env.reduced ? 0 : (base * drive + state.boost) * state.hold;
     state.phase += v * dt;
     const over = Math.abs(state.boost) + base * (drive - 1);
@@ -784,7 +790,9 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     state.px = sx; state.py = sy;
     // La scene deforme les courbes : des deux coins vers deux bandes
     // qui traversent l'ecran. Le trace n'est refait que s'il change.
-    const q = env.reduced ? 0 : smooth(0.5, 1, p);
+    // Les bandes sont formees bien avant la fin : sinon les cartes
+    // restent en transit et le milieu reste vide trop longtemps.
+    const q = env.reduced ? 0 : smooth(0.48, 0.78, p);
     for (const chain of chains) {
       if (!chain.near || Math.abs(q - chain.q) < 0.0015) continue;
       chain.q = q;
@@ -893,7 +901,14 @@ export default defineSection('hero', '[data-hero]', (hero) => {
   // Hors de l'ecran ou onglet cache : rien ne tourne pour rien.
   const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; onScreen ? wake() : sleep(); });
   io.observe(hero);
-  const onVisibility = () => { document.hidden ? sleep() : wake(); };
+  const onVisibility = () => {
+    if (document.hidden) { sleep(); return; }
+    // De retour sur l'onglet : on refait la mise en page. Un
+    // redimensionnement passager pendant l'absence peut avoir laisse une
+    // chaine sans trace.
+    onResize();
+    wake();
+  };
   document.addEventListener('visibilitychange', onVisibility);
 
   let resizeTimer = 0;

@@ -55,8 +55,20 @@ SONDE = """()=>{
   return { cartes: cartes.length, collisions: touches,
     hautes: cartes.filter((c) => c.getBoundingClientRect().top < innerHeight / 2).length,
     tailles: [...new Set(cartes.map((c) => c.style.getPropertyValue('--cw')))],
-    pastille: document.querySelector('[data-pill] img.is-on')?.getAttribute('src')?.split('/').slice(-2, -1)[0]
-              || document.querySelector('[data-pill-loop]')?.getAttribute('src').split('/').pop(),
+    // La matiere doit etre dans sa cage, et y rester tant qu'on n'a pas
+    // defile : c'est tout le sujet de la scene.
+    matiere: (() => {
+      const pil = document.querySelector('[data-pill]');
+      const noyaux = [...document.querySelectorAll('[data-pill] .goo circle')];
+      if (!pil || !noyaux.length) return 'absente';
+      const b = pil.getBoundingClientRect();
+      const dehors = noyaux.filter((n) => {
+        const r = n.getBoundingClientRect();
+        return r.right < b.left - 4 || r.left > b.right + 4
+            || r.bottom < b.top - 4 || r.top > b.bottom + 4;
+      }).length;
+      return dehors ? `${dehors} dehors` : `${noyaux.length} en cage`;
+    })(),
     debord: document.documentElement.scrollWidth > innerWidth };
 }"""
 
@@ -80,12 +92,13 @@ async def mesure(nav, w, h, schema, capture, instants=4):
         await page.screenshot(path=SORTIE + capture)
     await ctx.close()
 
-    etat = "ok " if pire == 0 and not dernier["debord"] and not erreurs else "NON"
+    fuite = 'dehors' in str(dernier["matiere"]) or dernier["matiere"] == 'absente'
+    etat = "ok " if pire == 0 and not dernier["debord"] and not erreurs and not fuite else "NON"
     print(f"{etat} {w:>4}x{h:<4} {schema:5} {dernier['cartes']:>2} cartes "
           f"(dont {dernier['hautes']} en haut, tailles {dernier['tailles']}) "
-          f"collisions {pire}  pastille {dernier['pastille']}  "
+          f"collisions {pire}  matiere {dernier['matiere']}  "
           f"debord {dernier['debord']}  erreurs {erreurs or 'aucune'}")
-    return pire == 0 and not dernier["debord"] and not erreurs
+    return pire == 0 and not dernier["debord"] and not erreurs and not fuite
 
 
 async def main():
