@@ -108,10 +108,14 @@ Le defilement du hero raconte son evasion, et rien d'autre :
 
 | Avancee | Ce qui se passe |
 |---|---|
-| 0 % | elle circule et cogne doucement : on sent qu'elle est tenue |
-| 0 → 42 % | la phrase s'eloigne, la lutte s'intensifie, la paroi chauffe et s'eclaire |
-| 42 % | **la paroi cede** : un eclair, l'anneau part en onde de choc, la matiere jaillit |
-| 42 → 92 % | sa couleur gagne tout le fond, derriere les realisations |
+| 0 % | elle circule et cogne doucement : on sent qu'elle est tenue. Une invitation dit qui la libere |
+| 0 → 48 % | la phrase s'eloigne, la lutte s'intensifie, la paroi chauffe et s'eclaire |
+| 48 % | **la paroi cede** : un eclat de lumiere, la cage part en vingt-deux morceaux dans toutes les directions, toute la scene encaisse la secousse |
+| 48 → 84 % | la matiere, libre, quitte la pastille et gonfle : c'est elle qu'on voit gagner du terrain |
+| 56 → 97 % | sa couleur prend tout le fond, derriere les realisations |
+
+La scene dure **pres de deux hauteurs d'ecran** : il faut le temps de voir la
+matiere se debattre avant qu'elle ne cede.
 
 Tout se joue **au defilement**, pas sur une minuterie : on peut remonter, et la
 matiere rentre dans sa cage. L'orange n'est pas l'etat final du site : la suite

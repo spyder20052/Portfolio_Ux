@@ -17,7 +17,10 @@
      va et que le travail avance. Cette hauteur est portee par la
      section elle-meme : un element colle ne tient que dans la boite de
      contenu de son parent, pas dans sa marge interieure. */
-  min-height: calc(max(100svh, 40rem) + 92svh);
+  /* La longueur de la scene. Elle raconte une histoire : la matiere se
+     debat, la paroi cede, sa couleur prend tout. Il faut le temps de la
+     regarder — d'ou presque deux hauteurs d'ecran. */
+  min-height: calc(max(100svh, 40rem) + 175svh);
 }
 .hero__stage {
   position: sticky;
@@ -124,9 +127,13 @@
    simulation : c'est ce qui lui permet de cogner les parois. */
 .goo {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  left: 50%;
+  top: 50%;
+  width: 900%;
+  height: 900%;
+  translate: -50% -50%;
+  /* Neuf fois la capsule : quand la cage s'ouvre, c'est la matiere qui
+     sort, jamais le rectangle du dessin. */
 }
 
 /* L'anneau : la paroi. Il chauffe quand la matiere le bouscule, et il
@@ -143,8 +150,19 @@
 }
 /* La sortie : la paroi ne rogne plus rien, et la matiere se detend
    d'un coup vers le fond qu'elle va prendre. */
-.pill.is-burst { overflow: visible; }
-.goo { transform-origin: 50% 50%; }
+
+/* Les eclats : la cage ne disparait pas, elle part en morceaux. */
+.shard {
+  position: absolute;
+  z-index: 5;
+  border-radius: var(--r-full);
+  background: color-mix(in srgb, var(--fg) 62%, transparent);
+  pointer-events: none;
+}
+
+/* La secousse : au moment de la rupture, toute la scene encaisse. */
+.hero__stage { --shake-x: 0px; --shake-y: 0px; }
+.chains, .hero__content { translate: var(--shake-x) var(--shake-y); }
 
 /* L'onde de choc, jouee une seule fois : l'anneau quitte la pastille. */
 .pill__burst {
@@ -308,6 +326,16 @@
 .cta:is(:hover, :focus-visible) .cta__icon i:first-child { translate: 110% -110%; opacity: 0; }
 .cta:is(:hover, :focus-visible) .cta__icon i:last-child { translate: 0 0; opacity: 1; }
 
+/* La matiere une fois sortie : elle quitte la pastille pour le fond de
+   la scene, a la place exacte qu'elle occupait. La nappe passera
+   par-dessus, donc elle n'a jamais besoin de s'effacer — on ne verra
+   pas de trou sombre au milieu de la couleur. */
+.goo--libre {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+
 /* ── L'evasion ────────────────────────────────────────────────────
  * Quand la matiere sort de la pastille, c'est cette nappe qui prend le
  * fond. Elle s'ouvre en disque depuis le point de sortie, derriere les
@@ -324,10 +352,18 @@
       color-mix(in srgb, var(--forme-2) 76%, #000) 100%);
   /* Un front adouci, pas un disque : c'est une matiere qui gagne du
      terrain, pas un volet qui s'ouvre. */
-  -webkit-mask-image: radial-gradient(circle at var(--ex, 50%) var(--ey, 50%),
-    #000 calc(var(--er, 0%) * 0.66), transparent var(--er, 0%));
-  mask-image: radial-gradient(circle at var(--ex, 50%) var(--ey, 50%),
-    #000 calc(var(--er, 0%) * 0.66), transparent var(--er, 0%));
+  /* Trois fronts decales plutot qu'un cercle : la couleur gagne du
+     terrain de facon irreguliere, comme une matiere. */
+  -webkit-mask-image:
+    radial-gradient(circle at var(--ex, 50%) var(--ey, 50%), #000 calc(var(--er, 0%) * 0.62), transparent var(--er, 0%)),
+    radial-gradient(circle at calc(var(--ex, 50%) - 14%) calc(var(--ey, 50%) + 9%), #000 calc(var(--er, 0%) * 0.48), transparent calc(var(--er, 0%) * 0.86)),
+    radial-gradient(circle at calc(var(--ex, 50%) + 17%) calc(var(--ey, 50%) - 7%), #000 calc(var(--er, 0%) * 0.44), transparent calc(var(--er, 0%) * 0.8));
+  -webkit-mask-composite: source-over;
+  mask-image:
+    radial-gradient(circle at var(--ex, 50%) var(--ey, 50%), #000 calc(var(--er, 0%) * 0.62), transparent var(--er, 0%)),
+    radial-gradient(circle at calc(var(--ex, 50%) - 14%) calc(var(--ey, 50%) + 9%), #000 calc(var(--er, 0%) * 0.48), transparent calc(var(--er, 0%) * 0.86)),
+    radial-gradient(circle at calc(var(--ex, 50%) + 17%) calc(var(--ey, 50%) - 7%), #000 calc(var(--er, 0%) * 0.44), transparent calc(var(--er, 0%) * 0.8));
+  mask-composite: add;
   pointer-events: none;
 }
 /* L'eclair de la sortie : bref, une seule fois, jamais repete. */
@@ -336,7 +372,7 @@
   inset: 0;
   z-index: 5;
   background: radial-gradient(circle at var(--ex, 50%) var(--ey, 50%),
-    color-mix(in srgb, var(--forme-1) 85%, #fff) 0%, transparent 46%);
+    #fff 0%, var(--forme-1) 3.5%, color-mix(in srgb, var(--forme-1) 55%, transparent) 7%, transparent 13%);
   opacity: 0;
   pointer-events: none;
 }
@@ -403,6 +439,52 @@
 .chain__name i { font-style: normal; font-family: var(--font-body); font-size: 0.8em; opacity: 0.8; }
 /* Sous cette taille, une carte ne peut pas porter de nom lisible. */
 .chain__card--plain .chain__name { display: none; }
+
+/* ── L'invitation ─────────────────────────────────────────────────
+ * La matiere est tenue, et c'est le visiteur qui la libere. Le trait
+ * descend sans fin vers le bas : la ou il faut aller. Survoler suffit a
+ * agiter la matiere — elle entend qu'on parle d'elle.               */
+.hero__cue {
+  position: absolute;
+  z-index: 4;
+  inset-block-end: var(--sp-6);
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.7rem;
+  padding: 0.5rem 0.9rem;
+  color: var(--fg-muted);
+  font-family: var(--font-body);
+  font-size: var(--step--1);
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  opacity: calc(1 - var(--gone, 0));
+  transition: opacity 0.5s var(--e-out), color var(--t-base) var(--e-out);
+}
+.hero__cue:hover { color: var(--fg); }
+.hero__cue-trait {
+  position: relative;
+  width: 1px;
+  height: 2.4rem;
+  background: color-mix(in srgb, var(--fg) 18%, transparent);
+  overflow: hidden;
+}
+/* Une goutte qui descend le trait : elle dit le sens, pas le clic. */
+.hero__cue-trait::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: -60%;
+  height: 60%;
+  background: linear-gradient(to bottom, transparent, var(--forme-2));
+  animation: cue-descend 2.1s var(--e-inout) infinite;
+}
+@keyframes cue-descend {
+  0%   { transform: translateY(0); opacity: 0; }
+  30%  { opacity: 1; }
+  100% { transform: translateY(270%); opacity: 0; }
+}
 
 /* ── Pause ────────────────────────────────────────────────────────
  * Obligatoire : un contenu qui bouge sans fin doit pouvoir etre
@@ -504,7 +586,7 @@ html[data-intro="play"] .hero__pause { animation: fade-in 0.6s var(--e-out) 1.2s
   /* relative, jamais static : les cartes se placent dans la scene,
      et c'est elle qui les rogne. */
   .hero__stage { position: relative; }
-  .hero__pause { display: none; }
+  .hero__pause, .hero__cue { display: none; }
   .pill, .pill__box, .pill img, .hero__title .word, .hero__lead, .chain__face, .chain__name,
   .cta, .cta__body, .cta__fill, .cta__line, .cta__icon, .cta__icon i { transition: none; }
   /* Rien n'est projete : la pastille s'ouvre, le texte s'attenue. */

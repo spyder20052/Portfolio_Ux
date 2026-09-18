@@ -177,7 +177,8 @@ export default defineSection('hero', '[data-hero]', (hero) => {
   const cta = stage.querySelector('[data-hero-cta]');
   const pill = stage.querySelector('[data-pill]');
   const pillBox = stage.querySelector('[data-pill-box]');
-  const goo = pill.querySelector('[data-goo]');
+  const goo = pill.querySelector('[data-goo]');        // le groupe des noyaux
+  const gooSvg = pill.querySelector('[data-goo-svg]'); // le dessin qui les porte
   const burst = pill.querySelector('[data-burst]');
   const escape = stage.querySelector('[data-escape]');
   const pauseBtn = stage.querySelector('[data-pause]');
@@ -434,13 +435,19 @@ export default defineSection('hero', '[data-hero]', (hero) => {
    * n'est donc pas une image mais une petite simulation — sinon rien ne
    * pourrait bousculer quoi que ce soit.
    */
-  const VB = { w: 120, h: 58 };
+  // Le dessin fait neuf fois la capsule ; la cage, elle, est le petit
+  // rectangle du milieu. C'est ce qui permet a la matiere de sortir sans
+  // qu'on voie jamais le rectangle du dessin.
+  const VB = { w: 1080, h: 522 };
+  const CAGE = { x0: VB.w / 2 - 60, x1: VB.w / 2 + 60, y0: VB.h / 2 - 29, y1: VB.h / 2 + 29 };
+  const CROISIERE = 19;
   const blobs = [...goo.querySelectorAll('circle')].map((el, i) => {
     const a = (i / 4) * Math.PI * 2;
     return {
-      el, r: +el.getAttribute('r') * 0.86,
+      el, r0: +el.getAttribute('r'), r: +el.getAttribute('r') * 0.86,
       x: VB.w / 2 + Math.cos(a) * 12, y: VB.h / 2 + Math.sin(a) * 7,
       vx: Math.cos(a * 2.3 + 1) * 19 + 5, vy: Math.sin(a * 1.7) * 17 + 4,
+      dx: Math.cos(a + 0.6), dy: Math.sin(a + 0.6) * 0.7,   // sa direction de fuite
     };
   });
   // Ce que la pastille encaisse : une poussee et une deformation, qui
@@ -448,6 +455,19 @@ export default defineSection('hero', '[data-hero]', (hero) => {
   const shove = { x: 0, y: 0, bulge: 0 };
 
   function stir(dt, agit) {
+    if (escaped) {
+      // Sortie : chaque noyau part dans sa direction et ne revient pas.
+      for (const b of blobs) {
+        // Ils s'ecartent a peine : c'est leur taille qui gagne du
+        // terrain. Trop ecartes, ils cessent de fusionner et l'on voit
+        // quatre cercles au lieu d'une matiere.
+        b.x = VB.w / 2 + b.dx * spread * 115;
+        b.y = VB.h / 2 + b.dy * spread * 115;
+        b.el.setAttribute('cx', b.x.toFixed(1));
+        b.el.setAttribute('cy', b.y.toFixed(1));
+      }
+      return;
+    }
     const speed = (1 + agit * 8) * state.hold;
     if (speed < 0.02) return;   // en pause, la matiere s'arrete net
     // Le centre de la matiere : chaque noyau y est rappele, sinon ce
@@ -469,11 +489,11 @@ export default defineSection('hero', '[data-hero]', (hero) => {
       // Un peu de desordre, sinon les trajectoires deviennent regulieres.
       b.vx += (Math.random() - 0.5) * 6 * dt * (1 + agit * 4);
       b.vy += (Math.random() - 0.5) * 5 * dt * (1 + agit * 4);
-      for (const [axe, taille] of [['x', VB.w], ['y', VB.h]]) {
+      for (const [axe, min, max] of [['x', CAGE.x0, CAGE.x1], ['y', CAGE.y0, CAGE.y1]]) {
         const v = axe === 'x' ? 'vx' : 'vy';
-        if (b[axe] < b.r || b[axe] > taille - b.r) {
-          const sens = b[axe] < b.r ? 1 : -1;
-          b[axe] = sens > 0 ? b.r : taille - b.r;
+        if (b[axe] < min + b.r || b[axe] > max - b.r) {
+          const sens = b[axe] < min + b.r ? 1 : -1;
+          b[axe] = sens > 0 ? min + b.r : max - b.r;
           b[v] = Math.abs(b[v]) * sens;
           // Le choc passe a la paroi : la pastille est poussee dans le
           // sens du coup, et se deforme un peu.
@@ -484,6 +504,13 @@ export default defineSection('hero', '[data-hero]', (hero) => {
           shove.bulge = Math.min(1, shove.bulge + force * (0.9 + agit * 1.2));
         }
       }
+      // La vitesse revient toujours a sa croisiere : sans ce rappel, la
+      // matiere garde l'elan de la lutte et s'agite encore une fois
+      // revenue au calme.
+      const vit = Math.hypot(b.vx, b.vy) || 1;
+      const cible = CROISIERE * (1 + agit * 2.6);
+      const k = 1 + (cible / vit - 1) * Math.min(1, dt * 1.6);
+      b.vx *= k; b.vy *= k;
       b.el.setAttribute('cx', b.x.toFixed(2));
       b.el.setAttribute('cy', b.y.toFixed(2));
     }
@@ -575,13 +602,61 @@ export default defineSection('hero', '[data-hero]', (hero) => {
   let raf = 0, last = 0, running = false, onScreen = true, isReady = false;
   let ctaGone = false, sceneOn = false, escaped = false, lastAgit = -1, flash = null;
 
+  const shards = [];
+  let spread = 0, shakeNow = 0;
+
+  /** La cage part en morceaux, chacun dans sa direction. */
+  function shatter(r, sr) {
+    const cx = r.left + r.width / 2 - sr.left, cy = r.top + r.height / 2 - sr.top;
+    for (let i = 0; i < 22; i++) {
+      const a = (i / 22) * Math.PI * 2 + (Math.random() - 0.5) * 0.22;
+      const el = document.createElement('span');
+      el.className = 'shard';
+      const L = 9 + Math.random() * 26;
+      el.style.cssText = `left:${(cx + Math.cos(a) * (r.width / 2 - 5)).toFixed(1)}px;`
+        + `top:${(cy + Math.sin(a) * (r.height / 2 - 3)).toFixed(1)}px;`
+        + `width:${L.toFixed(1)}px;height:${(2.2 + Math.random() * 1.8).toFixed(1)}px;`;
+      stage.appendChild(el);
+      shards.push(el);
+      const d = 160 + Math.random() * 420;
+      el.animate([
+        { transform: `translate(-50%,-50%) rotate(${a.toFixed(3)}rad)`, opacity: 0.85 },
+        { transform: `translate(calc(-50% + ${(Math.cos(a) * d).toFixed(0)}px), calc(-50% + ${(Math.sin(a) * d).toFixed(0)}px)) rotate(${(a + (Math.random() - 0.5) * 6).toFixed(2)}rad)`, opacity: 0 },
+      ], { duration: 780 + Math.random() * 620, easing: 'cubic-bezier(.12,.82,.3,1)', fill: 'forwards' });
+    }
+  }
+
+  /** La matiere rentre dans sa cage : tout se referme, sans trace. */
+  function reenferme() {
+    escaped = false;
+    gooSvg.classList.remove('goo--libre');
+    gooSvg.removeAttribute('style');
+    pillBox.prepend(gooSvg);
+    for (const el of shards) el.remove();
+    shards.length = 0;
+  }
+
   /** La paroi cede : d'ou la matiere sort, l'eclair, et l'onde de choc. */
   function breakOut(sr) {
+    escaped = true;
     const r = pill.getBoundingClientRect();
-    const ex = `${(((r.left + r.width / 2) - sr.left) / sr.width * 100).toFixed(1)}%`;
-    const ey = `${(((r.top + r.height / 2) - sr.top) / sr.height * 100).toFixed(1)}%`;
+    const cx = r.left + r.width / 2 - sr.left, cy = r.top + r.height / 2 - sr.top;
+    const ex = `${(cx / sr.width * 100).toFixed(1)}%`;
+    const ey = `${(cy / sr.height * 100).toFixed(1)}%`;
     escape.style.setProperty('--ex', ex);
     escape.style.setProperty('--ey', ey);
+    // La matiere quitte la cage pour le fond de la scene, a la place
+    // exacte qu'elle occupait. La nappe passera par-dessus : elle n'a
+    // donc jamais besoin de s'effacer.
+    gooSvg.classList.add('goo--libre');
+    gooSvg.style.left = `${cx.toFixed(1)}px`;
+    gooSvg.style.top = `${cy.toFixed(1)}px`;
+    gooSvg.style.width = `${(r.width * 9).toFixed(0)}px`;
+    gooSvg.style.height = `${(r.height * 9).toFixed(0)}px`;
+    gooSvg.style.translate = '-50% -50%';
+    stage.insertBefore(gooSvg, escape);
+    shatter(r, sr);
+    shakeNow = 1;
     if (!flash) {
       flash = document.createElement('div');
       flash.className = 'flash';
@@ -589,12 +664,10 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     }
     flash.style.setProperty('--ex', ex);
     flash.style.setProperty('--ey', ey);
-    // La paroi ne retient plus rien : la matiere sort du cadre.
-    pill.classList.add('is-burst');
     // Un seul eclair, bref et sans repetition : une lumiere, pas un
     // clignotement.
-    flash.animate([{ opacity: 0 }, { opacity: 0.5, offset: 0.16 }, { opacity: 0 }],
-      { duration: 640, easing: 'ease-out' });
+    flash.animate([{ opacity: 0 }, { opacity: 0.9, offset: 0.1 }, { opacity: 0 }],
+      { duration: 460, easing: 'ease-out' });
     // L'anneau quitte la pastille en onde de choc.
     burst.animate([
       { opacity: 0.8, transform: 'scale(1)' },
@@ -617,40 +690,53 @@ export default defineSection('hero', '[data-hero]', (hero) => {
 
     if (state.tap && now > state.tapUntil) { state.tap = null; setNear(null); }
 
-    // La scene, en quatre temps : la phrase s'eloigne, la matiere se
-    // debat de plus en plus, elle cede, et sa couleur prend le fond.
-    const agit = env.reduced ? 0 : smooth(0, 0.42, p);
-    if (!env.reduced && (p > 0 || sceneOn)) {
+    // La scene, en quatre temps, et longue exprès : on doit avoir le
+    // temps de voir la matiere se debattre avant qu'elle ne cede.
+    //   0 -> 46 %   la lutte monte, la phrase s'eloigne
+    //   50 %        la paroi cede : eclair, eclats, secousse
+    //   50 -> 76 %  la matiere s'etale
+    //   54 -> 94 %  sa couleur prend tout le fond
+    const agit = env.reduced ? 0 : Math.max(smooth(0.04, 0.46, p), cueHover ? 0.42 : 0);
+    if (!env.reduced && (p > 0 || sceneOn || escaped)) {
       sceneOn = p > 0;
-      const fade = 1 - smooth(0, 0.42, p);
-      const esc = smooth(0.4, 0.56, p);
-      const flood = smooth(0.42, 0.92, p);
-      // La phrase s'en va — mais pas la pastille : c'est elle qu'on suit.
+      const fade = 1 - smooth(0.22, 0.48, p);
+      spread = smooth(0.48, 0.84, p);
+      const flood = smooth(0.56, 0.97, p);
+
       content.style.setProperty('--out', (1 - fade).toFixed(3));
-      content.style.transform = `translate3d(0,${(-p * 7).toFixed(2)}vh,0) scale(${(1 - p * 0.05).toFixed(3)})`;
+      content.style.transform = `translate3d(0,${(-p * 6).toFixed(2)}vh,0) scale(${(1 - p * 0.04).toFixed(3)})`;
       cta.style.visibility = fade < 0.02 ? 'hidden' : '';
-      layer.style.transform = `scale(${(1 + smooth(0.2, 1, p) * 0.22).toFixed(3)})`;
+      layer.style.transform = `scale(${(1 + smooth(0.3, 1, p) * 0.2).toFixed(3)})`;
+      cue.style.setProperty('--gone', Math.min(1, p * 24).toFixed(2));
       // L'action du hero n'est plus lisible : celle de la barre reprend.
       const gone = fade < 0.5;
       if (gone !== ctaGone) { ctaGone = gone; html.toggleAttribute('data-cta-gone', gone); }
 
-      // L'instant ou la paroi cede : on note d'ou la matiere sort, et on
-      // joue l'eclair et l'onde de choc. Une seule fois — en remontant,
-      // tout se referme et l'instant pourra se rejouer.
-      if (esc > 0.001 && !escaped) { escaped = true; breakOut(sr); }
-      else if (esc <= 0.001 && escaped) { escaped = false; pill.classList.remove('is-burst'); }
-      // La sortie se joue au defilement, pas toute seule : on peut la
-      // remonter, la ralentir, la regarder.
-      const sortie = smooth(0.4, 0.62, p);
-      goo.style.transform = `scale(${(1 + sortie * 8).toFixed(2)})`;
-      goo.style.opacity = (1 - smooth(0.43, 0.6, p)).toFixed(3);
-      // La cage part avec ce qu'elle retenait : rien ne doit trainer.
-      pill.style.opacity = (1 - smooth(0.42, 0.55, p)).toFixed(3);
-      escape.style.setProperty('--esc', Math.min(1, esc * 1.8).toFixed(3));
-      // La nappe prend le relais de la matiere sans temps mort : au
-      // moment ou celle-ci jaillit, elle est deja la.
-      escape.style.setProperty('--er', `${(escaped ? 5 + flood * 152 : 0).toFixed(1)}%`);
+      // La rupture, et son exact inverse quand on remonte.
+      if (spread > 0.001 && !escaped) breakOut(sr);
+      else if (spread <= 0.001 && escaped) reenferme();
+
+      // Les noyaux grossissent en s'ecartant : c'est la matiere elle-meme
+      // que l'on voit gagner du terrain, pas un fondu.
+      for (const b of blobs) b.el.setAttribute('r', (b.r0 * (1 + spread * 9)).toFixed(1));
+      pill.style.opacity = (1 - smooth(0.49, 0.6, p)).toFixed(3);
+      escape.style.setProperty('--esc', smooth(0.55, 0.68, p).toFixed(3));
+      escape.style.setProperty('--er', `${(escaped ? 10 + flood * 148 : 0).toFixed(1)}%`);
     }
+
+    // La secousse de la rupture : toute la scene encaisse, puis se
+    // calme. Jamais en mouvement reduit.
+    if (shakeNow > 0.002) {
+      shakeNow *= Math.exp(-dt / 0.17);
+      const amp = shakeNow * 12;
+      stage.style.setProperty('--shake-x', `${((Math.random() - 0.5) * amp).toFixed(2)}px`);
+      stage.style.setProperty('--shake-y', `${((Math.random() - 0.5) * amp).toFixed(2)}px`);
+    } else if (shakeNow) {
+      shakeNow = 0;
+      stage.style.setProperty('--shake-x', '0px');
+      stage.style.setProperty('--shake-y', '0px');
+    }
+
     if (!env.reduced) {
       if (Math.abs(agit - lastAgit) > 0.004) {
         pill.style.setProperty('--agit', agit.toFixed(3));
@@ -746,6 +832,24 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     clearTimeout(pillTimer);
     pillTimer = setTimeout(closePill, 2600);
   });
+
+  /* ── L'invitation ──────────────────────────────────────────────
+   * C'est le visiteur qui libere la matiere. La survoler l'agite deja :
+   * elle entend qu'on parle d'elle. La cliquer emmene jusqu'a la
+   * rupture, pour qui ne veut pas chercher.                          */
+  const cue = stage.querySelector('[data-cue]');
+  let cueHover = false;
+  const onCueIn = () => { cueHover = true; wake(); };
+  const onCueOut = () => { cueHover = false; };
+  const onCueClick = () => {
+    const range = hero.offsetHeight - stage.offsetHeight;
+    window.scrollTo({ top: hero.offsetTop + range * 0.56, behavior: env.reduced ? 'auto' : 'smooth' });
+  };
+  cue.addEventListener('pointerenter', onCueIn);
+  cue.addEventListener('pointerleave', onCueOut);
+  cue.addEventListener('focus', onCueIn);
+  cue.addEventListener('blur', onCueOut);
+  cue.addEventListener('click', onCueClick);
 
   /* ── Le bouton ─────────────────────────────────────────────────── */
   // Le remplissage part de la ou le curseur est entre, et le bouton se
