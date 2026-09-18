@@ -43,7 +43,13 @@
   justify-items: center;
   gap: clamp(1.1rem, 2.2vw, 1.8rem);
   text-align: center;
+  --out: 0;   /* l'eloignement de la phrase pendant la scene */
 }
+/* La phrase s'efface pendant la scene, mais la pastille reste : c'est
+   elle qu'on suit jusqu'a ce qu'elle cede. */
+.hero__title .word,
+.hero__lead,
+.cta { opacity: calc(1 - var(--out)); }
 
 .hero__title {
   max-width: 11em;
@@ -97,6 +103,11 @@
   overflow: hidden;
   background: var(--bg-sunken);
   transform-origin: 50% 55%;
+  /* Chaque choc de la matiere pousse la pastille (--kx, --ky) et la
+     deforme (--bulge). Le script les ecrit, l'amortissement est dans le
+     script aussi : une transition ici ferait trainer les chocs. */
+  translate: var(--kx, 0px) var(--ky, 0px);
+  scale: calc(1 + var(--bulge, 0) * 0.075) calc(1 - var(--bulge, 0) * 0.06);
   transition: transform 0.5s var(--e-spring), box-shadow 0.5s var(--e-out);
   cursor: zoom-in;
 }
@@ -108,37 +119,41 @@
   transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0);
   transition: transform 0.35s var(--e-out);
 }
-/* La boucle : une matiere qui se rassemble et se defait, sans fin. Elle
-   est au fond de la pile et n'a pas de fond a elle, donc elle tient sur
-   le papier comme sur l'encre. Une realisation survolee la couvre. */
-.pill__loop {
+/* La matiere : quatre noyaux qui se fondent les uns dans les autres,
+   fondus par un filtre SVG. Elle n'est pas une image mais une
+   simulation : c'est ce qui lui permet de cogner les parois. */
+.goo {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
 
-.pill img:not(.pill__loop) {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  transform: scale(1.12);
-  /* Fonction : signaler que la realisation montree a change. */
-  transition: opacity 0.38s var(--e-out), transform 0.7s var(--e-out);
-}
-.pill img.is-on { opacity: 1; transform: none; }
-/* Un liseré au-dessus des images : sans lui, une réalisation sur fond
-   clair dissout la forme de la pastille dans la phrase. */
+/* L'anneau : la paroi. Il chauffe quand la matiere le bouscule, et il
+   part en onde de choc quand elle sort. */
 .pill::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 16%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--fg) calc(16% + var(--agit, 0) * 24%), transparent),
+    inset 0 0 calc(var(--agit, 0) * 14px) color-mix(in srgb, var(--forme-1) calc(var(--agit, 0) * 60%), transparent),
+    0 0 calc(var(--agit, 0) * 26px) color-mix(in srgb, var(--forme-1) calc(var(--agit, 0) * 45%), transparent);
+}
+/* La sortie : la paroi ne rogne plus rien, et la matiere se detend
+   d'un coup vers le fond qu'elle va prendre. */
+.pill.is-burst { overflow: visible; }
+.goo { transform-origin: 50% 50%; }
+
+/* L'onde de choc, jouee une seule fois : l'anneau quitte la pastille. */
+.pill__burst {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-full);
+  box-shadow: 0 0 0 1.5px var(--forme-1);
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Ouverte : la pastille s'agrandit et souffle la phrase. Chaque mot,
@@ -292,6 +307,39 @@
 .cta__icon i:last-child { translate: -110% 110%; opacity: 0; }
 .cta:is(:hover, :focus-visible) .cta__icon i:first-child { translate: 110% -110%; opacity: 0; }
 .cta:is(:hover, :focus-visible) .cta__icon i:last-child { translate: 0 0; opacity: 1; }
+
+/* ── L'evasion ────────────────────────────────────────────────────
+ * Quand la matiere sort de la pastille, c'est cette nappe qui prend le
+ * fond. Elle s'ouvre en disque depuis le point de sortie, derriere les
+ * realisations : c'est le fond qui change de couleur, pas la page qui
+ * se couvre.                                                         */
+.escape {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: var(--esc, 0);
+  background:
+    radial-gradient(circle at var(--ex, 50%) var(--ey, 50%),
+      var(--forme-1) 0%, var(--forme-2) 58%,
+      color-mix(in srgb, var(--forme-2) 76%, #000) 100%);
+  /* Un front adouci, pas un disque : c'est une matiere qui gagne du
+     terrain, pas un volet qui s'ouvre. */
+  -webkit-mask-image: radial-gradient(circle at var(--ex, 50%) var(--ey, 50%),
+    #000 calc(var(--er, 0%) * 0.66), transparent var(--er, 0%));
+  mask-image: radial-gradient(circle at var(--ex, 50%) var(--ey, 50%),
+    #000 calc(var(--er, 0%) * 0.66), transparent var(--er, 0%));
+  pointer-events: none;
+}
+/* L'eclair de la sortie : bref, une seule fois, jamais repete. */
+.flash {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: radial-gradient(circle at var(--ex, 50%) var(--ey, 50%),
+    color-mix(in srgb, var(--forme-1) 85%, #fff) 0%, transparent 46%);
+  opacity: 0;
+  pointer-events: none;
+}
 
 /* ── Les chaines ──────────────────────────────────────────────────*/
 .chains {
@@ -461,5 +509,8 @@ html[data-intro="play"] .hero__pause { animation: fade-in 0.6s var(--e-out) 1.2s
   .cta, .cta__body, .cta__fill, .cta__line, .cta__icon, .cta__icon i { transition: none; }
   /* Rien n'est projete : la pastille s'ouvre, le texte s'attenue. */
   .hero__content.is-open :is(.word, .hero__lead, .cta) { translate: none; rotate: none; scale: none; filter: none; opacity: 0.35; }
+  /* La matiere se tient tranquille : ni choc, ni evasion. */
+  .pill { translate: none; scale: none; }
+  .escape, .flash { display: none; }
   .hero__content.is-open .pill { transform: none; }
 }

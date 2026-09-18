@@ -25,6 +25,12 @@
   --fg-faint:   #8C8C87;   /* 3.0, traits et reperes, jamais du texte a lire */
 
   --accent:     var(--fg);
+
+  /* La matiere vivante du titre. Seule couleur propre du site, et la
+     seule chose qui change vraiment d'un monde a l'autre : chaude le
+     jour, froide et lumineuse la nuit. */
+  --forme-1: #F0A254;
+  --forme-2: #CF4F26;
   --accent-on:  var(--bg);
 
   --line:        color-mix(in srgb, var(--fg) 12%, transparent);
@@ -116,6 +122,8 @@
  * Meme systeme, fond inverse. Les visuels ressortent davantage.   */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    --forme-1: #8E93FF;
+    --forme-2: #4A2ED0;
     --bg:        #0E0E0F;
     --bg-raised: #18181A;
     --bg-sunken: #232325;
@@ -125,6 +133,8 @@
   }
 }
 :root[data-theme="dark"] {
+  --forme-1: #8E93FF;
+  --forme-2: #4A2ED0;
   --bg:        #0E0E0F;
   --bg-raised: #18181A;
   --bg-sunken: #232325;

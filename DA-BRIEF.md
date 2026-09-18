@@ -95,13 +95,27 @@ scene ne fait que suivre la position de la page.
 | cliquer le bouton | il confirme que le courrier s'ouvre, puis revient : un courrier qui part dans une autre application ne se voit pas toujours |
 | bouton pause | arrete tout ; le choix est retenu d'une visite a l'autre |
 
-La pastille posee dans la phrase montre en permanence une **boucle animee** :
-une matiere chaude qui se rassemble et se defait, sans fin. « Je donne une forme
-aux idees » — la forme se fait dans le mot. Le fichier est original et genere
-pour ce site (`assets/hero/forme.webp`, 210 ko, fond transparent, donc valable
-sur papier comme sur encre) ; rien n'est emprunte a personne. Survoler une
-realisation la couvre le temps du regard, puis la boucle revient. La pause et le
-mouvement reduit la remplacent par son image fixe.
+### La forme, et ce qu'elle veut
+
+La pastille posee dans la phrase n'est pas une image : c'est une **matiere
+vivante**, quatre noyaux fondus les uns dans les autres qui rebondissent contre
+ses parois. Elle est enfermee, et chaque choc se voit — la pastille est poussee,
+se deforme, et chauffe. C'est la seule couleur propre du site, et la seule chose
+qui change vraiment d'un monde a l'autre : **terre cuite le jour, lumiere froide
+la nuit**.
+
+Le defilement du hero raconte son evasion, et rien d'autre :
+
+| Avancee | Ce qui se passe |
+|---|---|
+| 0 % | elle circule et cogne doucement : on sent qu'elle est tenue |
+| 0 → 42 % | la phrase s'eloigne, la lutte s'intensifie, la paroi chauffe et s'eclaire |
+| 42 % | **la paroi cede** : un eclair, l'anneau part en onde de choc, la matiere jaillit |
+| 42 → 92 % | sa couleur gagne tout le fond, derriere les realisations |
+
+Tout se joue **au defilement**, pas sur une minuterie : on peut remonter, et la
+matiere rentre dans sa cage. L'orange n'est pas l'etat final du site : la suite
+du recit ramenera le papier ou l'encre.
 
 **Ce qui n'arrive jamais :** le defilement n'est pas detourne, aucune carte ne
 recouvre un mot, le flux ne se fige pas sous la main, rien ne bouge en mouvement

@@ -69,10 +69,13 @@
     <section class="hero" id="hero" aria-labelledby="hero-title" data-hero>
       <div class="hero__stage" data-stage>
 
+        <!-- La nappe : quand la forme s'echappe de la pastille, c'est
+             elle qui prend tout le fond. -->
+        <div class="escape" data-escape aria-hidden="true"></div>
         <div class="chains" data-chains aria-hidden="true"></div>
 
         <div class="hero__content" data-hero-content>
-          <h1 class="hero__title" id="hero-title" data-hero-title>Je donne une <span class="nowrap"><em>forme</em> <span class="pill" data-pill aria-hidden="true"><span class="pill__box" data-pill-box><img class="pill__loop" alt="" data-pill-loop src="/assets/hero/forme-fixe.webp"><img alt="" data-pill-img><img alt="" data-pill-img></span></span></span> aux idées.</h1>
+          <h1 class="hero__title" id="hero-title" data-hero-title>Je donne une <span class="nowrap"><em>forme</em> <span class="pill" data-pill aria-hidden="true"><span class="pill__box" data-pill-box><svg class="goo" viewBox="0 0 120 58" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><filter id="goo-f" x="-30%" y="-40%" width="160%" height="180%"><feGaussianBlur stdDeviation="5.4" result="f"/><feColorMatrix in="f" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -12"/></filter><linearGradient id="goo-g" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="var(--forme-1)"/><stop offset="1" stop-color="var(--forme-2)"/></linearGradient></defs><g filter="url(#goo-f)" fill="url(#goo-g)" data-goo><circle r="24"/><circle r="21"/><circle r="19"/><circle r="17"/></g></svg><span class="pill__burst" data-burst></span></span></span></span> aux idées.</h1>
           <p class="hero__lead">Spynel Kouton, designer graphique à Cotonou. Identités, affiches et interfaces pour les marques qui veulent être reconnues.</p>
           <a class="cta" href="mailto:kspynel@gmail.com" data-hero-cta data-cta>
             <span class="cta__body">
