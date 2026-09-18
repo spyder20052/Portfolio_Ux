@@ -51,12 +51,36 @@ de police. A auto-heberger avant mise en ligne.
 
 | # | Bloc | Etat |
 |---|---|---|
+| 00 | Ouverture | **fait** — le visiteur entoure l'idee |
 | 01 | Navigation | marque, theme, action ; l'action ne parait qu'une fois le hero passe |
 | 02 | Hero | **fait** |
 | 03 et suivants | a construire | un par un |
 
 La cinematique de lancement a ete retiree : elle compilait le mur de tuiles qui
 n'existe plus. Elle reste dans l'historique au commit `2f3421d`.
+
+## 00 — L'ouverture
+
+Le recit commence par un geste : **le visiteur entoure l'idee pour lui donner
+une forme**. Ce qu'il dessine devient la pastille du titre — et c'est de cette
+pastille que la matiere s'echappera, tout en bas du hero. La boucle est
+fermee : il enferme au debut ce qui se libere a la fin.
+
+1. Une matiere derive sur un fond nu et **fuit la main**. « Une idee, ca ne
+   tient pas en place. »
+2. « **Entourez-la.** » — et, si l'on hesite, un cercle pointille se dessine
+   tout seul autour d'elle, et repasse tant qu'on ne bouge pas.
+3. Le trace se regularise, devient une capsule, et **va se poser exactement sur
+   la pastille du titre**. La phrase se pose autour.
+
+**Le geste est volontairement tolerant** : trois cents degres parcourus autour
+de la matiere suffisent. Rien a viser, rien a refermer. Et elle **cesse de
+fuir des qu'on commence a dessiner** — sinon on lui courrait apres sans jamais
+pouvoir la cerner. Un tour inacheve s'efface sans rien casser : on recommence.
+
+Elle ne se joue **qu'une fois par visite**, jamais en mouvement reduit, et se
+passe par le bouton, par Echap, ou toute seule au bout de vingt-deux secondes.
+Sans JavaScript, elle n'existe pas : la page commence au hero.
 
 ## 02 — Hero
 

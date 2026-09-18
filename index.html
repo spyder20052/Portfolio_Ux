@@ -60,6 +60,34 @@
     </div>
   </header>
 
+  <!-- ══ 00 · OUVERTURE ════════════════════════════════════════════
+       Le visiteur entoure l'idée pour lui donner une forme. Ce qu'il
+       dessine devient la pastille du titre. Cachée par défaut : sans
+       script, la page commence directement au hero. -->
+  <div class="intro" data-intro-scene data-etat="entree" hidden>
+    <svg class="intro__svg" data-intro-svg aria-hidden="true">
+      <defs>
+        <filter id="intro-goo" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="7" result="f"/>
+          <feColorMatrix in="f" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11"/>
+        </filter>
+        <linearGradient id="intro-degrade" x1="0" y1="0" x2="0.35" y2="1">
+          <stop offset="0" stop-color="var(--forme-1)"/><stop offset="1" stop-color="var(--forme-2)"/>
+        </linearGradient>
+      </defs>
+      <path class="intro__guide" data-intro-guide></path>
+      <g class="intro__goo" data-intro-goo filter="url(#intro-goo)">
+        <circle/><circle/><circle/>
+      </g>
+      <path class="intro__trace" data-intro-trace></path>
+    </svg>
+
+    <p class="intro__mot" data-intro-mot1>Une idée, ça ne tient pas en place.</p>
+    <p class="intro__mot" data-intro-mot2>Entourez-la.<small>Un cercle du doigt ou de la souris suffit</small></p>
+
+    <button class="intro__passer" type="button" data-intro-passer>Passer</button>
+  </div>
+
   <main id="main">
 
     <!-- ══ 02 · HERO ═══════════════════════════════════════════════

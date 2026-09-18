@@ -9,5 +9,6 @@
 @import "./motion.css";
 @import "./components.css";
 
+@import "./sections/00-intro.css";
 @import "./sections/01-nav.css";
 @import "./sections/02-hero.css";

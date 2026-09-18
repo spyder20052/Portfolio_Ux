@@ -946,14 +946,18 @@ export default defineSection('hero', '[data-hero]', (hero) => {
   let savedPause = false;
   try { savedPause = localStorage.getItem(PAUSE_KEY) === '1'; } catch {}
 
-  const intro = html.dataset.intro === 'pending';
-  if (intro) {
-    // La phrase n'attend pas les polices : elle entre des que le DOM est
-    // la. Seul le trace des courbes a besoin des mesures definitives,
-    // donc seules les chaines attendent.
+  // « hold » : la cinematique d'ouverture est en cours, la phrase attend
+  // son signal. « pending » : pas de cinematique, elle entre tout de
+  // suite — elle n'attend pas les polices, seules les chaines le font.
+  const attend = html.dataset.intro === 'hold';
+  const intro = attend || html.dataset.intro === 'pending';
+  function joueEntree() {
     html.dataset.intro = 'play';
     setTimeout(() => { html.dataset.intro = 'done'; }, 2000);
+    if (!savedPause && !env.reduced) { state.boost = base * 26; wake(); }
   }
+  if (attend) window.addEventListener('kspynel:intro', joueEntree, { once: true });
+  else if (intro) joueEntree();
 
   const start = () => {
     isReady = true;
@@ -969,7 +973,7 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     }
     // Les cartes arrivent lancees puis se calment : l'entree de la
     // chaine utilise le meme ressort que le defilement.
-    if (intro && !savedPause) state.boost = base * 26;
+    if (intro && !attend && !savedPause) state.boost = base * 26;
     render(performance.now());
     wake();
   };

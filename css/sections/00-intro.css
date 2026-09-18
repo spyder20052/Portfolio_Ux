@@ -1,0 +1,124 @@
+/* ══════════════════════════════════════════════════════════════════
+ * 00 — LA CINEMATIQUE D'OUVERTURE
+ *
+ * Le visiteur entoure l'idee pour lui donner une forme. Ce qu'il dessine
+ * devient la pastille du titre — et c'est de cette pastille que la
+ * matiere s'echappera, tout en bas du hero.
+ *
+ * Rien ici ne doit ressembler a un jeu : le fond est celui du site, la
+ * voix est celle du titre, et le seul ajout est un trait d'encre.
+ * ══════════════════════════════════════════════════════════════════ */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  /* Le doigt dessine : le navigateur ne doit pas croire a un defilement. */
+  touch-action: none;
+  cursor: crosshair;
+  opacity: 1;
+  transition: opacity 0.7s var(--e-out);
+}
+.intro[data-etat="parti"] { opacity: 0; pointer-events: none; }
+/* Sans script, la scene reste cachee : `display: grid` gagnerait sinon
+   sur l'attribut hidden, et l'ouverture couvrirait tout le site. */
+.intro[hidden] { display: none; }
+
+.intro__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+}
+
+/* La matiere : la meme que celle du titre, fondue par le meme filtre. */
+.intro__goo circle { fill: url(#intro-degrade); }
+
+/* Le trait : celui du visiteur. Il s'epaissit a mesure qu'il cerne. */
+.intro__trace {
+  fill: none;
+  stroke: color-mix(in srgb, var(--fg) 72%, transparent);
+  stroke-width: calc(1.5px + var(--part, 0) * 1.6px);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 calc(var(--part, 0) * 12px) color-mix(in srgb, var(--forme-1) 70%, transparent));
+}
+.intro[data-etat="pris"] .intro__trace {
+  stroke: var(--forme-1);
+  stroke-width: 2.5px;
+  transition: stroke 0.3s var(--e-out);
+}
+
+/* L'indication : le geste montre, pas explique. Elle se retrace tant
+   qu'on hesite, et disparait des qu'on commence.                     */
+.intro__guide {
+  fill: none;
+  stroke: color-mix(in srgb, var(--fg) 26%, transparent);
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 9;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 0.5s var(--e-out);
+}
+.intro__guide--anime {
+  opacity: 0.9;
+  animation: guide-trace 2.4s var(--e-inout) both;
+}
+@keyframes guide-trace {
+  from { stroke-dashoffset: 620; opacity: 0; }
+  22%  { opacity: 0.9; }
+  78%  { opacity: 0.9; }
+  to   { stroke-dashoffset: 0; opacity: 0; }
+}
+
+/* ── Les mots ─────────────────────────────────────────────────────*/
+.intro__mot {
+  position: absolute;
+  inset-inline: var(--gutter);
+  inset-block-start: 14%;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 0.9rem + 2.1vw, 2.6rem);
+  line-height: 1.1;
+  letter-spacing: var(--ls-display);
+  color: var(--fg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s var(--e-out);
+}
+.intro__mot small {
+  display: block;
+  margin-block-start: 0.6rem;
+  font-family: var(--font-body);
+  font-weight: var(--w-body);
+  font-size: var(--step--1);
+  letter-spacing: 0.02em;
+  color: var(--fg-muted);
+}
+
+/* Passer : toujours la, jamais au centre de l'attention. */
+.intro__passer {
+  position: absolute;
+  inset-block-end: var(--sp-6);
+  inset-inline-end: var(--gutter);
+  padding: 0.5rem 0.9rem;
+  font-family: var(--font-body);
+  font-size: var(--step--1);
+  color: var(--fg-muted);
+  cursor: pointer;
+  transition: color var(--t-base) var(--e-out);
+}
+.intro__passer:hover { color: var(--fg); }
+
+/* Le hero attend son tour : sa phrase ne se pose qu'apres. */
+html[data-intro="hold"] :is(.hero__content, .nav__inner) > *,
+html[data-intro="hold"] .hero__pause,
+html[data-intro="hold"] .chains { opacity: 0; }
+
+/* Sans script, en mouvement reduit ou deja vue : elle n'existe pas. */
+@media (prefers-reduced-motion: reduce) { .intro { display: none; } }
