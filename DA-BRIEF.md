@@ -85,7 +85,7 @@ scene ne fait que suivre la position de la page.
 | Geste | Effet |
 |---|---|
 | ne rien faire | les chaines circulent, lentement |
-| approcher le curseur | les cartes enflent au passage de la main, la plus proche donne son nom, la pastille du titre la reprend. **Le flux ne s'arrete jamais** |
+| approcher le curseur | les cartes enflent au passage de la main et la plus proche donne son nom. **Le flux ne s'arrete jamais.** Ce survol n'existe que dans le hero au repos : des que la scene se met en marche, les cartes cessent de repondre — la fin est un tableau, pas un terrain de jeu |
 | defiler | la scene avance, les chaines accelerent jusqu'a trois fois et s'etirent dans le sens du mouvement |
 | remonter | elles repartent a l'envers |
 | survoler la pastille | elle s'ouvre et **souffle toute la phrase** : chaque mot, le chapo et le bouton partent en ligne droite depuis son centre, plus loin s'ils en sont proches, en tournant et en se brouillant. L'image se decale sous le curseur. Tout revient d'un bloc a la sortie |

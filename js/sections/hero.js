@@ -404,8 +404,13 @@ export default defineSection('hero', '[data-hero]', (hero) => {
 
       // L'aimant : la carte enfle quand la main passe pres d'elle, et
       // se repose des qu'elle s'eloigne. Le flux, lui, ne s'arrete pas.
+      //
+      // Il n'existe que dans le hero au repos. Des que la scene se met
+      // en marche, les cartes cessent de repondre au curseur : la fin
+      // est un tableau, pas un terrain de jeu.
       let target = 0;
-      if (state.tap === card) target = 1;
+      if (chain.q > 0.04) target = 0;
+      else if (state.tap === card) target = 1;
       else if (state.pointer && !env.reduced && op > 0.3) {
         const dx = pt.x - state.px, dy = pt.y - state.py;
         target = Math.exp(-(dx * dx + dy * dy) / R2);
