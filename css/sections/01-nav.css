@@ -1,7 +1,13 @@
 /* ══════════════════════════════════════════════════════════════════
  * 01 — NAVIGATION
- * La marque, le theme, l'action. Rien d'autre tant qu'il n'y a pas
- * d'autres sections vers lesquelles pointer.
+ *
+ * Elle n'a pas de barre. Une barre est une surface, et une surface
+ * repeint le fond : sur la fin du hero, ou la couleur occupe tout
+ * l'ecran, un bandeau creme coupait la scene en deux.
+ *
+ * Il reste donc deux marques posees sur la page, sans plaque : la
+ * signature a gauche, le monde et l'action a droite. Leur encre suit
+ * le sol — sombre sur le creme, claire sur la nuit et sur la couleur.
  * ══════════════════════════════════════════════════════════════════ */
 :root { --nav-h: 4.5rem; }
 
@@ -13,39 +19,46 @@
   height: var(--nav-h);
   display: flex;
   align-items: center;
-  /* La barre ne couvre que ses propres commandes : sans cela, elle
+  color: var(--nav-ink, var(--fg));
+  /* Elle ne couvre que ses propres commandes : sans cela, elle
      capterait le pointeur sur toute la largeur et les realisations qui
-     passent sous elle ne seraient plus survolables. */
+     passent dessous ne seraient plus survolables. */
   pointer-events: none;
-  transition: transform var(--t-base) var(--e-out), background-color var(--t-base) var(--e-out);
+  transition: transform var(--t-base) var(--e-out), color var(--t-slow) var(--e-out);
 }
-html[data-nav="hidden"] .nav { transform: translateY(-100%); }
-/* Une fois opaque, la barre redevient une surface : elle couvre ce qui
-   passe derriere elle, donc elle en recoit aussi le pointeur. */
-html[data-nav="solid"] .nav { background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); pointer-events: auto; }
+/* Elle ne se derobe plus au defilement. Se cacher etait le prix d'une
+   plaque qui couvrait la page ; deux marques transparentes ne coutent
+   rien a personne, et l'action reste a portee tout du long — c'est
+   justement pendant la scene qu'elle devient la seule. */
+
+/* Quand la couleur a tout pris, l'encre passe au clair. C'est le seul
+   moment ou la page cesse d'etre creme ou nuit. */
+html[data-fond="couleur"] { --nav-ink: #FFF; }
+/* Et l'anneau de focus avec elle : un anneau sombre sur la couleur se
+   perdrait dans le fond. */
+.nav :is(a, button):focus-visible { outline-color: currentColor; }
 
 .nav__inner {
   display: flex;
-  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-4);
   width: 100%;
   min-width: 0;
 }
-.nav__inner > .row { flex-wrap: nowrap; }
-.nav__brand, .nav__cta, .theme { pointer-events: auto; }
+.nav__brand, .nav__cta, .nav__monde { pointer-events: auto; }
 
-/* ── La marque ────────────────────────────────────────────────────
+/* ── La signature ─────────────────────────────────────────────────
  * Elle parle avec la voix du titre. Au survol et au focus, les lettres
  * se penchent l'une apres l'autre et le point enfle : le logotype
- * repond, sans jamais changer de largeur — une bascule en italique
+ * repond sans jamais changer de largeur — une bascule en italique
  * deplacerait les lettres, un cisaillement non.                     */
 .nav__brand {
   font-family: var(--font-display);
-  font-size: 1.62rem;
+  font-size: 1.5rem;
   line-height: 1;
   letter-spacing: -0.012em;
+  color: inherit;
   padding-block: 0.15em;   /* la place que prend la lettre qui se leve */
 }
 .nav__l,
@@ -55,56 +68,125 @@ html[data-nav="solid"] .nav { background: color-mix(in srgb, var(--bg) 88%, tran
   transition: transform 0.5s var(--e-spring);
   transition-delay: calc(var(--i, 0) * 32ms);
 }
-.nav__dot { transform-origin: 50% 70%; }
+/* Le point n'est pas une lettre : c'est la matiere, en tout petit. */
+.nav__dot {
+  transform-origin: 50% 70%;
+  color: var(--forme-2);
+  transition: transform 0.5s var(--e-spring), color var(--t-slow) var(--e-out);
+}
+html[data-fond="couleur"] .nav__dot { color: inherit; }
 .nav__brand:hover .nav__l,
 .nav__brand:focus-visible .nav__l { transform: skewX(-12deg) translateY(-0.055em); }
-/* Le point arrive apres la derniere lettre : c'est la signature. */
 .nav__brand:hover .nav__dot,
 .nav__brand:focus-visible .nav__dot { transform: translateX(0.07em) scale(1.95); }
 
-/* Fonction : ne jamais montrer deux fois la meme action a l'ecran.
-   Absent tant que le bouton du hero est la — donc absent aussi quand
-   il n'y a pas de script pour en juger. */
+/* ── Le groupe de droite ──────────────────────────────────────────*/
+.nav__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+/* L'action. Fonction : ne jamais montrer deux fois la meme chose. Elle
+   n'existe pas tant que celle du hero est a l'ecran — donc pas non
+   plus sans script, qui ne peut pas en juger.
+   Elle ne parait pas : elle s'ouvre, comme la capsule du titre s'ouvre
+   sous la main. Une grille de 0fr a 1fr anime la largeur sans qu'on
+   ait a la mesurer. */
 .nav__cta {
-  min-height: 2.6rem;
-  padding-inline: var(--sp-5);
+  display: grid;
+  grid-template-columns: 0fr;
+  align-items: center;
+  min-height: 2.4rem;
+  border: var(--stroke) solid transparent;
+  border-radius: var(--r-full);
+  color: inherit;
+  font-family: var(--font-body);
+  font-weight: var(--w-body);
   font-size: var(--step--1);
+  white-space: nowrap;
   opacity: 0;
   visibility: hidden;
-  transition: opacity var(--t-base) var(--e-out), visibility 0s linear var(--t-base),
+  transition: grid-template-columns 0.6s var(--e-out), opacity 0.35s var(--e-out),
+              visibility 0s linear 0.6s, border-color 0.4s var(--e-out),
               background-color var(--t-base) var(--e-out), color var(--t-base) var(--e-out);
 }
-/* Elle revient quand le hero est passe, ou quand sa phrase s'est
-   effacee pendant la scene : l'action ne disparait jamais. */
+.nav__cta > span {
+  overflow: hidden;
+  min-width: 0;
+  padding-inline: 0;
+  transition: padding 0.6s var(--e-out);
+}
 html:is([data-nav-cta], [data-cta-gone]) .nav__cta {
+  grid-template-columns: 1fr;
   opacity: 1;
   visibility: visible;
-  transition: opacity var(--t-base) var(--e-out), visibility 0s linear 0s,
+  border-color: color-mix(in srgb, currentColor 34%, transparent);
+  transition: grid-template-columns 0.6s var(--e-out), opacity 0.35s var(--e-out),
+              visibility 0s linear 0s, border-color 0.4s var(--e-out) 0.2s,
               background-color var(--t-base) var(--e-out), color var(--t-base) var(--e-out);
 }
+html:is([data-nav-cta], [data-cta-gone]) .nav__cta > span { padding-inline: 1.15rem; }
+.nav__cta:hover, .nav__cta:focus-visible {
+  background: currentColor;
+  border-color: currentColor;
+}
+/* Le texte prend la couleur du fond : c'est le seul moyen de rester
+   lisible sur une pastille qui vaut l'encre du moment. */
+.nav__cta:is(:hover, :focus-visible) > span { color: var(--bg); }
+html[data-fond="couleur"] .nav__cta:is(:hover, :focus-visible) > span { color: var(--forme-2); }
+
 @media (max-width: 560px) {
   .nav__cta { display: none; }
 }
 
-/* Bascule de theme : un seul controle pour tout le site. */
-.theme {
+/* ── Le monde ─────────────────────────────────────────────────────
+ * La bascule de theme n'est pas une icone : c'est la forme dans sa
+ * cage, en miniature. Elle dit le monde ou l'on est — chaude le jour,
+ * froide la nuit — et c'est le meme objet que celui du titre.        */
+.nav__monde {
   display: grid;
   place-items: center;
-  width: 2.6rem;
-  height: 2.6rem;
-  border: var(--stroke) solid var(--line-strong);
+  width: 3.2rem;
+  height: 1.7rem;
+  border: var(--stroke) solid color-mix(in srgb, currentColor 30%, transparent);
   border-radius: var(--r-full);
-  color: var(--fg-muted);
+  color: inherit;
   cursor: pointer;
-  transition: color var(--t-base) var(--e-out), border-color var(--t-base) var(--e-out),
-              transform var(--t-fast) var(--e-out);
+  transition: border-color var(--t-base) var(--e-out), transform var(--t-fast) var(--e-out);
 }
-.theme:hover { color: var(--fg); border-color: var(--fg); }
-.theme:active { transform: scale(0.94); }
-.theme svg { transition: transform var(--t-slow) var(--e-out); }
-:root[data-theme="dark"] .theme svg { transform: rotate(180deg); }
+.nav__monde:hover { border-color: color-mix(in srgb, currentColor 64%, transparent); }
+.nav__monde:active { transform: scale(0.95); }
+
+.nav__forme {
+  width: 1.05rem;
+  height: 1.05rem;
+  background: radial-gradient(60% 120% at 40% 25%, var(--forme-1), var(--forme-2));
+  border-radius: 58% 42% 47% 53% / 46% 55% 45% 54%;
+  /* Elle va d'un bout a l'autre de sa cage : le jour a gauche, la nuit
+     a droite. Le mouvement dit le sens du geste avant le clic. */
+  translate: -0.6rem 0;
+  transition: translate 0.55s var(--e-spring), background var(--t-slow) var(--e-out);
+  animation: nav-vit 4.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+:root[data-theme="dark"] .nav__forme { translate: 0.6rem 0; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .nav__forme { translate: 0.6rem 0; }
+}
+.nav__monde:hover .nav__forme { scale: 1.12; }
+/* Quand la matiere est devenue le fond, la cage ne peut plus la
+   montrer en couleur : elle la montre en clair. */
+html[data-fond="couleur"] .nav__forme { background: #FFF; }
+
+@keyframes nav-vit {
+  0%, 100% { border-radius: 58% 42% 47% 53% / 46% 55% 45% 54%; }
+  33%      { border-radius: 44% 56% 62% 38% / 58% 42% 58% 42%; }
+  66%      { border-radius: 63% 37% 38% 62% / 41% 62% 38% 59%; }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .nav__l, .nav__dot, .theme svg { transition: none; }
+  .nav__l, .nav__dot, .nav__forme, .nav__cta, .nav__cta > span { transition: none; }
+  .nav__forme { animation: none; }
   .nav__brand:is(:hover, :focus-visible) :is(.nav__l, .nav__dot) { transform: none; }
 }

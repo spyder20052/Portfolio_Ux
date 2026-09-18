@@ -51,9 +51,9 @@ de police. A auto-heberger avant mise en ligne.
 
 | # | Bloc | Etat |
 |---|---|---|
-| — | Chargement | **fait** — la matiere libre, en attendant les polices |
+| — | Chargement | **fait** — aucune cage ne lui va |
 | 00 | Ouverture | **fait** — le visiteur entoure l'idee |
-| 01 | Navigation | marque, theme, action ; l'action ne parait qu'une fois le hero passe |
+| 01 | Navigation | **fait** — sans barre : deux marques dont l'encre suit le sol |
 | 02 | Hero | **fait** |
 | 03 et suivants | a construire | un par un |
 
@@ -96,14 +96,48 @@ Elle ne se joue **qu'une fois par visite**, jamais en mouvement reduit, et se
 passe par le bouton, par Echap, ou toute seule au bout de vingt-deux secondes.
 Sans JavaScript, elle n'existe pas : la page commence au hero.
 
-## Le chargement
+## Le chargement — aucune cage ne lui va
 
-Il parait avant la feuille de styles, en ligne dans la page, et montre deja la
-matiere — **libre**, jamais en capsule : la capsule est la fin de l'histoire,
-pas son debut. Il s'efface quand les polices sont pretes, jamais avant
-sept cents millisecondes (un ecran qui clignote est pire qu'un ecran qui pose)
-et jamais au-dela de deux secondes et demie. Sans JavaScript, il se leve tout
-seul au bout de trois secondes et demie : rien ne doit pouvoir enfermer la page.
+Il ne compte pas, il raconte. Un contour pointille se trace autour de la
+matiere : **un carre**. Elle y est aspiree, elle le remplit, elle force — et
+elle gicle par un cote. Le carre s'effondre. **Un triangle** se trace : elle se
+tasse dans le bas, essaie de grimper vers la pointe, glisse et s'echappe par
+l'angle. **Une fente** : elle s'y etire en colonne et jaillit par le haut.
+Chaque essai est plus court que le precedent.
+
+**Jamais de cercle.** C'est la reponse, et c'est au visiteur de la trouver —
+trente secondes plus tard, c'est exactement ce qu'il dessinera. Le chargement
+pose le probleme ; l'ouverture le resout. La capsule, elle, n'apparait qu'a la
+toute fin : elle est ce que le visiteur a fabrique.
+
+Cote technique : en ligne dans la page, un SVG de 120 unites, un filtre de
+fusion et deux animations CSS — rien a telecharger, rien a executer. Il
+s'efface quand les polices sont pretes, jamais avant **1,2 s** (le temps de
+voir deux cages echouer) et jamais au-dela de deux secondes et demie. Sans
+JavaScript, il se leve seul au bout de trois secondes et demie : rien ne doit
+pouvoir enfermer la page. En mouvement reduit, il n'y a plus de poursuite :
+la matiere est posee la, et c'est tout.
+
+## 01 — La navigation, sans barre
+
+Une barre est une surface, et une surface repeint le fond. Sur la fin du hero,
+ou la couleur occupe tout l'ecran, le bandeau creme coupait la scene en deux :
+il a ete supprime, pas ameliore.
+
+Il reste **deux marques posees sur la page**. La signature a gauche, dont le
+point n'est pas une lettre mais la matiere en tout petit. A droite, le monde et
+l'action. Leur encre suit le sol : sombre sur le creme, claire sur la nuit,
+claire sur la couleur — c'est le hero lui-meme qui declare le sol qu'il peint.
+
+**La bascule de theme n'est pas une icone** : c'est la forme dans sa cage, en
+miniature, le meme objet que celui du titre. Elle est a gauche le jour, a
+droite la nuit, et le deplacement dit le sens du geste avant le clic.
+
+**L'action ne parait pas : elle s'ouvre.** Tant que le bouton du hero est a
+l'ecran, elle n'existe pas — jamais deux fois la meme action. Quand il s'en
+va, la pastille s'ecarte et le mot sort d'elle, comme la capsule du titre
+s'ouvre sous la main. Et la barre ne se derobe plus au defilement : se cacher
+etait le prix de la plaque.
 
 ## 02 — Hero
 

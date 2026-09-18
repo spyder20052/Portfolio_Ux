@@ -93,12 +93,16 @@ function shape(corner, A, B, W, H, D) {
  * la ou etait la phrase. Meme sens de parcours que la courbe de coin,
  * pour que le passage de l'une a l'autre ne retourne jamais le flux.
  */
-function band(corner, W, H) {
+function band(corner, W, H, ouvre = 0) {
   // Un arc, pas une ligne : les deux bandes se creusent en sens
   // contraire et forment une lentille. Avec la rotation des cartes le
   // long de la courbe, on lit un cylindre vu de l'interieur.
-  const y = corner === 'top' ? 0.33 : 0.69;
-  const creux = corner === 'top' ? 0.1 : -0.1;
+  //
+  // `ouvre` ecarte les deux arcs et les aplatit : c'est ce qui degage
+  // le couloir du milieu quand le mot de la fin parait. Sans lui, la
+  // lentille se referme exactement la ou il faut lire.
+  const y = (corner === 'top' ? 0.33 : 0.69) + (corner === 'top' ? -0.07 : 0.07) * ouvre;
+  const creux = (corner === 'top' ? 0.1 : -0.1) * (1 - ouvre * 0.72);
   return [
     { x: -0.3 * W, y: (y - creux) * H },
     { x:  0.2 * W, y: (y + creux * 1.15) * H },
@@ -353,13 +357,16 @@ export default defineSection('hero', '[data-hero]', (hero) => {
       if (!ctrl && chain.near) ctrl = chain.near;
       chain.near = ctrl;
       chain.far = ctrl ? band(chain.name, W, H) : null;
+      chain.ouvert = ctrl ? band(chain.name, W, H, 1) : null;
       chain.pathNear = ctrl ? buildPath(ctrl) : null;
       chain.path = chain.pathNear;
       chain.q = 0;
+      chain.fin = 0;
       // Le pool est dimensionne pour la plus longue des deux formes,
       // avec une carte d'avance : la chaine n'a jamais de trou quand une
       // carte sort et qu'une autre entre.
-      const longest = ctrl ? Math.max(chain.pathNear.length, buildPath(chain.far, 60).length) : 0;
+      const longest = ctrl ? Math.max(chain.pathNear.length,
+        buildPath(chain.far, 60).length, buildPath(chain.ouvert, 60).length) : 0;
       const want = ctrl ? Math.ceil(longest / gapTarget) + 2 : 0;
       while (chain.pool.length < want) chain.pool.push(makeCard(chain));
       while (chain.pool.length > want) chain.pool.pop().el.remove();
@@ -484,6 +491,31 @@ export default defineSection('hero', '[data-hero]', (hero) => {
       dx: Math.cos(a + 0.6), dy: Math.sin(a + 0.6) * 0.7,   // sa direction de fuite
     };
   });
+  // Les noyaux ne sont pas quatre billes : ce sont les maillons d'une
+  // seule masse. Chaque paire voisine est tenue a une distance ou les
+  // deux disques se recouvrent encore — la matiere peut donc s'etirer
+  // jusqu'a remplir la capsule, mais jamais se couper en morceaux.
+  // Sans ces liens, la cohesion seule cedait : la vitesse de croisiere
+  // relance les noyaux a chaque image, ils depassaient le centre et
+  // finissaient aux deux bouts de la cage, separes.
+  const LIENS = blobs.slice(1).map((b, i) => ({
+    a: blobs[i], b, max: (blobs[i].r + b.r) * 0.74,
+  }));
+
+  /** On ramene les maillons a portee les uns des autres. */
+  function relie() {
+    for (let k = 0; k < 3; k++) {
+      for (const l of LIENS) {
+        const dx = l.b.x - l.a.x, dy = l.b.y - l.a.y;
+        const d = Math.hypot(dx, dy) || 1;
+        if (d <= l.max) continue;
+        const c = (d - l.max) / 2, ux = dx / d, uy = dy / d;
+        l.a.x += ux * c; l.a.y += uy * c;
+        l.b.x -= ux * c; l.b.y -= uy * c;
+      }
+    }
+  }
+
   // Ce que la pastille encaisse : une poussee et une deformation, qui
   // s'amortissent toutes seules.
   const shove = { x: 0, y: 0, bulge: 0 };
@@ -537,6 +569,20 @@ export default defineSection('hero', '[data-hero]', (hero) => {
       // Un peu de desordre, sinon les trajectoires deviennent regulieres.
       b.vx += (Math.random() - 0.5) * 6 * dt * (1 + agit * 4);
       b.vy += (Math.random() - 0.5) * 5 * dt * (1 + agit * 4);
+      // La vitesse revient toujours a sa croisiere : sans ce rappel, la
+      // matiere garde l'elan de la lutte et s'agite encore une fois
+      // revenue au calme.
+      const vit = Math.hypot(b.vx, b.vy) || 1;
+      const cible = CROISIERE * (1 + agit * 2.6);
+      const k = 1 + (cible / vit - 1) * Math.min(1, dt * 1.6);
+      b.vx *= k; b.vy *= k;
+    }
+
+    // La masse se recolle, puis seulement apres on regarde les parois :
+    // un maillon rappele ne doit jamais se retrouver hors de la cage.
+    relie();
+
+    for (const b of blobs) {
       for (const [axe, min, max] of [['x', CAGE.x0, CAGE.x1], ['y', CAGE.y0, CAGE.y1]]) {
         const v = axe === 'x' ? 'vx' : 'vy';
         if (b[axe] < min + b.r || b[axe] > max - b.r) {
@@ -552,13 +598,6 @@ export default defineSection('hero', '[data-hero]', (hero) => {
           shove.bulge = Math.min(1, shove.bulge + force * (0.9 + agit * 1.2));
         }
       }
-      // La vitesse revient toujours a sa croisiere : sans ce rappel, la
-      // matiere garde l'elan de la lutte et s'agite encore une fois
-      // revenue au calme.
-      const vit = Math.hypot(b.vx, b.vy) || 1;
-      const cible = CROISIERE * (1 + agit * 2.6);
-      const k = 1 + (cible / vit - 1) * Math.min(1, dt * 1.6);
-      b.vx *= k; b.vy *= k;
       b.el.setAttribute('cx', b.x.toFixed(2));
       b.el.setAttribute('cy', b.y.toFixed(2));
     }
@@ -662,7 +701,7 @@ export default defineSection('hero', '[data-hero]', (hero) => {
   let shakeNow = 0;
 
   /** Tout se referme : la matiere n'est jamais sortie. */
-  function reenferme() { escaped = false; }
+  function reenferme() { escaped = false; html.removeAttribute('data-fond'); }
 
   /**
    * La paroi cede. On ne montre pas l'explosion : on la fait sentir.
@@ -672,6 +711,9 @@ export default defineSection('hero', '[data-hero]', (hero) => {
    */
   function breakOut(sr) {
     escaped = true;
+    // Le sol a change : la barre n'a plus la meme encre. C'est le seul
+    // moment du site ou la page n'est ni creme ni nuit.
+    html.dataset.fond = 'couleur';
     const r = pill.getBoundingClientRect();
     const ex = `${((r.left + r.width / 2 - sr.left) / sr.width * 100).toFixed(1)}%`;
     const ey = `${((r.top + r.height / 2 - sr.top) / sr.height * 100).toFixed(1)}%`;
@@ -793,10 +835,15 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     // Les bandes sont formees bien avant la fin : sinon les cartes
     // restent en transit et le milieu reste vide trop longtemps.
     const q = env.reduced ? 0 : smooth(0.48, 0.78, p);
+    // Le travail s'ecarte pour laisser passer la conclusion : les deux
+    // arcs s'ouvrent juste avant qu'elle ne paraisse.
+    const ouvre = env.reduced ? 0 : smooth(0.6, 0.78, p);
     for (const chain of chains) {
-      if (!chain.near || Math.abs(q - chain.q) < 0.0015) continue;
-      chain.q = q;
-      chain.path = q <= 0 ? chain.pathNear : buildPath(lerpCtrl(chain.near, chain.far, q));
+      if (!chain.near) continue;
+      if (Math.abs(q - chain.q) < 0.0015 && Math.abs(ouvre - chain.fin) < 0.0015) continue;
+      chain.q = q; chain.fin = ouvre;
+      const arrivee = ouvre > 0 ? lerpCtrl(chain.far, chain.ouvert, ouvre) : chain.far;
+      chain.path = q <= 0 ? chain.pathNear : buildPath(lerpCtrl(chain.near, arrivee, q));
     }
 
     best = null;
@@ -1029,6 +1076,7 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     document.removeEventListener('visibilitychange', onVisibility);
     document.fonts?.removeEventListener?.('loadingdone', onFontsDone);
     html.removeAttribute('data-cta-gone');
+    html.removeAttribute('data-fond');
     layer.replaceChildren();
   };
 });
