@@ -235,31 +235,58 @@ debordement lateral, aucune carte sur un mot, 120 images par seconde sans image
 longue, y compris a la fin de la scene avec vingt-cinq cartes a l'ecran. Build
 de production reussi.
 
-## 03 — Le travail
+## 03 — Le travail : elle traverse
 
-Le hero fait passer les realisations : petites, en mouvement, dans les coins.
-Ici c'est l'inverse, et c'est tout le propos : elles **s'arretent**, elles sont
-**grandes**, et la page ne bouge plus. On a vu passer, maintenant on regarde.
+Le hero finit par une evasion : la matiere sort de sa cage et occupe l'ecran.
+**Elle ne disparait pas pour autant.** Ici, elle descend la page le long d'un
+fil, s'arrete a chaque realisation, entre dedans — et c'est par elle que le
+visuel se revele. Derriere elle le fil est en couleur, devant il n'est qu'un
+trait : on voit ou l'on en est sans qu'aucun compteur ne le dise. Au bout du
+voyage elle se pose dans le bouton, et l'action c'est elle.
+
+Le rythme est porte par son corps : **mince et etiree entre deux projets**,
+elle se faufile ; **ronde et pleine dans le cadre**, elle s'installe. Ses
+rayons vont de 12 a 20 pixels, on le lit sans y penser. Elle sent aussi la
+main : quand le curseur passe pres, elle se penche vers lui — le meme
+caractere que dans le hero, mais curieuse au lieu d'inquiete.
+
+Le fil est **trace a l'execution** : il passe par le centre de chaque visuel,
+donc par leur place reelle. Il disparait sous les images et ressort entre
+elles. Sur une colonne, ou tous les centres sont alignes, un point s'intercale
+entre chaque paire, ecarte d'un cote puis de l'autre : elle serpente au lieu
+de tomber.
+
+**Le defilement n'est jamais detourne.** Elle est toujours a hauteur d'oeil,
+c'est la page qui passe sous elle — sauf sur le dernier demi-ecran, ou le
+regard ne peut plus descendre : elle prend alors de l'avance pour atteindre le
+bouton. Et **une realisation ouverte le reste** : on peut remonter pour relire.
+
+### Ce qui ne bouge pas
 
 **Un visuel n'est jamais rogne.** Une affiche coupee n'est plus une affiche :
-les images gardent leur forme, bornees seulement en hauteur pour qu'une
-verticale ne prenne pas trois ecrans. C'est leur variete de formats — portrait,
-carre, seize-neuvieme — qui donne son rythme a la page, pas une grille.
+les images gardent leur forme, bornees seulement en hauteur. C'est la variete
+de leurs formats — portrait, carre, seize-neuvieme — qui donne son rythme a la
+page, pas une grille. Chaque entree se range contre la marge, une fois a
+gauche une fois a droite, et l'air tombe au centre.
 
-Chaque entree se range **contre la marge**, une fois a gauche une fois a
-droite, et l'air se retrouve au centre, entre le visuel et le texte. Les
-colonnes s'echangent avec elle : le texte garde toujours la meme largeur, sinon
-les titres ne casseraient pas au meme endroit d'une entree a l'autre.
+Le numero est la seule couleur de l'interface, et c'est la matiere du hero. La
+nuit renverse la teinte : le fonce disparaitrait sur le noir.
 
-Le numero est **la seule couleur de l'interface**, et c'est la matiere du hero.
-La nuit la renverse : le fonce disparaitrait sur le noir, c'est donc la teinte
-claire qui porte.
+### Ce qui garantit que le travail se voit
 
-**Tout est dans le HTML.** Six entrees ecrites en clair, avec leurs `srcset` et
-leurs dimensions : c'est du contenu, pas un effet. Sans JavaScript la section
-est entiere et lisible — les entrees au defilement ne font que retarder ce qui
-est deja la.
+Tout est ecrit dans le HTML, avec `srcset` et dimensions. **Le contenu est
+visible par defaut** : c'est le script qui *demande* la mise en scene, en
+posant `est-scenarisee` sur la section. Si quoi que ce soit echoue en route,
+les six realisations restent la — on n'a pas le droit de cacher du contenu
+derriere une animation. Sans script et en mouvement reduit, le fil n'existe
+pas et tout est deja ouvert.
+
+Cote cout : le dessin est **fixe et de la taille d'un ecran**, c'est sa fenetre
+qui suit le defilement. Un SVG haut de six ecrans se repeindrait en entier a
+chaque image ; ici la surface a peindre ne depend plus de la longueur de la
+section. Le masque d'ouverture est retire des qu'il est entier, et le fil n'est
+reecrit que s'il a bouge.
 
 La selection dit la variete plutot que le volume : identite, campagne, affiche,
 produit numerique, branding. Et la fin ne fait pas semblant — quatorze autres
-attendent leur tour, et la seule action reste la meme : ecrire.
+attendent leur tour.

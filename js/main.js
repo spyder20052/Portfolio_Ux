@@ -14,12 +14,13 @@ import { initScroll, initNavState } from './lib/scroll.js';
 import theme from './sections/theme.js';
 import intro from './sections/intro.js';
 import hero  from './sections/hero.js';
+import travail from './sections/travail.js';
 import nav   from './sections/nav.js';
 
 /** Les sections, dans l'ordre d'apparition a l'ecran. */
 // nav avant hero : le hero lit l'etat du bouton de la barre pour tracer ses courbes.
 // intro en premier : le hero attend qu'elle ait fini pour poser sa phrase.
-const SECTIONS = [theme, intro, nav, hero];
+const SECTIONS = [theme, intro, nav, hero, travail];
 
 /**
  * Le chargement s'efface quand les polices sont pretes — c'est d'elles

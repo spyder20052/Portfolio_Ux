@@ -189,8 +189,29 @@
         <h2 class="travail__titre" id="travail-titre" data-reveal>Six fois où une idée<br>a pris forme.</h2>
       </header>
 
+      <!-- Le fil. Il est trace a l'execution : il passe par le centre
+           de chaque visuel, donc il depend de leur place reelle. La
+           matiere le descend a hauteur d'oeil. -->
+      <svg class="fil" data-fil aria-hidden="true" focusable="false">
+        <defs>
+          <filter id="fil-goo" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/>
+            <feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10"/>
+          </filter>
+          <linearGradient id="fil-deg" x1="0" y1="0" x2="0.35" y2="1">
+            <stop offset="0" stop-color="var(--forme-1)"/>
+            <stop offset="1" stop-color="var(--forme-2)"/>
+          </linearGradient>
+        </defs>
+        <path class="fil__reste" data-fil-reste></path>
+        <path class="fil__fait" data-fil-fait></path>
+        <g class="fil__masse" data-fil-masse>
+          <circle r="15"/><circle r="12"/><circle r="10"/>
+        </g>
+      </svg>
+
       <ol class="travail__liste">
-        <li class="oeuvre" data-reveal>
+        <li class="oeuvre">
           <figure class="oeuvre__vue">
             <img src="/assets/projects/snaki/hero-medium.webp"
                  srcset="/assets/projects/snaki/hero-small.webp 600w, /assets/projects/snaki/hero-medium.webp 1200w, /assets/projects/snaki/hero-large.webp 1920w"
@@ -205,7 +226,7 @@
             <p class="oeuvre__texte">Identité complète pour une marque de snacking. Des codes francs, une palette qui tient sur un gobelet comme sur une affiche.</p>
           </div>
         </li>
-        <li class="oeuvre" data-reveal>
+        <li class="oeuvre">
           <figure class="oeuvre__vue">
             <img src="/assets/projects/shooting-1/hero-medium.webp"
                  srcset="/assets/projects/shooting-1/hero-small.webp 600w, /assets/projects/shooting-1/hero-medium.webp 1200w, /assets/projects/shooting-1/hero-large.webp 1920w"
@@ -220,7 +241,7 @@
             <p class="oeuvre__texte">Direction visuelle d'une campagne beauté centrée sur les textures, le produit, et la diversité des cheveux.</p>
           </div>
         </li>
-        <li class="oeuvre" data-reveal>
+        <li class="oeuvre">
           <figure class="oeuvre__vue">
             <img src="/assets/projects/visual-3/hero-medium.webp"
                  srcset="/assets/projects/visual-3/hero-small.webp 600w, /assets/projects/visual-3/hero-medium.webp 1200w, /assets/projects/visual-3/hero-large.webp 1920w"
@@ -235,7 +256,7 @@
             <p class="oeuvre__texte">Affiches et visuels événementiels pour le BDE Epitech, du temps de carême à une soirée cinéma solidaire.</p>
           </div>
         </li>
-        <li class="oeuvre" data-reveal>
+        <li class="oeuvre">
           <figure class="oeuvre__vue">
             <img src="/assets/projects/arbitra/gallery-03-medium.webp"
                  srcset="/assets/projects/arbitra/gallery-03-small.webp 600w, /assets/projects/arbitra/gallery-03-medium.webp 1200w, /assets/projects/arbitra/gallery-03-large.webp 1920w"
@@ -250,7 +271,7 @@
             <p class="oeuvre__texte">Plateforme de trading algorithmique pour le Web3. Beaucoup de données, une seule règle : qu'on lise vite.</p>
           </div>
         </li>
-        <li class="oeuvre" data-reveal>
+        <li class="oeuvre">
           <figure class="oeuvre__vue">
             <img src="/assets/projects/future-studio/gallery-01-medium.webp"
                  srcset="/assets/projects/future-studio/gallery-01-small.webp 600w, /assets/projects/future-studio/gallery-01-medium.webp 1200w, /assets/projects/future-studio/gallery-01-large.webp 1920w"
@@ -265,7 +286,7 @@
             <p class="oeuvre__texte">Identité d'un incubateur de start-ups. Une marque qui devait tenir en noir, en blanc, et en mouvement.</p>
           </div>
         </li>
-        <li class="oeuvre" data-reveal>
+        <li class="oeuvre">
           <figure class="oeuvre__vue">
             <img src="/assets/projects/zitawi/hero-medium.webp"
                  srcset="/assets/projects/zitawi/hero-small.webp 600w, /assets/projects/zitawi/hero-medium.webp 1200w, /assets/projects/zitawi/hero-large.webp 1920w"
@@ -284,7 +305,9 @@
 
       <div class="travail__fin" data-reveal>
         <p class="travail__reste">Quatorze autres attendent leur tour.</p>
-        <a class="btn btn--primary" href="mailto:kspynel@gmail.com">Démarrer un projet</a>
+        <a class="btn btn--primary travail__action" href="mailto:kspynel@gmail.com" data-travail-action>
+          <span class="travail__accueil" aria-hidden="true"></span><span>Démarrer un projet</span>
+        </a>
       </div>
     </div>
   </section>

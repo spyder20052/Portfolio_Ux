@@ -38,7 +38,42 @@
   text-wrap: balance;
 }
 
+/* ── Le fil ───────────────────────────────────────────────────────
+ * Elle descend la page dessus, a hauteur d'oeil. Le fil passe par le
+ * centre de chaque visuel : il disparait donc sous les images et
+ * ressort entre elles. Derriere elle il est en couleur, devant il
+ * n'est qu'un trait — on voit ou l'on en est sans aucun compteur.  */
+.fil {
+  /* Fixe, de la taille d'un ecran, et c'est sa fenetre (viewBox) qui
+     suit le defilement. Un SVG haut de six ecrans se repeindrait en
+     entier a chaque image : ici la surface a peindre ne depend plus de
+     la longueur de la section. */
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  pointer-events: none;
+}
+.fil__reste,
+.fil__fait {
+  fill: none;
+  stroke-linecap: round;
+}
+.fil__reste { stroke: var(--line); stroke-width: 1.5; }
+.fil__fait  { stroke: url(#fil-deg); stroke-width: 2.5; }
+.fil__masse { filter: url(#fil-goo); }
+.fil__masse circle { fill: url(#fil-deg); }
+
 /* ── Une realisation ──────────────────────────────────────────────*/
+.travail.est-scenarisee .oeuvre { --ouvre: 0; }
+.travail.est-scenarisee .oeuvre:not(.est-ouverte) .oeuvre__mot > * {
+  opacity: 0;
+  transform: translate3d(0, 0.9rem, 0);
+}
+.travail.est-scenarisee .oeuvre:not(.est-ouverte) .oeuvre__no::after { transform: scaleX(0); }
+
 .travail__liste {
   display: grid;
   gap: var(--section-y);
@@ -48,6 +83,13 @@
 }
 
 .oeuvre {
+  /* Ouvert par defaut. C'est le script qui demande la mise en scene, en
+     posant `est-scenarisee` sur la section : si quoi que ce soit echoue
+     en route, le travail reste visible. On n'a pas le droit de cacher
+     du contenu derriere une animation. */
+  --ouvre: 1;
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   gap: clamp(2rem, 5vw, 5.5rem);
@@ -74,8 +116,20 @@
   margin: 0;
 }
 .oeuvre:nth-child(even) > .oeuvre__vue { justify-content: flex-end; }
+/* Le visuel ne parait pas : il est revele par elle. Le masque s'ouvre
+   depuis le centre, la ou elle entre, avec un bord flou — c'est de la
+   matiere qui se repand, pas un rideau qui s'ecarte. Une fois entier,
+   le masque est retire : inutile de le faire calculer pour rien. */
 .oeuvre__vue img {
   display: block;
+  /* Le masque est porte par l'image, pas par la figure : la figure
+     occupe toute la colonne, son centre n'est donc pas celui du
+     visuel, et l'ouverture serait partie a cote. */
+  -webkit-mask-image: radial-gradient(circle at 50% 16%,
+    #000 calc(var(--ouvre) * 148% - 14%), transparent calc(var(--ouvre) * 148%));
+  mask-image: radial-gradient(circle at 50% 16%,
+    #000 calc(var(--ouvre) * 148% - 14%), transparent calc(var(--ouvre) * 148%));
+  transition: transform var(--t-slow) var(--e-out), box-shadow var(--t-slow) var(--e-out);
   width: auto;
   height: auto;
   max-width: 100%;
@@ -85,6 +139,35 @@
 }
 
 .oeuvre__mot { min-width: 0; }
+
+/* Le texte arrive derriere elle, ligne apres ligne. */
+.oeuvre__mot > * {
+  transition: opacity 0.75s var(--e-out), transform 0.75s var(--e-out);
+}
+.oeuvre.est-ouverte .oeuvre__no     { transition-delay: 60ms; }
+.oeuvre.est-ouverte .oeuvre__titre  { transition-delay: 150ms; }
+.oeuvre.est-ouverte .oeuvre__nature { transition-delay: 230ms; }
+.oeuvre.est-ouverte .oeuvre__texte  { transition-delay: 310ms; }
+
+/* Un trait se tire sous le numero : la reglure du carnet. */
+.oeuvre__no::after {
+  content: "";
+  display: block;
+  width: 3.4rem;
+  height: 1px;
+  margin-block-start: 0.55rem;
+  background: var(--line-strong);
+  transform-origin: left center;
+  transition: transform 1s var(--e-out) 0.18s;
+}
+
+.oeuvre.est-entiere .oeuvre__vue img { -webkit-mask-image: none; mask-image: none; }
+
+/* Le survol souleve le visuel, rien de plus : la section se regarde,
+   elle ne se manipule pas. */
+@media (hover: hover) {
+  .oeuvre:hover .oeuvre__vue img { transform: translateY(-7px); box-shadow: var(--shadow-lift); }
+}
 
 /* Le numero est la seule couleur de l'interface — et c'est la meme
    matiere que celle du titre du hero. La nuit renverse la teinte : le
@@ -138,6 +221,25 @@
   font-family: var(--font-display);
   font-size: var(--step-2);
   line-height: var(--lh-title);
+}
+
+/* Le bout du voyage : le bouton l'accueille, et l'action c'est elle. */
+.travail__action { display: inline-flex; align-items: center; }
+.travail__accueil {
+  width: 0;
+  height: 0.85rem;
+  border-radius: var(--r-full);
+  background: radial-gradient(60% 120% at 40% 25%, var(--forme-1), var(--forme-2));
+  transition: width 0.6s var(--e-spring), margin 0.6s var(--e-spring);
+}
+.travail__action.est-pleine .travail__accueil { width: 0.85rem; margin-inline-end: 0.6rem; }
+
+/* Sans script, le fil n'existe pas : rien ne le tracerait. */
+html:not(.js) .fil { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fil { display: none; }
+  .oeuvre__mot > *, .oeuvre__no::after, .oeuvre__vue img { transition: none; }
 }
 
 /* ── Ecrans etroits ───────────────────────────────────────────────

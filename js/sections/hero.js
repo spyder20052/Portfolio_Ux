@@ -20,6 +20,7 @@
  */
 import { defineSection } from '../lib/section.js';
 import { env, onEnvChange } from '../lib/env.js';
+import { clamp, mod, smooth, angleDiff, ease, bez, bezD, lerpCtrl, buildPath, pointAt } from '../lib/courbe.js';
 
 const ROOT = '/assets/projects/';
 
@@ -47,24 +48,7 @@ const WORKS = {
 };
 const url = (w) => `${ROOT}${w.src}-small.webp`;
 
-/* ── Petits outils ─────────────────────────────────────────────── */
-const mod = (k, m) => ((k % m) + m) % m;
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-const angleDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
-const ease = (dt, tau) => 1 - Math.exp(-dt / tau);
-
-/* ── Geometrie ─────────────────────────────────────────────────── */
-function bez(c, t) {
-  const m = 1 - t, a = m * m * m, b = 3 * m * m * t, d = 3 * m * t * t, e = t * t * t;
-  return { x: a * c[0].x + b * c[1].x + d * c[2].x + e * c[3].x,
-           y: a * c[0].y + b * c[1].y + d * c[2].y + e * c[3].y };
-}
-function bezD(c, t) {
-  const m = 1 - t;
-  return { x: 3 * m * m * (c[1].x - c[0].x) + 6 * m * t * (c[2].x - c[1].x) + 3 * t * t * (c[3].x - c[2].x),
-           y: 3 * m * m * (c[1].y - c[0].y) + 6 * m * t * (c[2].y - c[1].y) + 3 * t * t * (c[3].y - c[2].y) };
-}
+/* ── Geometrie : voir js/lib/courbe.js, partage avec la section 03 ─*/
 
 /**
  * La forme d'une courbe, decrite depuis le coin haut droit : u compte
@@ -110,30 +94,8 @@ function band(corner, W, H, ouvre = 0) {
     { x:  1.3 * W, y: (y - creux) * H },
   ];
 }
-const lerpCtrl = (a, b, t) => a.map((p, i) => ({ x: p.x + (b[i].x - p.x) * t, y: p.y + (b[i].y - p.y) * t }));
 
-/** Echantillonne la courbe a longueur constante pour une vitesse reguliere. */
-function buildPath(ctrl, samples = 220) {
-  const pts = [];
-  let len = 0, prev = null;
-  for (let i = 0; i <= samples; i++) {
-    const t = i / samples, p = bez(ctrl, t), d = bezD(ctrl, t);
-    if (prev) len += Math.hypot(p.x - prev.x, p.y - prev.y);
-    pts.push({ x: p.x, y: p.y, a: Math.atan2(d.y, d.x), s: len });
-    prev = p;
-  }
-  const path = { pts, length: len };
-  path.aMid = pointAt(path, len / 2).a;
-  return path;
-}
 
-function pointAt(path, s) {
-  const pts = path.pts;
-  let lo = 0, hi = pts.length - 1;
-  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (pts[mid].s < s) lo = mid; else hi = mid; }
-  const A = pts[lo], B = pts[hi], f = clamp((s - A.s) / ((B.s - A.s) || 1), 0, 1);
-  return { x: A.x + (B.x - A.x) * f, y: A.y + (B.y - A.y) * f, a: A.a + angleDiff(B.a, A.a) * f };
-}
 
 /** La courbe evite-t-elle tout ce qui doit rester lisible ? */
 function clears(ctrl, obstacles) {
