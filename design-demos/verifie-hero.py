@@ -79,7 +79,10 @@ async def mesure(nav, w, h, schema, capture, instants=4):
     erreurs = []
     page.on("pageerror", lambda e: erreurs.append(str(e)[:200]))
     page.on("console", lambda m: erreurs.append(m.text[:160]) if m.type == "error" else None)
-    await page.goto(URL, wait_until="networkidle")
+    # `load`, pas `networkidle` : depuis que la page porte vingt visuels
+    # differes, le reseau ne retombe jamais dans les trente secondes, et
+    # ce n'est pas ce qu'on mesure ici. Le hero est pose des `load`.
+    await page.goto(URL, wait_until="load")
     await page.wait_for_timeout(2600)
 
     pire, dernier = 0, None

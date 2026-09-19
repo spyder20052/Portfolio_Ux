@@ -261,6 +261,36 @@ c'est la page qui passe sous elle — sauf sur le dernier demi-ecran, ou le
 regard ne peut plus descendre : elle prend alors de l'avance pour atteindre le
 bouton. Et **une realisation ouverte le reste** : on peut remonter pour relire.
 
+### Ce qu'on peut faire, et ce qu'on y gagne
+
+**Le plan a une epaisseur.** Chaque visuel s'incline selon sa place a l'ecran :
+il se presente en montant, nous fait face au milieu, se couche en sortant.
+Cinq degres et demi, une perspective de 1500 — c'est tout, et la page cesse
+d'etre un mur de rectangles. L'inclinaison est reecrite a chaque image ; le
+survol, lui, vit sur l'image elle-meme. Deux proprietaires sur la meme
+transformation se disputeraient la valeur.
+
+**Elle touche, et le visuel repond.** A l'instant ou elle entre dans le cadre,
+l'image s'arrondit jusqu'a la capsule, se tasse, et reprend sa forme. La forme
+du site la traverse une seconde. Ce n'est pas une apparition de loin : c'est un
+contact.
+
+**Un second tirage dort sous le premier.** On se penche, il se retire de
+dessous, vers le bas, dans l'air qui separe deux projets — le geste d'ecarter
+deux epreuves sur une table. C'est du vrai travail en plus, pas un effet : la
+deuxieme planche de chaque projet. Elle sort vers le bas parce que la place
+laterale depend du format de l'image, la place verticale non — de cote, elle
+finissait sur le texte des que le visuel etait large.
+
+**Et les quatorze autres existent.** Ecrire « il y en a d'autres » ne prouve
+rien. Elles sont egrenees sur le fil, en petit, et paraissent une a une quand
+elle passe devant. La bande se dimensionne toute seule : il faut au fil assez
+de longueur pour les tenir sans qu'elles se touchent, et deux jambes
+horizontales fournissent l'essentiel. Un intervalle regulier ne suffit pas —
+dans les virages, le fil revient sur lui-meme et deux voisines se retrouvent
+cote a cote. On les ecarte donc ensuite, exactement comme on tient les noyaux
+de la matiere.
+
 ### Ce qui ne bouge pas
 
 **Un visuel n'est jamais rogne.** Une affiche coupee n'est plus une affiche :
