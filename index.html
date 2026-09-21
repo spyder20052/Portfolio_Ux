@@ -150,13 +150,24 @@
            fond pas une forme dans une autre, on change de dessin. -->
       <svg class="evasion" data-evasion viewBox="0 0 1000 1000" aria-hidden="true" focusable="false">
         <defs>
-          <radialGradient id="evasion-deg" cx="0.42" cy="0.38" r="0.75">
+          <radialGradient id="evasion-deg" cx="0.42" cy="0.38" r="0.78">
             <stop offset="0" stop-color="var(--forme-1)"/>
-            <stop offset="0.58" stop-color="var(--forme-2)"/>
-            <stop offset="1" stop-color="color-mix(in srgb, var(--forme-2) 76%, #000)"/>
+            <stop offset="0.55" stop-color="var(--forme-2)"/>
+            <stop offset="1" stop-color="color-mix(in srgb, var(--forme-2) 68%, #000)"/>
+          </radialGradient>
+          <!-- Le coeur : la lumiere qui passe dans l'epaisseur. -->
+          <radialGradient id="evasion-coeur" cx="0.38" cy="0.32" r="0.8">
+            <stop offset="0" stop-color="color-mix(in srgb, var(--forme-1) 78%, #fff)"/>
+            <stop offset="1" stop-color="var(--forme-1)"/>
           </radialGradient>
         </defs>
-        <path data-evasion-trace fill="url(#evasion-deg)"></path>
+        <!-- Le bord est plus dense que le dedans : c'est le menisque,
+             et c'est lui qui fait qu'une masse a une surface. -->
+        <path data-evasion-trace fill="url(#evasion-deg)"
+              stroke="color-mix(in srgb, var(--forme-2) 60%, #000)" stroke-width="2.4"
+              stroke-opacity="0.4"></path>
+        <path data-evasion-coeur fill="url(#evasion-coeur)" opacity="0.62"
+              transform="translate(-9 -11)"></path>
       </svg>
         <div class="chains" data-chains aria-hidden="true"></div>
 

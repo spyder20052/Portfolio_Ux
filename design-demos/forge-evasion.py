@@ -26,6 +26,12 @@ BOITE = 1000.0       # le repere : un carre de 1000, centre en (500, 500)
 GRILLE = 232         # finesse du calcul du contour
 MARGE = 260.0        # on calcule au-dela de la boite : les gouttes sortent
 ISO = 1.0            # le niveau du champ qui fait la surface
+# Un second niveau, plus haut : la ou la matiere est epaisse. C'est lui
+# qui donne le volume — une silhouette plate remplie d'un degre fixe ne
+# ressemble a rien, une matiere a un coeur clair et un bord dense.
+ISO_COEUR = 2.9
+COEUR_DE, COEUR_A = 13, 52   # avant, la matiere est trop petite pour avoir un dedans ;
+                             # apres, tout est couvert et le coeur ne se voit plus
 SORTIE = "js/data/evasion.js"
 
 CX, CY = BOITE / 2, BOITE / 2
@@ -34,6 +40,16 @@ CX, CY = BOITE / 2, BOITE / 2
 # une fontaine. La diagonale se lit comme une echappee.
 ANGLE = math.radians(-34)
 DIR = (math.cos(ANGLE), math.sin(ANGLE))
+
+
+def etirement(v):
+    """De combien un noyau s'allonge a la vitesse v.
+
+    Une reponse lineaire etire deja le corps pendant qu'il se tasse, et
+    sature des le jet. Il faut une courbe : presque rien en dessous de
+    cent unites par seconde, beaucoup au-dela, sans jamais exploser.
+    """
+    return 1.0 + 3.0 * (v / (v + 700.0))
 
 
 def lisse(a, b, x):
@@ -56,9 +72,28 @@ def bruit(graine, t, vitesse=1.0):
 #                                   gouttes se detachent
 #   0.54 → 0.82  L'EXPANSION        la tete enfle et prend tout
 #   0.82 → 1.00  LE PLEIN           tout se rejoint, le bord vit encore
+DT = 1.0 / (IMAGES - 1)
+
+
 def noyaux(t):
-    """Les noyaux de la matiere a l'instant t (0 → 1). x, y, rayon."""
+    """Les noyaux a l'instant t, avec leur vitesse.
+
+    La vitesse n'est pas ecrite a la main : on reprend les memes noyaux
+    une image plus tot et on fait la difference. L'etirement ne peut
+    donc jamais contredire le deplacement.
+    """
+    ici = places(t)
+    avant = places(max(0.0, t - DT))
     out = []
+    for cle, (x, y, r) in ici.items():
+        px, py, _ = avant.get(cle, (x, y, r))
+        out.append((x, y, r, (x - px) / DT, (y - py) / DT))
+    return out
+
+
+def places(t):
+    """Ou se trouve chaque noyau a l'instant t. Cle → (x, y, rayon)."""
+    out = {}
 
     tasse = lisse(0.0, 0.17, t)
     fissure = lisse(0.15, 0.30, t)
@@ -76,93 +111,152 @@ def noyaux(t):
         epais = 8.4 * (1 + tasse * 0.09) * (0.35 + 0.65 * reste)
         pousse = tasse * 4.5 + jet * 11.0
         for k in (-1, 0, 1):
-            out.append((
+            out[f"corps{k}"] = (
                 CX + k * ecart + DIR[0] * pousse + bruit(k * 3.1, t, 1.6) * 0.7,
                 CY + k * ecart * 0.10 + DIR[1] * pousse + bruit(k * 7.7, t, 1.4) * 0.6,
                 epais * (1.0 - 0.08 * abs(k)),
-            ))
+            )
 
-    # ── La fente, puis le jet. Une file de noyaux qui part en cone :
-    # fins et serres d'abord — c'est un doigt de matiere, pas une boule —
-    # puis de plus en plus loin et de plus en plus gros.
+    # ── Le col. C'est le detail qui fait le liquide : entre le corps
+    # et la tete qui s'echappe, un filament s'etire et s'amincit, puis
+    # se pince. Sans lui, une goutte qui part n'est qu'une bille qui
+    # glisse.
+    tete_loin = 0.0
     if fissure > 0.001:
-        n = 9
-        for i in range(n):
-            f = i / (n - 1)
-            # Chacun part a son tour : le bout s'elance avant la base.
-            depart = lisse(0.17 + f * 0.11, 0.29 + f * 0.17, t)
-            if depart <= 0.001:
-                continue
-            loin = 13 + depart * (26 + f * 150) * (0.5 + expansion * 3.4)
-            r = (3.0 + f * 1.3) * (0.5 + depart * 0.95)
-            r *= (1 + expansion * (3.4 + f * 9.0))
-            devie = (f - 0.5) * 16 * depart * (1 + expansion * 4.0)
-            out.append((
-                CX + DIR[0] * loin - DIR[1] * devie + bruit(i * 5.3, t, 2.1) * 3 * depart,
-                CY + DIR[1] * loin + DIR[0] * devie + bruit(i * 2.9, t, 1.9) * 3 * depart,
-                max(0.6, r),
-            ))
+        pince = lisse(0.30, 0.38, t)          # le moment ou le col casse
+        tete_loin = 15 + lisse(0.17, 0.50, t) * 190 + expansion * 520
+        if pince < 0.999:
+            for i in range(4):
+                f_ = (i + 1) / 5
+                # Il s'amincit a mesure qu'il s'etire, et plus vite au
+                # milieu : c'est la ou ca casse.
+                mince = (1 - pince) * (1 - 0.55 * math.sin(f_ * math.pi))
+                r = (4.6 - f_ * 1.2) * mince
+                if r < 0.5:
+                    continue
+                out[f"col{i}"] = (
+                    CX + DIR[0] * (10 + (tete_loin - 10) * f_),
+                    CY + DIR[1] * (10 + (tete_loin - 10) * f_),
+                    r,
+                )
 
-    # ── Les gouttes. Elles se detachent du bout du jet, chacune avec sa
-    # vitesse et son angle, et maigrissent en avancant : une trainee qui
-    # s'eteint, pas des billes qui restent.
-    if jet > 0.001:
-        n = 13
-        for i in range(n):
-            f = i / (n - 1)
-            depart = lisse(0.30 + f * 0.14, 0.44 + f * 0.17, t)
-            if depart <= 0.001:
+        # La tete : elle part, elle grossit un peu — elle emporte de la
+        # matiere — puis elle se disloque dans le jet.
+        rt = (5.5 + lisse(0.17, 0.42, t) * 7.0) * max(0.0, 1 - lisse(0.44, 0.60, t))
+        if rt > 0.5:
+            out["tete"] = (CX + DIR[0] * tete_loin, CY + DIR[1] * tete_loin, rt)
+
+    # ── Les satellites. Quand un col casse, il ne disparait pas : il se
+    # retracte en une ou deux gouttelettes, restees en arriere.
+    if t > 0.33:
+        recul = lisse(0.33, 0.66, t)
+        for i in range(2):
+            r = (2.3 - i * 0.7) * max(0.0, 1 - lisse(0.52, 0.74, t))
+            if r < 0.5:
                 continue
-            ang = ANGLE + (bruit(i * 9.1, 0.0) * 0.68)
-            vite = 90 + f * 240 + abs(bruit(i * 4.4, 0.0)) * 190
-            loin = 30 + depart * vite * (1 + expansion * 3.6)
-            r = (2.6 + abs(bruit(i * 1.7, 0.0)) * 2.8) * (1 + expansion * 3.4)
-            r *= max(0.0, 1 - lisse(0.60, 0.90, t) * 0.8)
-            if r < 0.7:
-                continue
-            out.append((
-                CX + math.cos(ang) * loin + bruit(i * 6.2, t, 2.4) * 6,
-                CY + math.sin(ang) * loin + bruit(i * 8.8, t, 2.2) * 6,
+            loin = 42 + i * 26 + recul * (30 + i * 46)
+            trav = (1 if i else -1) * (7 + recul * 26)
+            out[f"sat{i}"] = (
+                CX + DIR[0] * loin - DIR[1] * trav,
+                CY + DIR[1] * loin + DIR[0] * trav,
                 r,
-            ))
+            )
 
-    # ── La tete. Elle nait du jet et finit par tout prendre. Quatre
-    # noyaux decales : le bord reste irregulier meme enorme.
+    # ── Le jet. Il ne gonfle pas : il GICLE. Une nappe de gouttes
+    # lancees dans un cone, chacune a son heure, chacune freinee par
+    # l'air — d(T) = v*tau*(1 - e^-T/tau). Elles ralentissent donc
+    # toutes seules, et c'est ce ralentissement qu'on lit comme du reel.
+    TAU = 0.40
+    for i in range(34):
+        f_ = i / 33
+        lance = 0.24 + f_ * 0.26 + abs(bruit(i * 2.3, 0.0)) * 0.06
+        T = t - lance
+        if T <= 0:
+            continue
+        # Les premieres partent le plus vite : le jet s'essouffle.
+        v0 = (2600 - f_ * 1250) * (0.75 + abs(bruit(i * 5.1, 0.0)) * 0.6)
+        loin = 12 + v0 * TAU * (1 - math.exp(-T / TAU))
+        ang = ANGLE + bruit(i * 9.7, 0.0) * (0.30 + f_ * 0.62)
+        # Elles maigrissent en s'etalant, jamais jusqu'a zero d'un coup.
+        r = (2.2 + abs(bruit(i * 1.9, 0.0)) * 5.4) * (0.5 + lisse(0.0, 0.16, T) * 1.1)
+        r *= (1 + expansion * 2.4)
+        r *= max(0.12, 1 - lisse(0.30, 0.92, T) * 0.55)
+        out[f"jet{i}"] = (
+            CX + math.cos(ang) * loin + bruit(i * 6.2, t, 1.6) * 5 * min(1.0, T * 4),
+            CY + math.sin(ang) * loin + bruit(i * 8.8, t, 1.5) * 5 * min(1.0, T * 4),
+            r,
+        )
+
+    # ── Le flot. Derriere le jet, la matiere continue de sortir et
+    # s'etale — c'est elle qui finit par tout couvrir. Elle ne gonfle
+    # pas depuis un point : elle avance en nappe, le long de la meme
+    # direction, en s'elargissant.
     if expansion > 0.001:
-        base = 22 + expansion * 300 + plein * 900
-        avance = 90 + expansion * 190
-        for k, (dx, dy, m) in enumerate((
-                (0.0, 0.0, 1.0), (-0.34, 0.22, 0.86), (0.26, -0.3, 0.8), (0.1, 0.42, 0.74))):
-            out.append((
-                CX + DIR[0] * avance * (1 - plein * 0.9) + dx * base * 0.5
-                + bruit(k * 3.7, t, 1.1) * base * 0.05,
-                CY + DIR[1] * avance * (1 - plein * 0.9) + dy * base * 0.5
-                + bruit(k * 6.1, t, 1.3) * base * 0.05,
-                base * m,
-            ))
+        for k in range(7):
+            f_ = k / 6
+            av = expansion * (120 + f_ * 620) + plein * (240 + f_ * 520)
+            trav = (f_ - 0.5) * (expansion * 520 + plein * 900)
+            r = (18 + expansion * 210 + plein * 420) * (0.62 + 0.38 * math.cos((f_ - 0.5) * 2.4))
+            r *= 1 + bruit(k * 11.3, 0.0) * 0.16
+            out[f"flot{k}"] = (
+                CX + DIR[0] * av - DIR[1] * trav + bruit(k * 3.7, t, 0.9) * r * 0.16,
+                CY + DIR[1] * av + DIR[0] * trav + bruit(k * 6.1, t, 1.1) * r * 0.16,
+                r,
+            )
+
+        # Les doigts du front. Une nappe qui s'etale ne s'arrete pas sur
+        # une ligne nette : son bord se fend en langues inegales. C'est
+        # ce qui manquait le plus a la fin — sans eux la masse finit en
+        # galet lisse.
+        for k in range(11):
+            f_ = k / 10
+            pousse_k = 1 + bruit(k * 7.9, 0.0) * 0.30
+            av = (expansion * 700 + plein * 760) * pousse_k
+            trav = (f_ - 0.5) * (expansion * 740 + plein * 1180)
+            r = (10 + expansion * 96 + plein * 190) * (0.8 + abs(bruit(k * 4.2, 0.0)) * 0.5)
+            out[f"doigt{k}"] = (
+                CX + DIR[0] * av - DIR[1] * trav + bruit(k * 2.6, t, 1.4) * r * 0.2,
+                CY + DIR[1] * av + DIR[0] * trav + bruit(k * 5.8, t, 1.2) * r * 0.2,
+                r,
+            )
 
     return out
 
 
 # ── Le contour ─────────────────────────────────────────────────────
 def champ(noy, xs, ys):
-    """Le champ de metaballes : somme des r^2 / d^2."""
+    """Le champ de metaballes, etire dans le sens du mouvement.
+
+    Un noyau rond qui se deplace vite se lit comme une bille. Un noyau
+    allonge dans sa direction se lit comme du liquide : c'est le flou de
+    mouvement, mais dans la forme elle-meme. Chaque noyau porte donc sa
+    vitesse, et devient une ellipse d'autant plus longue qu'il va vite.
+    """
     f = np.zeros((len(ys), len(xs)))
     X, Y = np.meshgrid(xs, ys)
-    for (x, y, r) in noy:
-        d2 = (X - x) ** 2 + (Y - y) ** 2
+    for (x, y, r, vx, vy) in noy:
+        v = math.hypot(vx, vy)
+        dx, dy = X - x, Y - y
+        if v > 1e-3:
+            ux, uy = vx / v, vy / v
+            k = etirement(v)                    # l'allongement suit la vitesse
+            le_long = (dx * ux + dy * uy) / k
+            en_travers = -dx * uy + dy * ux
+            d2 = le_long * le_long + en_travers * en_travers
+        else:
+            d2 = dx * dx + dy * dy
         np.maximum(d2, 1e-6, out=d2)
         f += (r * r) / d2
     return f
 
 
-def contours(f, xs, ys):
-    """Marching squares : les boucles fermees du niveau ISO."""
-    b = f >= ISO
+def contours(f, xs, ys, niveau=ISO):
+    """Marching squares : les boucles fermees d'un niveau du champ."""
+    b = f >= niveau
     segs = []
 
     def interp(p1, p2, v1, v2):
-        t = (ISO - v1) / (v2 - v1) if v2 != v1 else 0.5
+        t = (niveau - v1) / (v2 - v1) if v2 != v1 else 0.5
         t = min(1.0, max(0.0, t))
         return (p1[0] + (p2[0] - p1[0]) * t, p1[1] + (p2[1] - p1[1]) * t)
 
@@ -321,10 +415,14 @@ def cadre(noy):
     englobante des noyaux — la precision reste proportionnee a chaque
     image — en la bornant a ce qu'on verra de toute facon.
     """
-    x0 = min(x - r * 1.8 for (x, _, r) in noy)
-    x1 = max(x + r * 1.8 for (x, _, r) in noy)
-    y0 = min(y - r * 1.8 for (_, y, r) in noy)
-    y1 = max(y + r * 1.8 for (_, y, r) in noy)
+    # L'etirement compte dans l'encombrement : un noyau rapide occupe
+    # plus de place que son rayon.
+    etendu = [(x, y, r * (1.3 + etirement(math.hypot(vx, vy))))
+              for (x, y, r, vx, vy) in noy]
+    x0 = min(x - r for (x, _, r) in etendu)
+    x1 = max(x + r for (x, _, r) in etendu)
+    y0 = min(y - r for (_, y, r) in etendu)
+    y1 = max(y + r for (_, y, r) in etendu)
     x0 = max(x0, -MARGE); y0 = max(y0, -MARGE)
     x1 = min(x1, BOITE + MARGE); y1 = min(y1, BOITE + MARGE)
     # Toujours un carre : un contour ne doit pas dependre du sens.
@@ -334,7 +432,7 @@ def cadre(noy):
 
 
 def main():
-    traces, mesures = [], []
+    traces, coeurs, mesures = [], [], []
 
     for i in range(IMAGES):
         t = i / (IMAGES - 1)
@@ -357,8 +455,20 @@ def main():
         boucles.sort(key=len, reverse=True)
         # Le seuil de simplification suit la maille : on garde la meme
         # finesse de silhouette a toutes les echelles.
-        d = "".join(trace(b, pas * 1.15) for b in boucles[:8] if len(b) > 8)
+        d = "".join(trace(b, pas * 0.95) for b in boucles[:10] if len(b) > 8)
         traces.append(d)
+
+        # Le coeur : le meme champ, vu a un niveau plus haut. Moins
+        # precis — c'est une ombre interieure, pas une silhouette.
+        if COEUR_DE <= i <= COEUR_A:
+            cb = contours(f, xs, ys, ISO_COEUR)
+            cb = [b for b in cb
+                  if max(p[0] for p in b) - min(p[0] for p in b) > pas * 7
+                  or max(p[1] for p in b) - min(p[1] for p in b) > pas * 7]
+            cb.sort(key=len, reverse=True)
+            coeurs.append("".join(trace(b, pas * 3.4) for b in cb[:4] if len(b) > 8))
+        else:
+            coeurs.append("")
         pts = d.count("c")
         mesures.append((len(boucles), pts, int(x1 - x0)))
 
@@ -370,7 +480,9 @@ def main():
               f' * de la sequence, dans un repere de {int(BOITE)} par {int(BOITE)} centre en\n'
               f' * ({int(CX)}, {int(CY)}). {IMAGES} images, de la compression au plein.\n'
               ' */\n')
-    corps = "export const EVASION = [\n" + "".join(f'  "{d}",\n' for d in traces) + "];\n"
+    corps = ("export const EVASION = [\n" + "".join(f'  "{d}",\n' for d in traces) + "];\n\n"
+             + "/** Le coeur : la ou la matiere est epaisse. Vide une fois tout couvert. */\n"
+             + "export const COEUR = [\n" + "".join(f'  "{d}",\n' for d in coeurs) + "];\n")
     with open(SORTIE, "w") as fh:
         fh.write(entete + corps)
 

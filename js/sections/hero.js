@@ -21,7 +21,7 @@
 import { defineSection } from '../lib/section.js';
 import { env, onEnvChange } from '../lib/env.js';
 import { clamp, mod, smooth, angleDiff, ease, bez, bezD, lerpCtrl, buildPath, pointAt } from '../lib/courbe.js';
-import { EVASION } from '../data/evasion.js';
+import { EVASION, COEUR } from '../data/evasion.js';
 
 const ROOT = '/assets/projects/';
 
@@ -159,6 +159,7 @@ export default defineSection('hero', '[data-hero]', (hero) => {
   const outro = stage.querySelector('[data-outro]');
   const evasion = stage.querySelector('[data-evasion]');
   const evasionTrace = stage.querySelector('[data-evasion-trace]');
+  const evasionCoeur = stage.querySelector('[data-evasion-coeur]');
   // La premiere image de la sequence mesure 45 unites de large dans un
   // repere de 1000 : c'est ce qui donne l'echelle du calque, pour que la
   // matiere sorte exactement de sa cage et pas d'a cote.
@@ -792,7 +793,11 @@ export default defineSection('hero', '[data-hero]', (hero) => {
         evasion.style.setProperty('--ey', `${evAncre.y.toFixed(2)}%`);
         evasion.style.setProperty('--taille', `${evAncre.taille.toFixed(0)}px`);
         const i = Math.min(EVASION.length - 1, Math.round(evT * (EVASION.length - 1)));
-        if (i !== evImage) { evImage = i; evasionTrace.setAttribute('d', EVASION[i]); }
+        if (i !== evImage) {
+          evImage = i;
+          evasionTrace.setAttribute('d', EVASION[i]);
+          evasionCoeur.setAttribute('d', COEUR[i] || '');
+        }
         // Elle s'efface dans la couleur qu'elle vient d'etendre : les
         // deux ont le meme degrade, on ne voit pas le relais.
         evasion.style.opacity = (1 - smooth(0.668, 0.716, p)).toFixed(3);

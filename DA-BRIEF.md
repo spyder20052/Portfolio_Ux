@@ -142,6 +142,40 @@ Ce sont les principes de l'animation — anticipation, ecrasement,
 etirement, decalage, trainee — appliques pour de vrai, pas un fondu
 entre deux etats.
 
+### Ce qui fait qu'on y croit
+
+**Le col.** Entre le corps et la tete qui s'echappe, un filament s'etire
+et s'amincit — plus vite au milieu, c'est la qu'il casse — puis se pince.
+Sans lui, une goutte qui part n'est qu'une bille qui glisse. Et quand il
+casse il ne disparait pas : il se retracte en deux satellites restes en
+arriere.
+
+**L'etirement dans le sens du mouvement.** Chaque noyau porte sa
+vitesse — calculee par difference finie sur l'image precedente, elle ne
+peut donc pas contredire le deplacement — et devient une ellipse
+d'autant plus longue qu'il va vite. C'est le flou de mouvement, mais
+dans la forme elle-meme. La reponse est courbe : presque rien en dessous
+de cent unites par seconde, beaucoup au-dela. Lineaire, elle etirait
+deja le corps pendant qu'il se tasse.
+
+**Elle gicle, elle ne gonfle pas.** Une nappe de trente-quatre gouttes
+lancees dans un cone, chacune a son heure, chacune freinee par l'air —
+la distance suit `v·tau·(1 - e^-T/tau)`. Elles ralentissent donc toutes
+seules, et c'est ce ralentissement qu'on lit comme du reel. Derriere
+elles, la matiere continue de sortir en nappe, et le front de la nappe
+se fend en langues inegales : un liquide qui s'etale ne s'arrete jamais
+sur une ligne nette.
+
+**Une epaisseur.** Le meme champ est extrait une seconde fois a un
+niveau plus haut : c'est le coeur, la ou la matiere est epaisse. Pose
+par-dessus en plus clair et decale vers la lumiere, il donne le volume.
+Le bord, lui, est plus dense que le dedans — c'est le menisque, et c'est
+lui qui fait qu'une masse a une surface. Une silhouette plate remplie
+d'un degrade fixe ne ressemble a rien.
+
+Poids total : **35 ko compresses** pour soixante-douze silhouettes et
+quarante coeurs.
+
 **Le calque est cale sur la cage** : sa taille se deduit de la largeur
 reelle de la pastille, pour que la premiere image vaille exactement la
 capsule du titre et que la matiere sorte de sa cage, pas d'a cote. La
