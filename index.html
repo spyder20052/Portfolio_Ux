@@ -145,6 +145,19 @@
         <!-- La nappe : quand la forme s'echappe de la pastille, c'est
              elle qui prend tout le fond. -->
         <div class="escape" data-escape aria-hidden="true"></div>
+      <!-- L'evasion, image par image. Soixante-douze silhouettes
+           calculees hors ligne (design-demos/forge-evasion.py) : on ne
+           fond pas une forme dans une autre, on change de dessin. -->
+      <svg class="evasion" data-evasion viewBox="0 0 1000 1000" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="evasion-deg" cx="0.42" cy="0.38" r="0.75">
+            <stop offset="0" stop-color="var(--forme-1)"/>
+            <stop offset="0.58" stop-color="var(--forme-2)"/>
+            <stop offset="1" stop-color="color-mix(in srgb, var(--forme-2) 76%, #000)"/>
+          </radialGradient>
+        </defs>
+        <path data-evasion-trace fill="url(#evasion-deg)"></path>
+      </svg>
         <div class="chains" data-chains aria-hidden="true"></div>
 
         <div class="hero__content" data-hero-content>

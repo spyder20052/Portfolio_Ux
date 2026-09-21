@@ -345,6 +345,25 @@
  * fond. Elle s'ouvre en disque depuis le point de sortie, derriere les
  * realisations : c'est le fond qui change de couleur, pas la page qui
  * se couvre.                                                         */
+/* L'evasion. Le calque est centre sur la cage et taille a partir
+   d'elle : la premiere image doit valoir exactement la pastille, et la
+   derniere deborder largement l'ecran. C'est le script qui pose sa
+   taille, parce qu'elle depend de la largeur reelle de la capsule. */
+.evasion {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: var(--ey, 50%);
+  inset-inline-start: var(--ex, 50%);
+  width: var(--taille, 0px);
+  height: var(--taille, 0px);
+  max-width: none;
+  translate: -50% -50%;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+}
+.evasion[data-en-cours] { opacity: 1; }
+
 .escape {
   position: absolute;
   inset: 0;

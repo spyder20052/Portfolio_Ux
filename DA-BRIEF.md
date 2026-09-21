@@ -114,6 +114,43 @@ trois secondes et demie : rien ne doit pouvoir enfermer la page.
 > narrative n'etait pas en cause, son vocabulaire visuel l'etait. Elle reste
 > dans l'historique au commit `cf63e0f`.
 
+## L'evasion, image par image
+
+Jusqu'ici, on ne voyait pas la matiere sortir : un eclair cachait
+l'evenement, et il restait un tremblement, une lumiere, puis la couleur.
+C'etait raconte, jamais montre.
+
+Maintenant la sortie est **dessinee, image par image**. Soixante-douze
+silhouettes calculees hors ligne par `design-demos/forge-evasion.py` : la
+matiere y est un champ de metaballes, on place ses noyaux selon une
+choregraphie ecrite, on extrait le contour, on l'exporte en trace SVG.
+A l'execution il n'y a plus qu'a changer le trace selon l'avancee du
+defilement — donc **rembobinable**, net a toutes les tailles, et
+**21 ko compresses**.
+
+La sequence, en cinq temps :
+
+| | |
+|---|---|
+| elle se tasse | anticipation : elle se ramasse a volume constant et pousse contre la paroi |
+| la fissure | un doigt de matiere passe, fin, pendant que le corps reste plein |
+| le jet | elle se vide par la fente, des gouttes se detachent et maigrissent |
+| l'expansion | la tete enfle et prend tout l'ecran |
+| le plein | tout se rejoint ; le bord vit encore |
+
+Ce sont les principes de l'animation — anticipation, ecrasement,
+etirement, decalage, trainee — appliques pour de vrai, pas un fondu
+entre deux etats.
+
+**Le calque est cale sur la cage** : sa taille se deduit de la largeur
+reelle de la pastille, pour que la premiere image vaille exactement la
+capsule du titre et que la matiere sorte de sa cage, pas d'a cote. La
+cage s'efface au moment ou la matiere commence a forcer, et l'eclair ne
+cache plus rien : il ponctue l'instant ou ca cede.
+
+Le fond plein ne prend le relais qu'une fois la sequence au plein — les
+deux ont le meme degrade, on ne voit pas le relais.
+
 ## 01 — La navigation, sans barre
 
 Une barre est une surface, et une surface repeint le fond. Sur la fin du hero,

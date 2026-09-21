@@ -21,6 +21,7 @@
 import { defineSection } from '../lib/section.js';
 import { env, onEnvChange } from '../lib/env.js';
 import { clamp, mod, smooth, angleDiff, ease, bez, bezD, lerpCtrl, buildPath, pointAt } from '../lib/courbe.js';
+import { EVASION } from '../data/evasion.js';
 
 const ROOT = '/assets/projects/';
 
@@ -156,6 +157,13 @@ export default defineSection('hero', '[data-hero]', (hero) => {
   const pauseBtn = stage.querySelector('[data-pause]');
   const list = stage.querySelector('[data-chains-list]');
   const outro = stage.querySelector('[data-outro]');
+  const evasion = stage.querySelector('[data-evasion]');
+  const evasionTrace = stage.querySelector('[data-evasion-trace]');
+  // La premiere image de la sequence mesure 45 unites de large dans un
+  // repere de 1000 : c'est ce qui donne l'echelle du calque, pour que la
+  // matiere sorte exactement de sa cage et pas d'a cote.
+  const EV_DEPART = 45;
+  let evImage = -1, evAncre = null, evLargeur = 0, evMontre = false;
 
   // Pour les lecteurs d'ecran : les chaines sont decoratives, leur
   // contenu est donne une fois, en clair.
@@ -690,8 +698,10 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     flash.style.setProperty('--ey', ey);
     // Un seul eclair, bref, jamais repete : une lumiere, pas un
     // clignotement.
-    flash.animate([{ opacity: 0 }, { opacity: 1, offset: 0.14 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }],
-      { duration: 620, easing: 'ease-out' });
+    // Il ne cache plus la sortie, il la ponctue : on voit la matiere
+    // passer, la lumiere ne fait que marquer l'instant ou ca cede.
+    flash.animate([{ opacity: 0 }, { opacity: 0.55, offset: 0.12 }, { opacity: 0.34, offset: 0.26 }, { opacity: 0 }],
+      { duration: 460, easing: 'ease-out' });
     shakeNow = 1;
   }
 
@@ -718,11 +728,14 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     if (!env.reduced && (p > 0 || sceneOn || escaped)) {
       sceneOn = p > 0;
       const fade = 1 - smooth(0.2, 0.46, p);
-      const rupture = smooth(0.52, 0.53, p);
+      // La rupture n'est plus le debut de la sortie : elle en est le
+      // quart, l'instant ou la paroi cede. Avant, on voit la matiere se
+      // tasser contre elle.
+      const rupture = smooth(0.528, 0.538, p);
 
-      // Elle monte, culmine a la rupture, et retombe : une secousse qui
+      // Elle monte, culmine a la fente, et retombe : une secousse qui
       // dure est une panne, pas un evenement.
-      tremor = smooth(0.36, 0.52, p) * (1 - smooth(0.52, 0.6, p));
+      tremor = smooth(0.36, 0.532, p) * (1 - smooth(0.532, 0.60, p));
 
       content.style.setProperty('--out', (1 - fade).toFixed(3));
       content.style.transform = `translate3d(0,${(-p * 6).toFixed(2)}vh,0) scale(${(1 - p * 0.04).toFixed(3)})`;
@@ -745,17 +758,58 @@ export default defineSection('hero', '[data-hero]', (hero) => {
       if (rupture > 0.001 && !escaped) breakOut(sr);
       else if (rupture <= 0.001 && escaped) reenferme();
 
-      // La cage et ce qu'elle tenait disparaissent dans l'eclair.
-      // La cage part avant que la couleur n'arrive : sinon on la voit
-      // palir derriere un fond a moitie monte.
-      const reste = 1 - smooth(0.47, 0.515, p);
+      // Tant que la cage a une largeur, on note ou elle est et ce
+      // qu'elle mesure : c'est de la que la matiere sortira, et une
+      // fois effacee on ne pourra plus le mesurer. Sans condition sur
+      // l'avancee : qui arrive au milieu de la scene — un lien, un
+      // rafraichissement qui garde la position — n'aurait jamais rien
+      // vu sortir.
+      const pr2 = pill.getBoundingClientRect();
+      if (pr2.width > 4 && Math.abs(pr2.width - evLargeur) > 0.5) {
+        evLargeur = pr2.width;
+        evAncre = {
+          x: (pr2.left + pr2.width / 2 - sr.left) / sr.width * 100,
+          y: (pr2.top + pr2.height / 2 - sr.top) / sr.height * 100,
+          taille: pr2.width / EV_DEPART * 1000,
+        };
+      }
+
+      // ── La sortie, image par image ───────────────────────────────
+      // Soixante-douze dessins, pas un fondu. Le defilement choisit
+      // l'image : on peut donc la remonter aussi bien que la descendre.
+      const evT = clamp((p - 0.495) / 0.155, 0, 1);
+      const montre = p > 0.487 && p < 0.74 && !!evAncre;
+      if (montre !== evMontre) {
+        evMontre = montre;
+        evasion.toggleAttribute('data-en-cours', montre);
+        // On rend l'opacite a la feuille de styles : sans ca, la
+        // derniere valeur posee en ligne gagne et le calque reste a
+        // l'ecran pour toujours.
+        if (!montre) { evasion.style.opacity = ''; evImage = -1; }
+      }
+      if (montre) {
+        evasion.style.setProperty('--ex', `${evAncre.x.toFixed(2)}%`);
+        evasion.style.setProperty('--ey', `${evAncre.y.toFixed(2)}%`);
+        evasion.style.setProperty('--taille', `${evAncre.taille.toFixed(0)}px`);
+        const i = Math.min(EVASION.length - 1, Math.round(evT * (EVASION.length - 1)));
+        if (i !== evImage) { evImage = i; evasionTrace.setAttribute('d', EVASION[i]); }
+        // Elle s'efface dans la couleur qu'elle vient d'etendre : les
+        // deux ont le meme degrade, on ne voit pas le relais.
+        evasion.style.opacity = (1 - smooth(0.668, 0.716, p)).toFixed(3);
+      }
+
+      // La cage part au moment ou la matiere commence a forcer : on ne
+      // doit pas voir deux formes au meme endroit.
+      const reste = 1 - smooth(0.482, 0.502, p);
       pill.style.opacity = reste.toFixed(3);
       // Invisible ne suffit pas : tant qu'elle est la, son filtre est
       // calcule a chaque image. On la retire vraiment.
       pill.style.visibility = reste < 0.01 ? 'hidden' : '';
       // La couleur ne rampe pas sur l'ecran : elle est deja partout, et
       // elle parait dans l'eclair. On ne doit pas voir de front avancer.
-      escape.style.setProperty('--esc', (smooth(0.524, 0.529, p) * repos).toFixed(3));
+      // Le fond plein ne prend le relais qu'une fois la sequence
+      // arrivee au plein : avant, c'est elle qui fait la couleur.
+      escape.style.setProperty('--esc', (smooth(0.632, 0.688, p) * repos).toFixed(3));
       escape.style.setProperty('--er', escaped ? '170%' : '0%');
     }
 
