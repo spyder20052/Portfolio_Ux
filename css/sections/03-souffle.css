@@ -1,0 +1,118 @@
+/* ══════════════════════════════════════════════════════════════════
+ * 03 — LE SOUFFLE
+ *
+ * Il vient juste apres le pic du hero, et son role est de relacher.
+ * On ne juge pas une page sur sa moyenne mais sur ses sommets et sur
+ * sa fin : entre deux sommets, il faut redescendre, sinon le second ne
+ * se sent plus.
+ *
+ * Donc : une seule idee a la fois, en grand, lisible en deux secondes.
+ * Celle qu'on regarde est nette, les autres reculent — c'est un point
+ * de nettete, comme au cinema. Rien ne se detourne : c'est la place de
+ * la ligne a l'ecran qui decide, pas un defilement capture.
+ * ══════════════════════════════════════════════════════════════════ */
+
+.souffle {
+  position: relative;
+  padding-block: var(--section-y-lg) var(--section-y);
+  background: var(--bg);
+}
+
+/* La matiere se place par rapport a la colonne de texte, pas par
+   rapport a l'ecran : sinon elle se colle au bord de la fenetre. */
+.souffle .shell { position: relative; }
+
+.souffle__annonce {
+  margin-block-end: var(--section-y);
+  font-size: var(--step--1);
+  letter-spacing: var(--ls-caps);
+  text-transform: uppercase;
+  color: var(--fg-faint);
+}
+
+/* ── Les trois gestes ─────────────────────────────────────────────*/
+/* `ol.` et pas `.` seul : la base remet a zero le remplissage de toute
+   liste classee avec `ol[class]`, dont la specificite bat une simple
+   classe. Sans ca, la matiere n'a pas de marge et se pose sur le mot. */
+ol.souffle__gestes {
+  display: grid;
+  gap: clamp(3.5rem, 9vh, 8rem);
+  margin: 0;
+  padding: 0;
+  padding-inline-start: clamp(3rem, 7vw, 7rem);   /* la place de la matiere */
+  list-style: none;
+}
+
+.souffle__geste {
+  /* `--net` va de 0 (loin du foyer) a 1 (au foyer). C'est le script qui
+     le pose, depuis la distance de la ligne au centre de l'ecran. */
+  --net: 0;
+  max-width: 18ch;
+}
+.souffle__geste h2 {
+  font-family: var(--font-display);
+  font-weight: var(--w-display);
+  font-size: clamp(2rem, 1rem + 4.2vw, 4.6rem);
+  line-height: 1.02;
+  letter-spacing: var(--ls-display);
+  text-wrap: balance;
+  /* Au foyer : net et encre. Hors foyer : flou et efface. Le flou fait
+     plus que l'opacite — l'oeil ne peut pas lire une ligne floue, il
+     va donc a la seule qui se lit. */
+  color: color-mix(in srgb, var(--fg) calc(30% + var(--net) * 70%), transparent);
+  filter: blur(calc((1 - var(--net)) * 5px));
+  transform: translate3d(calc((1 - var(--net)) * -0.6rem), 0, 0) scale(calc(0.97 + var(--net) * 0.03));
+  transition: color 0.5s var(--e-out), filter 0.5s var(--e-out), transform 0.6s var(--e-out);
+}
+.souffle__geste p {
+  margin-block-start: var(--sp-4);
+  max-width: 30ch;
+  font-size: var(--step-0);
+  line-height: var(--lh-body);
+  color: var(--fg-muted);
+  /* Le detail n'existe que pour la ligne au foyer : sinon on lit six
+     choses au lieu d'une. */
+  opacity: calc(var(--net) * var(--net));
+  transform: translate3d(0, calc((1 - var(--net)) * 0.7rem), 0);
+  transition: opacity 0.5s var(--e-out), transform 0.6s var(--e-out);
+}
+
+/* ── La matiere ───────────────────────────────────────────────────
+ * Elle est libre depuis l'evasion : ici elle marque simplement la
+ * ligne qu'on lit. C'est le fil de la page, et c'est ce qui dit ou
+ * l'on en est sans qu'aucun compteur ne le dise.                    */
+.souffle__forme {
+  position: absolute;
+  /* Le positionnement absolu se cale sur la boite de remplissage : a
+     zero, la matiere se retrouve avant la gouttiere, collee au bord de
+     la fenetre. La gouttiere la ramene sur la colonne de texte. */
+  inset-inline-start: var(--gutter);
+  inset-block-start: 0;
+  width: clamp(2.2rem, 4vw, 3.4rem);
+  height: auto;
+  max-width: none;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--t-slow) var(--e-out);
+}
+.souffle__forme[data-la] { opacity: 1; }
+
+/* ── Ecrans etroits ───────────────────────────────────────────────*/
+@media (max-width: 720px) {
+  ol.souffle__gestes { padding-inline-start: clamp(2.6rem, 13vw, 4.5rem); }
+  .souffle__geste { max-width: none; }
+}
+
+/* ── Mouvement reduit ─────────────────────────────────────────────
+ * Pas de point de nettete : les trois lignes sont lisibles ensemble,
+ * et la matiere ne se promene pas.                                  */
+@media (prefers-reduced-motion: reduce) {
+  .souffle__geste { --net: 1; }
+  .souffle__geste h2, .souffle__geste p { transition: none; filter: none; transform: none; }
+  .souffle__forme { display: none; }
+}
+
+/* Sans script, personne ne pose `--net` : tout est net d'emblee. */
+html:not(.js) .souffle__geste { --net: 1; }
+html:not(.js) .souffle__forme { display: none; }

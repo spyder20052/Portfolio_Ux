@@ -49,53 +49,36 @@ de police. A auto-heberger avant mise en ligne.
 
 ## Les blocs
 
-| # | Bloc | Etat |
-|---|---|---|
-| — | Chargement | **fait** — la matiere libre, en attendant les polices |
-| 00 | Ouverture | **fait** — le visiteur entoure l'idee |
-| 01 | Navigation | **fait** — sans barre : deux marques dont l'encre suit le sol |
-| 02 | Hero | **fait** |
-| 03 | Le travail | **fait** — six realisations, arretees et entieres |
-| 04 et suivants | a construire | un par un |
+La page est une **boucle ouverte, refermee seulement a la fin** : le visiteur
+entoure une idee, elle s'echappe, et a partir de la elle est en liberte dans la
+page. Chaque bloc est un endroit qu'elle traverse. Elle ne se repose qu'au
+contact. Une boucle ouverte occupe l'attention bien plus qu'une boucle fermee,
+et c'est ce qui fait descendre.
 
-La cinematique de lancement a ete retiree : elle compilait le mur de tuiles qui
-n'existe plus. Elle reste dans l'historique au commit `2f3421d`.
+| # | Bloc | Ce qu'il fait au visiteur | Sa mecanique propre | Etat |
+|---|---|---|---|---|
+| — | Chargement | occupe l'attente | la matiere libre | **fait** |
+| 00 | Ouverture | il agit avant de lire | il trace le cercle | **fait** |
+| 01 | Navigation | ne gene jamais | deux marques, l'encre suit le sol | **fait** |
+| 02 | Hero + evasion | **premier pic** | la scene au defilement | **fait** |
+| 03 | Le souffle | relachement, trois gestes | un point de nettete | **fait** |
+| 04 | La planche | exploration, recompense variable | la matiere est sa loupe | a faire |
+| 05 | Un projet en entier | **second pic** : la preuve | le projet se reconstruit | a faire |
+| 06 | Toi | le seul moment humain | le portrait | a faire |
+| 07 | Ecrire | **la fin, donc le souvenir** | elle se pose, l'action c'est elle | a faire |
 
-## 00 — L'ouverture
+Trois regles tirees de ce qu'on sait de la lecture d'une page :
 
-Le recit commence par un geste : **le visiteur entoure l'idee pour lui donner
-une forme**. Ce qu'il dessine devient la pastille du titre — et c'est de cette
-pastille que la matiere s'echappera, tout en bas du hero. La boucle est
-fermee : il enferme au debut ce qui se libere a la fin.
+**On ne juge pas une page sur sa moyenne, mais sur son sommet et sur sa fin.**
+Deux pics construits — l'evasion, puis la preuve — et une fin qui est une
+scene, pas un formulaire.
 
-1. Une matiere derive sur un fond nu et **fuit la main**. « Une idee, ca ne
-   tient pas en place. »
-2. « **Entourez-la.** » — et, si l'on hesite, un cercle pointille se dessine
-   tout seul autour d'elle, et repasse tant qu'on ne bouge pas. L'indication
-   nomme le geste que la personne peut faire : le doigt sur telephone, la
-   souris ailleurs.
-3. Le trace se regularise, devient une capsule, et **va se poser exactement sur
-   la pastille du titre**. La phrase se pose autour.
+**Apres un pic il faut relacher.** Une section longue et dense juste apres le
+climax annule le climax. D'ou le souffle, et son unique phrase a la fois.
 
-**Le geste est volontairement tolerant** : trois cents degres parcourus autour
-de la matiere suffisent. Rien a viser, rien a refermer. Et elle **cesse de
-fuir, puis se fige, des qu'on commence a dessiner** — sinon on lui courrait
-apres, et le centre du geste ne serait plus le sien. Un tour inacheve s'efface
-sans rien casser : on recommence.
-
-**Le geste se voit.** Pendant qu'on tourne, le cercle pointille devient un rail
-et **se remplit de la couleur de la matiere** : c'est la seule reponse dont on
-a besoin pour savoir qu'on a compris. Un simple clic, lui, ne compte pour rien
-— trop pres du centre, le moindre frisson balaierait un demi-tour, et il faut
-avoir parcouru du chemin pour que le tour soit un tour.
-
-**La reprise est continue.** La pastille du titre est deja a sa place : le
-visiteur vient de l'y mettre. Elle ne rejoue donc pas son entree, ce sont les
-mots qui viennent a elle — sans quoi l'on croirait a un rechargement.
-
-Elle ne se joue **qu'une fois par visite**, jamais en mouvement reduit, et se
-passe par le bouton, par Echap, ou toute seule au bout de vingt-deux secondes.
-Sans JavaScript, elle n'existe pas : la page commence au hero.
+**Deux blocs qui partagent une mecanique n'en font qu'un.** L'habituation
+efface le second. Chaque bloc a donc son geste propre — c'est la qu'est le
+travail creatif, pas dans l'ornement.
 
 ## Le chargement
 
@@ -306,88 +289,30 @@ debordement lateral, aucune carte sur un mot, 120 images par seconde sans image
 longue, y compris a la fin de la scene avec vingt-cinq cartes a l'ecran. Build
 de production reussi.
 
-## 03 — Le travail : elle traverse
+## 03 — Le souffle
 
-Le hero finit par une evasion : la matiere sort de sa cage et occupe l'ecran.
-**Elle ne disparait pas pour autant.** Ici, elle descend la page le long d'un
-fil, s'arrete a chaque realisation, entre dedans — et c'est par elle que le
-visuel se revele. Derriere elle le fil est en couleur, devant il n'est qu'un
-trait : on voit ou l'on en est sans qu'aucun compteur ne le dise. Au bout du
-voyage elle se pose dans le bouton, et l'action c'est elle.
+Il vient juste apres le pic du hero, et son role est de **relacher**. Une seule
+idee a la fois, en grand, lisible en deux secondes : celle qu'on regarde est
+nette, les autres reculent dans le flou. C'est un point de nettete, comme au
+cinema — et le flou fait plus que l'opacite, parce que l'oeil ne peut pas lire
+une ligne floue et va donc a la seule qui se lit.
 
-Le rythme est porte par son corps : **mince et etiree entre deux projets**,
-elle se faufile ; **ronde et pleine dans le cadre**, elle s'installe. Ses
-rayons vont de 12 a 20 pixels, on le lit sans y penser. Elle sent aussi la
-main : quand le curseur passe pres, elle se penche vers lui — le meme
-caractere que dans le hero, mais curieuse au lieu d'inquiete.
+Trois gestes, dans l'ordre ou on les vend :
 
-Le fil est **trace a l'execution** : il passe par le centre de chaque visuel,
-donc par leur place reelle. Il disparait sous les images et ressort entre
-elles. Sur une colonne, ou tous les centres sont alignes, un point s'intercale
-entre chaque paire, ecarte d'un cote puis de l'autre : elle serpente au lieu
-de tomber.
+> Une marque qu'on reconnait. — Une image qu'on retient. — Une interface qu'on
+> oublie.
 
-**Le defilement n'est jamais detourne.** Elle est toujours a hauteur d'oeil,
-c'est la page qui passe sous elle — sauf sur le dernier demi-ecran, ou le
-regard ne peut plus descendre : elle prend alors de l'avance pour atteindre le
-bouton. Et **une realisation ouverte le reste** : on peut remonter pour relire.
+Le detail de chacun n'existe que pour la ligne au foyer : sinon on lit six
+choses au lieu d'une.
 
-### Ce qu'on peut faire, et ce qu'on y gagne
+**Rien n'est capture.** C'est la place des lignes a l'ecran qui decide ; on
+peut remonter, redescendre, s'arreter n'importe ou. La chute de nettete se
+mesure sur l'ecart reel entre deux lignes, jamais sur la hauteur de l'ecran :
+avec une bande fixe, deux lignes se partageaient le foyer sur un petit ecran.
 
-**Le plan a une epaisseur.** Chaque visuel s'incline selon sa place a l'ecran :
-il se presente en montant, nous fait face au milieu, se couche en sortant.
-Cinq degres et demi, une perspective de 1500 — c'est tout, et la page cesse
-d'etre un mur de rectangles. L'inclinaison est reecrite a chaque image ; le
-survol, lui, vit sur l'image elle-meme. Deux proprietaires sur la meme
-transformation se disputeraient la valeur.
+La matiere, libre depuis l'evasion, **marque la ligne au foyer** et s'etire en
+chemin — le meme corps et la meme physique que la sortie. C'est le fil de la
+page : on sait ou l'on en est sans qu'aucun compteur ne le dise.
 
-**Elle touche, et le visuel repond.** A l'instant ou elle entre dans le cadre,
-l'image s'arrondit jusqu'a la capsule, se tasse, et reprend sa forme. La forme
-du site la traverse une seconde. Ce n'est pas une apparition de loin : c'est un
-contact.
-
-**Un second tirage dort sous le premier.** On se penche, il se retire de
-dessous, vers le bas, dans l'air qui separe deux projets — le geste d'ecarter
-deux epreuves sur une table. C'est du vrai travail en plus, pas un effet : la
-deuxieme planche de chaque projet. Elle sort vers le bas parce que la place
-laterale depend du format de l'image, la place verticale non — de cote, elle
-finissait sur le texte des que le visuel etait large.
-
-**Et les quatorze autres existent.** Ecrire « il y en a d'autres » ne prouve
-rien. Elles sont egrenees sur le fil, en petit, et paraissent une a une quand
-elle passe devant. La bande se dimensionne toute seule : il faut au fil assez
-de longueur pour les tenir sans qu'elles se touchent, et deux jambes
-horizontales fournissent l'essentiel. Un intervalle regulier ne suffit pas —
-dans les virages, le fil revient sur lui-meme et deux voisines se retrouvent
-cote a cote. On les ecarte donc ensuite, exactement comme on tient les noyaux
-de la matiere.
-
-### Ce qui ne bouge pas
-
-**Un visuel n'est jamais rogne.** Une affiche coupee n'est plus une affiche :
-les images gardent leur forme, bornees seulement en hauteur. C'est la variete
-de leurs formats — portrait, carre, seize-neuvieme — qui donne son rythme a la
-page, pas une grille. Chaque entree se range contre la marge, une fois a
-gauche une fois a droite, et l'air tombe au centre.
-
-Le numero est la seule couleur de l'interface, et c'est la matiere du hero. La
-nuit renverse la teinte : le fonce disparaitrait sur le noir.
-
-### Ce qui garantit que le travail se voit
-
-Tout est ecrit dans le HTML, avec `srcset` et dimensions. **Le contenu est
-visible par defaut** : c'est le script qui *demande* la mise en scene, en
-posant `est-scenarisee` sur la section. Si quoi que ce soit echoue en route,
-les six realisations restent la — on n'a pas le droit de cacher du contenu
-derriere une animation. Sans script et en mouvement reduit, le fil n'existe
-pas et tout est deja ouvert.
-
-Cote cout : le dessin est **fixe et de la taille d'un ecran**, c'est sa fenetre
-qui suit le defilement. Un SVG haut de six ecrans se repeindrait en entier a
-chaque image ; ici la surface a peindre ne depend plus de la longueur de la
-section. Le masque d'ouverture est retire des qu'il est entier, et le fil n'est
-reecrit que s'il a bouge.
-
-La selection dit la variete plutot que le volume : identite, campagne, affiche,
-produit numerique, branding. Et la fin ne fait pas semblant — quatorze autres
-attendent leur tour.
+Sans script et en mouvement reduit, les trois lignes sont nettes ensemble et la
+matiere ne se promene pas.
