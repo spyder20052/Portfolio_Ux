@@ -1,0 +1,118 @@
+/* ══════════════════════════════════════════════════════════════════
+ * 03 — LA METAMORPHOSE
+ *
+ * Le fil du site. La matiere quitte la capsule du titre et prend la
+ * forme de chaque travail : une marque, une affiche, une interface. A
+ * chaque fois la forme prend exactement la proportion du visuel, et le
+ * visuel apparait dedans — rien n'est rogne.
+ *
+ * Par defaut, tout est pose : trois gestes, chacun avec son visuel.
+ * C'est le script qui DEMANDE la scene, en posant `data-scene` ; sans
+ * lui, ou s'il echoue, le travail reste la.
+ * ══════════════════════════════════════════════════════════════════ */
+
+.meta {
+  position: relative;
+  background: var(--bg);
+  padding-block: var(--section-y);
+}
+
+/* ── Pose, sans scene ─────────────────────────────────────────────*/
+ol.meta__gestes {
+  display: grid;
+  gap: var(--section-y);
+  width: min(100% - 2 * var(--gutter), var(--shell));
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.meta__geste {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-5);
+  text-align: center;
+}
+.meta__visuel {
+  width: auto;
+  height: auto;
+  max-width: min(100%, 44rem);
+  max-height: 72svh;
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+}
+.meta__titre {
+  font-family: var(--font-display);
+  font-weight: var(--w-display);
+  font-size: var(--step-3);
+  line-height: var(--lh-title);
+  letter-spacing: var(--ls-display);
+}
+.meta__detail {
+  margin-block-start: var(--sp-2);
+  font-size: var(--step--1);
+  color: var(--fg-muted);
+}
+.meta__detail span { display: block; margin-block-start: 0.2rem; color: var(--fg-faint); }
+
+/* La scene n'existe pas tant que le script ne l'a pas demandee. */
+.meta__scene { display: none; }
+
+/* ── La scene ─────────────────────────────────────────────────────
+ * Trois temps, un peu plus d'un ecran de defilement chacun. La scene
+ * elle-meme est un calque fixe : la matiere doit pouvoir partir du
+ * titre, qui est encore a l'ecran quand on commence a descendre.     */
+.meta[data-scene] {
+  min-height: calc(100svh + 340svh);
+  padding-block: 0;
+}
+.meta[data-scene] .meta__scene {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  visibility: hidden;
+}
+.meta[data-scene] .meta__scene[data-actif] { visibility: visible; }
+.meta__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+}
+/* La matiere n'est fondue qu'en mouvement : au repos, un filtre sur une
+   forme de six cents pixels ne servirait qu'a chauffer la carte
+   graphique. */
+.meta__matiere[data-coule] { filter: url(#meta-goo); }
+
+/* Les legendes : la meme liste, devenue les sous-titres de la scene.
+   Elles sont empilees au meme endroit, sous la forme, et une seule se
+   lit a la fois. */
+.meta[data-scene] ol.meta__gestes {
+  position: sticky;
+  inset-block-start: 0;
+  display: block;
+  width: 100%;
+  height: 100svh;
+  margin: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+.meta[data-scene] .meta__visuel { display: none; }
+.meta[data-scene] .meta__geste {
+  position: absolute;
+  inset-inline: var(--gutter);
+  inset-block-start: var(--bas, 80svh);
+  opacity: var(--vu, 0);
+  translate: 0 calc((1 - var(--vu, 0)) * 0.7rem);
+  filter: blur(calc((1 - var(--vu, 0)) * 3px));
+}
+.meta[data-scene] .meta__titre { font-size: var(--step-2); }
+
+/* En mouvement reduit, le script ne demande pas la scene ; cette regle
+   n'est qu'un filet. */
+@media (prefers-reduced-motion: reduce) {
+  .meta__scene { display: none !important; }
+}

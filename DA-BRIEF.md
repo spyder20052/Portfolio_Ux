@@ -49,11 +49,13 @@ de police. A auto-heberger avant mise en ligne.
 
 ## Les blocs
 
-La page est une **boucle ouverte, refermee seulement a la fin** : le visiteur
-entoure une idee, elle s'echappe, et a partir de la elle est en liberte dans la
-page. Chaque bloc est un endroit qu'elle traverse. Elle ne se repose qu'au
-contact. Une boucle ouverte occupe l'attention bien plus qu'une boucle fermee,
-et c'est ce qui fait descendre.
+Le fil du site est **la metamorphose** : la matiere enfermee dans la capsule du
+titre en sort et prend la forme de chaque travail — elle s'arrondit en marque,
+s'etire en affiche, se moule en ecran, prendra la forme du portrait, puis
+redeviendra une capsule, le bouton de contact. C'est le titre du site, « Je
+donne une forme aux idees », montre au lieu d'etre dit. (Deux autres fils ont
+ete proposes et gardes pour d'autres occasions : la plongee dans la matiere, et
+la lanterne.)
 
 | # | Bloc | Ce qu'il fait au visiteur | Sa mecanique propre | Etat |
 |---|---|---|---|---|
@@ -61,7 +63,7 @@ et c'est ce qui fait descendre.
 | 00 | Ouverture | il agit avant de lire | il trace le cercle | **fait** |
 | 01 | Navigation | ne gene jamais | deux marques, l'encre suit le sol | **fait** |
 | 02 | Hero | **premier pic** | la matiere en cage, les chaines autour | **fait** — l'evasion est retiree pour le moment |
-| 03 | Le souffle | relachement, trois gestes | un point de nettete | **retire** — a refaire |
+| 03 | La metamorphose | les trois gestes du metier | la matiere prend la forme du travail | **fait** — premiere tranche |
 | 04 | La planche | exploration, recompense variable | la matiere est sa loupe | **retire** — a refaire |
 | 05 | Un projet en entier | **second pic** : la preuve | le projet se reconstruit | **retire** — a refaire |
 | 06 | Toi | le seul moment humain | le portrait | **retire** — a refaire |
@@ -144,6 +146,36 @@ a la demande de Spynel, « pour le moment ». Le hero tient desormais en un
 ecran. La forge qui dessinait la sortie image par image reste disponible :
 `python3 design-demos/forge-evasion.py` regenere `js/data/evasion.js`, et
 l'integration est dans l'historique (commits `a8a4772`, `602c8cd`).
+
+## 03 — La metamorphose
+
+Des qu'on commence a descendre, la matiere **quitte la capsule du titre** — la
+cage reste, vide — et vient au centre. Puis elle prend trois formes, les trois
+gestes du metier, et a chaque fois le travail apparait dedans :
+
+| Forme | Le travail | La phrase |
+|---|---|---|
+| un carre doux | le logo d'ArbitraChain | Une marque qu'on reconnait. |
+| une affiche haute | une affiche des Campagnes BDE | Une image qu'on retient. |
+| un ecran | le tableau de bord d'Arbitra | Une interface qu'on oublie. |
+
+**La forme prend exactement la proportion du visuel** — 1 ; 0,562 ; 1,778 —
+donc rien n'est rogne : c'est la matiere qui s'adapte au travail. Le travail
+**sort du centre** de la matiere, qui s'eclaircit par un masque radial ; il ne
+se pose pas dessus. Une seule structure de trace pour toutes les formes (un
+rectangle a coins ronds dont la capsule, le carre et l'ecran ne sont que des
+reglages), recalculee a chaque image : l'interpolation ne peut pas casser.
+
+**Elle est liquide en mouvement.** Six gouttes suivent les coins et le milieu
+des cotes avec un ressort amorti : quand la forme change, elles trainent, se
+detachent jusqu'a trente-cinq pixels et se refondent. Au repos elles rentrent,
+et le filtre de fusion s'arrete — il ne tourne que pendant le mouvement.
+
+La scene est un calque fixe, parce que la matiere doit partir du titre encore a
+l'ecran ; elle est rembobinable, rien n'est capture. C'est le script qui la
+demande : sans lui, ou en mouvement reduit, les trois gestes sont poses avec
+leurs visuels, et la cage reste pleine. Les trois visuels se changent en une
+ligne chacun dans `index.html`.
 
 ## 01 — La navigation, sans barre
 

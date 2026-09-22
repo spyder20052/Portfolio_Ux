@@ -183,6 +183,82 @@
 
   </main>
 
+  <!-- ═══ 03 — LA METAMORPHOSE ═════════════════════════════════════
+       Le fil du site. La matiere quitte la capsule du titre — la cage
+       reste, vide — et prend la forme de chaque travail : elle
+       s'arrondit en marque, s'etire en affiche, se moule en ecran, et le
+       travail apparait dedans. « Je donne une forme aux idees »,
+       montre au lieu d'etre dit.
+       Sans script, ou en mouvement reduit, ce sont trois gestes poses,
+       chacun avec son visuel. -->
+  <section class="meta" id="metamorphose" aria-labelledby="meta-titre" data-meta>
+    <h2 class="visually-hidden" id="meta-titre">Trois gestes</h2>
+
+    <div class="meta__scene" data-meta-scene aria-hidden="true">
+      <svg class="meta__svg" data-meta-svg focusable="false">
+        <defs>
+          <linearGradient id="meta-deg" gradientUnits="userSpaceOnUse" data-meta-deg>
+            <stop offset="0" stop-color="var(--forme-1)"/>
+            <stop offset="1" stop-color="var(--forme-2)"/>
+          </linearGradient>
+          <filter id="meta-goo" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/>
+            <feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/>
+          </filter>
+          <clipPath id="meta-cadre"><path data-meta-clip/></clipPath>
+          <!-- Le trou : la matiere s'eclaircit depuis son centre, et c'est
+               par la que le travail apparait. -->
+          <radialGradient id="meta-trou-deg">
+            <stop offset="0" stop-color="#000"/>
+            <stop offset="0.72" stop-color="#000"/>
+            <stop offset="1" stop-color="#fff"/>
+          </radialGradient>
+          <mask id="meta-masque" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+            <rect x="0" y="0" width="100%" height="100%" fill="#fff"/>
+            <circle data-meta-trou r="0" fill="url(#meta-trou-deg)"/>
+          </mask>
+        </defs>
+        <g clip-path="url(#meta-cadre)">
+          <image data-meta-image="0" href="/assets/projects/branding-1/hero-large.webp" data-ar="1.0000" preserveAspectRatio="xMidYMid meet" opacity="0"/>
+          <image data-meta-image="1" href="/assets/projects/visual-3/gallery-02-large.webp" data-ar="0.5626" preserveAspectRatio="xMidYMid meet" opacity="0"/>
+          <image data-meta-image="2" href="/assets/projects/arbitra/gallery-03-large.webp" data-ar="1.7778" preserveAspectRatio="xMidYMid meet" opacity="0"/>
+        </g>
+        <g class="meta__matiere" data-meta-matiere mask="url(#meta-masque)" fill="url(#meta-deg)">
+          <path data-meta-forme/>
+          <circle data-meta-goutte r="0"/><circle data-meta-goutte r="0"/><circle data-meta-goutte r="0"/>
+          <circle data-meta-goutte r="0"/><circle data-meta-goutte r="0"/><circle data-meta-goutte r="0"/>
+        </g>
+      </svg>
+    </div>
+
+    <ol class="meta__gestes" data-meta-gestes>
+      <li class="meta__geste" data-geste="0">
+        <img class="meta__visuel" src="/assets/projects/branding-1/hero-medium.webp" srcset="/assets/projects/branding-1/hero-small.webp 600w, /assets/projects/branding-1/hero-medium.webp 1200w, /assets/projects/branding-1/hero-large.webp 1920w"
+             sizes="(max-width: 760px) 90vw, 50vw" width="1200" height="1200" loading="lazy" decoding="async" alt="ArbitraChain — logotype">
+        <div class="meta__mot">
+          <h3 class="meta__titre">Une marque qu'on reconnaît.</h3>
+          <p class="meta__detail">Identité, logotype, charte. <span>ArbitraChain · 2025</span></p>
+        </div>
+      </li>
+      <li class="meta__geste" data-geste="1">
+        <img class="meta__visuel" src="/assets/projects/visual-3/gallery-02-medium.webp" srcset="/assets/projects/visual-3/gallery-02-small.webp 600w, /assets/projects/visual-3/gallery-02-medium.webp 1200w, /assets/projects/visual-3/gallery-02-large.webp 1920w"
+             sizes="(max-width: 760px) 90vw, 50vw" width="1200" height="2133" loading="lazy" decoding="async" alt="Campagnes BDE — affiche">
+        <div class="meta__mot">
+          <h3 class="meta__titre">Une image qu'on retient.</h3>
+          <p class="meta__detail">Affiche, campagne, direction artistique. <span>Campagnes BDE · 2026</span></p>
+        </div>
+      </li>
+      <li class="meta__geste" data-geste="2">
+        <img class="meta__visuel" src="/assets/projects/arbitra/gallery-03-medium.webp" srcset="/assets/projects/arbitra/gallery-03-small.webp 600w, /assets/projects/arbitra/gallery-03-medium.webp 1200w, /assets/projects/arbitra/gallery-03-large.webp 1920w"
+             sizes="(max-width: 760px) 90vw, 50vw" width="1200" height="675" loading="lazy" decoding="async" alt="Arbitra — interface du tableau de bord">
+        <div class="meta__mot">
+          <h3 class="meta__titre">Une interface qu'on oublie.</h3>
+          <p class="meta__detail">Site, produit, interface. La meilleure ne se remarque pas. <span>Arbitra · 2025</span></p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
   <script type="module" src="/js/main.js"></script>
 </body>
 </html>
