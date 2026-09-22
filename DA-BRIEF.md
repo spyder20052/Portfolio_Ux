@@ -217,9 +217,9 @@ la nuit**.
 fige pas sous la main, rien ne bouge en mouvement reduit, et sans JavaScript la
 page est une phrase et une action.
 
-**Les tailles du centre ont ete reduites deux fois** a sa demande : titre a
-67 px sur un ecran de 1 500 px (`--step-hero`), phrase a 14,4 px, bouton de
-188 x 41.
+**Les tailles du centre ont ete reduites deux fois** a sa demande, puis le
+titre seul remonte d'un cran : titre a 75 px sur un ecran de 1 500 px
+(`--step-hero`), phrase a 14,4 px, bouton de 188 x 41.
 
 ## Regles actees
 
