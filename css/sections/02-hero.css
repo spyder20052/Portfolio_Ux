@@ -122,11 +122,6 @@
      sort, jamais le rectangle du dessin. */
 }
 
-/* Quand la matiere quitte le titre pour prendre forme, la cage reste
-   — vide. C'est ce qu'on doit voir en commencant a descendre. */
-.pill .goo { transition: opacity 0.25s var(--e-out); }
-html[data-meta-sortie] .pill .goo { opacity: 0; }
-
 /* L'anneau : la paroi de la cage. */
 .pill::after {
   content: "";

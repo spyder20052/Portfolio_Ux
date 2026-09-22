@@ -1,0 +1,288 @@
+/* ══════════════════════════════════════════════════════════════════
+ * 03 — LE RUBAN
+ *
+ * L'interieur de la matiere. On y entre par la pastille du titre, et
+ * le travail y est fixe sur un ruban courbe : loin et de face a
+ * gauche, proche et incline a droite.
+ *
+ * Par defaut — sans script, ou en mouvement reduit — c'est une planche
+ * sombre ou les cartes sont posees a plat, a leur format. La scene ne
+ * s'installe que si le script la demande (`data-scene`).
+ * ══════════════════════════════════════════════════════════════════ */
+
+/* Le sol et l'encre du monde interieur. Il est sombre dans les deux
+   themes, teinte par la matiere : brun brule le jour, indigo la nuit.
+   Les jetons vivent a la racine parce que la barre les emprunte quand
+   on est dedans. */
+:root {
+  --ruban-sol:   #0D0806;
+  --ruban-encre: #F4EEE7;   /* 17.6 sur le sol */
+  --ruban-doux:  #B3A89E;   /* 8.4, texte secondaire */
+}
+:root[data-theme="dark"] {
+  --ruban-sol:   #07061A;
+  --ruban-encre: #EEEEF8;
+  --ruban-doux:  #A4A4C0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ruban-sol:   #07061A;
+    --ruban-encre: #EEEEF8;
+    --ruban-doux:  #A4A4C0;
+  }
+}
+
+.ruban {
+  position: relative;
+  background: var(--ruban-sol);
+  color: var(--ruban-encre);
+}
+
+/* ── La planche (par defaut) ──────────────────────────────────── */
+.ruban__vue {
+  position: relative;
+  display: grid;
+  gap: var(--sp-7);
+  padding: var(--section-y) var(--gutter);
+}
+.ruban__nom {
+  font-family: var(--font-display);
+  font-weight: var(--w-display);
+  font-size: clamp(2.6rem, 1.4rem + 4.2vw, 5.6rem);
+  line-height: 0.92;
+  letter-spacing: var(--ls-display);
+}
+.ruban__date {
+  margin-top: 0.5em;
+  font-size: var(--step-1);
+  color: var(--ruban-doux);
+  font-variant-numeric: tabular-nums;
+}
+.ruban__piste {
+  --hc: clamp(9rem, 20vw, 15rem);   /* la hauteur des cartes ; la scene la recalcule */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-6) var(--sp-5);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.carte img {
+  display: block;
+  height: var(--hc);
+  width: calc(var(--hc) * var(--ar));
+  max-width: 100%;
+  object-fit: contain;       /* jamais rogne : la carte a le format du travail */
+  border-radius: 3px;
+  outline: 1px solid color-mix(in srgb, var(--ruban-encre) 9%, transparent);
+  outline-offset: -1px;
+  background: color-mix(in srgb, var(--ruban-encre) 5%, transparent);
+}
+/* Deux lignes, jamais plus larges que la carte : sur une affiche
+   etroite, une legende d'une ligne debordait sur la voisine. */
+.carte figcaption {
+  display: grid;
+  gap: 0.15em;
+  max-width: calc(var(--hc) * var(--ar));
+  margin-top: 0.7em;
+  font-size: var(--step--1);
+  line-height: 1.3;
+  color: var(--ruban-doux);
+}
+.carte figcaption > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.carte figcaption b { font-weight: var(--w-strong); color: var(--ruban-encre); }
+
+.ruban__pied {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--sp-4) var(--sp-5);
+  align-items: start;
+}
+.ruban__titre {
+  font-weight: var(--w-strong);
+  font-size: clamp(1.7rem, 1.1rem + 2.3vw, 3.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.028em;
+}
+.ruban__texte {
+  grid-column: 2;
+  max-width: 34ch;
+  font-size: var(--step-1);
+  line-height: 1.4;
+  color: var(--ruban-doux);
+}
+
+/* La marque : la forme dans sa cage, comme dans le titre et dans la
+   barre. On est a l'interieur de ce qu'elle contient. */
+.ruban__marque {
+  position: relative;
+  display: block;
+  width: clamp(2.6rem, 2rem + 1.6vw, 3.7rem);
+  aspect-ratio: 1.9;
+  margin-top: 0.3em;
+  border-radius: var(--r-full);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ruban-encre) 30%, transparent);
+}
+.ruban__marque i {
+  position: absolute;
+  inset: 22% 30%;
+  border-radius: 58% 42% 47% 53% / 46% 55% 45% 54%;
+  background: radial-gradient(60% 120% at 40% 25%, var(--forme-1), var(--forme-2));
+  animation: nav-vit 4.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@media (min-width: 900px) {
+  .ruban__pied { grid-template-columns: auto auto minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 5rem); }
+  .ruban__texte { grid-column: 3; padding-top: 0.35em; }
+}
+
+/* ══ La scene ══════════════════════════════════════════════════════
+ * La section dure une hauteur d'ecran et la course du ruban. Sa vue
+ * est collee en haut ; pendant la traversee, quand la section n'est
+ * pas encore arrivee, elle est fixee par-dessus le hero et decoupee a
+ * la forme de la capsule.                                          */
+.ruban[data-scene] {
+  height: calc(100svh + var(--ruban-course, 300svh));
+  /* Le sol n'appartient qu'a la vue : pendant la traversee, ce qui
+     entoure la capsule doit rester la page. */
+  background: none;
+}
+.ruban[data-scene] .ruban__vue {
+  position: sticky;
+  top: 0;
+  z-index: 30;             /* au-dessus du hero, sous la barre */
+  display: block;
+  height: 100svh;
+  padding: 0;
+  overflow: hidden;
+  background: var(--ruban-sol);
+  pointer-events: none;    /* rien ici ne se clique ; le hero garde la main */
+  contain: layout paint;
+}
+.ruban[data-scene] .ruban__vue[data-fixe] {
+  position: fixed;
+  inset: 0 0 auto 0;
+  width: 100%;
+}
+.ruban[data-scene] .ruban__vue[data-ferme] { visibility: hidden; }
+/* Pendant que la matiere remplit sa cage, on ne voit qu'elle. */
+.ruban[data-scene] .ruban__vue[data-remplit] { background: none; }
+.ruban[data-scene] .ruban__vue[data-remplit] :is(.ruban__monde, .ruban__paroi) { opacity: 0; }   /* pas visibility : les cartes ont la leur */
+
+/* Agrandi pendant la traversee, le hero ne doit pas elargir la page. */
+html[data-ruban] .hero { overflow: clip; }
+
+/* Le hero attend pendant la traversee : il reste en place une course
+   de plus, le temps que la capsule l'avale. */
+html[data-ruban] .hero::after {
+  content: "";
+  display: block;
+  height: var(--plongee, 90svh);
+}
+html[data-ruban] .hero__stage { position: sticky; top: 0; }
+/* Une fois dedans, il n'y a plus rien a peindre dessous. */
+html[data-plongee="dedans"] .hero__stage { visibility: hidden; }
+
+.ruban[data-scene] .ruban__monde {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+}
+
+/* Les reflets : la lumiere de la matiere, vue de l'interieur. */
+.ruban[data-scene] .ruban__fond {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(38% 30% at 78% 22%, color-mix(in srgb, var(--forme-1) 16%, transparent), transparent 70%),
+    radial-gradient(46% 40% at 16% 84%, color-mix(in srgb, var(--forme-2) 20%, transparent), transparent 72%),
+    radial-gradient(60% 45% at 50% 50%, color-mix(in srgb, var(--forme-2) 7%, transparent), transparent 80%);
+  will-change: transform;
+}
+
+/* La piste porte la perspective ; chaque carte y est posee en 3D par
+   le script, a partir du centre de l'ecran. */
+.ruban[data-scene] .ruban__piste {
+  position: absolute;
+  inset: 0;
+  display: block;
+  perspective: var(--ruban-p, 900px);
+  perspective-origin: 50% var(--ruban-cy, 50%);
+}
+.ruban[data-scene] .carte {
+  position: absolute;
+  left: 50%;
+  top: var(--ruban-cy, 50%);
+  width: calc(var(--hc) * var(--ar));
+  transform-origin: 50% calc(var(--hc) / 2);
+  visibility: hidden;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+.ruban[data-scene] .carte img { width: 100%; max-width: none; border-radius: 2px; }
+.ruban[data-scene] .carte figcaption {
+  font-size: max(11px, calc(var(--hc) * 0.04));
+  margin-top: 0.8em;
+}
+
+.ruban[data-scene] .ruban__tete,
+.ruban[data-scene] .ruban__pied {
+  position: absolute;
+  z-index: 2;
+}
+.ruban[data-scene] .ruban__tete {
+  top: max(calc(var(--nav-h) + 1.2rem), 10svh);
+  left: var(--gutter);
+}
+.ruban[data-scene] .ruban__pied {
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: max(1.6rem, 6svh);
+}
+
+/* La traversee. La matiere remplit la capsule — meme degrade que dans
+   le titre — puis s'eclaircit a mesure qu'on passe au travers. */
+.ruban__voile, .ruban__paroi { display: none; }
+.ruban[data-scene] :is(.ruban__voile, .ruban__paroi) {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  border-radius: var(--r-full);
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+.ruban[data-scene] .ruban__voile {
+  background: linear-gradient(162deg, var(--forme-1), var(--forme-2));
+}
+.ruban[data-scene] .ruban__paroi {
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--forme-1) 70%, transparent),
+    inset 0 0 3.5rem color-mix(in srgb, var(--forme-2) 55%, transparent);
+}
+
+/* Dedans, la barre prend l'encre du monde. */
+html[data-plongee="dedans"] .nav {
+  --fg: var(--ruban-encre);
+  --bg: var(--ruban-sol);
+}
+html[data-plongee="dedans"] .nav__dot { color: var(--forme-1); }
+
+@media (orientation: portrait) {
+  .ruban[data-scene] .ruban__pied { grid-template-columns: auto minmax(0, 1fr); row-gap: var(--sp-3); }
+  .ruban[data-scene] .ruban__texte { grid-column: 1 / -1; font-size: var(--step-0); max-width: 30ch; }
+}
+/* Sur un telephone court, le ruban passe avant la phrase qui le
+   decrit : elle reste lue par les lecteurs d'ecran. */
+@media (orientation: portrait) and (max-height: 700px) {
+  .ruban[data-scene] .ruban__texte {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ruban__marque i { animation: none; }
+}

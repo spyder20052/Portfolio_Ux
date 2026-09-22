@@ -49,13 +49,12 @@ de police. A auto-heberger avant mise en ligne.
 
 ## Les blocs
 
-Le fil du site est **la metamorphose** : la matiere enfermee dans la capsule du
-titre en sort et prend la forme de chaque travail — elle s'arrondit en marque,
-s'etire en affiche, se moule en ecran, prendra la forme du portrait, puis
-redeviendra une capsule, le bouton de contact. C'est le titre du site, « Je
-donne une forme aux idees », montre au lieu d'etre dit. (Deux autres fils ont
-ete proposes et gardes pour d'autres occasions : la plongee dans la matiere, et
-la lanterne.)
+Le fil du site est **la plongee** : on entre dans la capsule du titre. La
+matiere remplit sa cage, la camera avance vers elle, et on passe au travers ;
+le reste du site se passe a l'interieur de la matiere — un monde sombre,
+teinte par elle, ou le travail est expose. (La metamorphose — la matiere qui
+prend la forme de chaque travail — a ete construite puis ecartee : « je
+n'aime pas ». La lanterne reste gardee pour une autre occasion.)
 
 | # | Bloc | Ce qu'il fait au visiteur | Sa mecanique propre | Etat |
 |---|---|---|---|---|
@@ -63,7 +62,7 @@ la lanterne.)
 | 00 | Ouverture | il agit avant de lire | il trace le cercle | **fait** |
 | 01 | Navigation | ne gene jamais | deux marques, l'encre suit le sol | **fait** |
 | 02 | Hero | **premier pic** | la matiere en cage, les chaines autour | **fait** — l'evasion est retiree pour le moment |
-| 03 | La metamorphose | les trois gestes du metier | la matiere prend la forme du travail | **fait** — premiere tranche |
+| 03 | Le ruban | l'ampleur du travail, d'un coup | on plonge dans la pastille ; le travail file sur un ruban courbe | **fait** |
 | 04 | La planche | exploration, recompense variable | la matiere est sa loupe | **retire** — a refaire |
 | 05 | Un projet en entier | **second pic** : la preuve | le projet se reconstruit | **retire** — a refaire |
 | 06 | Toi | le seul moment humain | le portrait | **retire** — a refaire |
@@ -147,35 +146,52 @@ ecran. La forge qui dessinait la sortie image par image reste disponible :
 `python3 design-demos/forge-evasion.py` regenere `js/data/evasion.js`, et
 l'integration est dans l'historique (commits `a8a4772`, `602c8cd`).
 
-## 03 — La metamorphose
+## 03 — Le ruban
 
-Des qu'on commence a descendre, la matiere **quitte la capsule du titre** — la
-cage reste, vide — et vient au centre. Puis elle prend trois formes, les trois
-gestes du metier, et a chaque fois le travail apparait dedans :
+**La traversee.** Des qu'on descend, le hero reste en place une course de 90 %
+d'ecran, le temps d'etre avale. Trois temps, tous lies au defilement :
 
-| Forme | Le travail | La phrase |
-|---|---|---|
-| un carre doux | le logo d'ArbitraChain | Une marque qu'on reconnait. |
-| une affiche haute | une affiche des Campagnes BDE | Une image qu'on retient. |
-| un ecran | le tableau de bord d'Arbitra | Une interface qu'on oublie. |
+1. la matiere **remplit sa cage** — le remplissage part du coeur de la matiere,
+   la ou elle est a cet instant, avec un bord flou : elle se repand ;
+2. **la camera plonge vers la pastille** : le hero grandit autour d'elle
+   jusqu'a 4,2 fois, les mots s'ecartent en passant, rien n'est mange ; la
+   matiere s'eclaircit et la pastille devient une fenetre sur le ruban ;
+3. **la capsule prend de l'avance** et couvre l'ecran pendant que le hero
+   s'efface. Sa paroi se voit un instant de l'interieur, un liseré chaud.
 
-**La forme prend exactement la proportion du visuel** — 1 ; 0,562 ; 1,778 —
-donc rien n'est rogne : c'est la matiere qui s'adapte au travail. Le travail
-**sort du centre** de la matiere, qui s'eclaircit par un masque radial ; il ne
-se pose pas dessus. Une seule structure de trace pour toutes les formes (un
-rectangle a coins ronds dont la capsule, le carre et l'ecran ne sont que des
-reglages), recalculee a chaque image : l'interpolation ne peut pas casser.
+Le monde interieur est sombre dans les deux themes, teinte par la matiere :
+brun brule le jour (`#0D0806`), indigo la nuit (`#07061A`). La barre prend son
+encre des qu'on est dedans.
 
-**Elle est liquide en mouvement.** Six gouttes suivent les coins et le milieu
-des cotes avec un ressort amorti : quand la forme change, elles trainent, se
-detachent jusqu'a trente-cinq pixels et se refondent. Au repos elles rentrent,
-et le filtre de fusion s'arrete — il ne tourne que pendant le mouvement.
+**Le ruban.** Seize travaux reels, chacun a son format — rien n'est rogne.
+Vu de dessus, le ruban est plat et loin a gauche, tourne, puis file en
+diagonale vers la camera a droite :
 
-La scene est un calque fixe, parce que la matiere doit partir du titre encore a
-l'ecran ; elle est rembobinable, rien n'est capture. C'est le script qui la
-demande : sans lui, ou en mouvement reduit, les trois gestes sont poses avec
-leurs visuels, et la cage reste pleine. Les trois visuels se changent en une
-ligne chacun dans `index.html`.
+    ─────────────────╮
+                      ╲
+                       ╲
+                        ▓   ← la camera
+
+Chaque carte y est posee en vraie 3D (position, profondeur, rotation) ; la
+perspective dessine seule la courbe du haut et du bas des cartes. Les valeurs
+du paysage sont ajustees sur la reference donnee par Spynel : a hauteur egale
+au depart, une carte fait 1,05 fois sa taille a mi-ecran, 1,5 fois aux trois
+quarts, pres de 2 fois au bord droit ; cap final 58°, camera a 0,96 largeur.
+Le defilement fait glisser le ruban vers la gauche, en continu depuis le haut
+de la page ; on le suit avec 75 ms de retard, c'est ce qui donne du poids.
+Tout se rejoue a l'envers en remontant.
+
+Le texte ne bouge pas : « Realisations » et les annees en haut a gauche ; en
+bas la marque (la forme dans sa cage), « Chaque marque, sa propre forme. » et
+la liste des clients. En portrait, le texte du bas prend toute la largeur :
+le ruban mesure la bande libre et s'y loge, legendes comprises, au plus fort
+de son grossissement. Sur un telephone court, la phrase de description est
+retiree de l'ecran (les lecteurs d'ecran la gardent).
+
+Sans script ou en mouvement reduit : une planche sombre, les memes cartes a
+plat, a leur format. Sonde : `python3 design-demos/verifie-ruban.py [sortie]
+[largeur hauteur] [schema]` — elle teste ce qui est vraiment peint sous
+chaque ligne de texte, pas les boites.
 
 ## 01 — La navigation, sans barre
 
