@@ -15,17 +15,12 @@ import theme from './sections/theme.js';
 import intro from './sections/intro.js';
 import decor from './sections/decor.js';
 import hero  from './sections/hero.js';
-import souffle from './sections/souffle.js';
-import planche from './sections/planche.js';
-import projet from './sections/projet.js';
-import toi from './sections/toi.js';
-import ecrire from './sections/ecrire.js';
 import nav   from './sections/nav.js';
 
 /** Les sections, dans l'ordre d'apparition a l'ecran. */
 // nav avant hero : le hero lit l'etat du bouton de la barre pour tracer ses courbes.
 // intro en premier : le hero attend qu'elle ait fini pour poser sa phrase.
-const SECTIONS = [theme, intro, nav, decor, hero, souffle, planche, projet, toi, ecrire];
+const SECTIONS = [theme, intro, nav, decor, hero];
 
 /**
  * Le chargement s'efface quand les polices sont pretes — c'est d'elles

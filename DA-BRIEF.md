@@ -61,11 +61,16 @@ et c'est ce qui fait descendre.
 | 00 | Ouverture | il agit avant de lire | il trace le cercle | **fait** |
 | 01 | Navigation | ne gene jamais | deux marques, l'encre suit le sol | **fait** |
 | 02 | Hero + evasion | **premier pic** | la scene au defilement | **fait** |
-| 03 | Le souffle | relachement, trois gestes | un point de nettete | **fait** |
-| 04 | La planche | exploration, recompense variable | la matiere est sa loupe | **fait** |
-| 05 | Un projet en entier | **second pic** : la preuve | le projet se reconstruit | **fait** |
-| 06 | Toi | le seul moment humain | le portrait | **fait** |
-| 07 | Ecrire | **la fin, donc le souvenir** | elle se pose, l'action c'est elle | **fait** |
+| 03 | Le souffle | relachement, trois gestes | un point de nettete | **retire** — a refaire |
+| 04 | La planche | exploration, recompense variable | la matiere est sa loupe | **retire** — a refaire |
+| 05 | Un projet en entier | **second pic** : la preuve | le projet se reconstruit | **retire** — a refaire |
+| 06 | Toi | le seul moment humain | le portrait | **retire** — a refaire |
+| 07 | Ecrire | **la fin, donc le souvenir** | elle se pose, l'action c'est elle | **retire** — a refaire |
+
+Les blocs 03 a 07 ont ete construits puis **retires** a la demande de Spynel :
+la page ne garde que le chargement, l'ouverture, la barre et le hero. Ils
+restent lisibles dans l'historique (commits `0fdd17e` et `0debdf2`). La
+colonne et ses principes restent la base de ce qui sera refait.
 
 Trois regles tirees de ce qu'on sait de la lecture d'une page :
 
@@ -323,101 +328,3 @@ clavier ; mouvement reduit ; sans JavaScript. Aucune erreur console, aucun
 debordement lateral, aucune carte sur un mot, 120 images par seconde sans image
 longue, y compris a la fin de la scene avec vingt-cinq cartes a l'ecran. Build
 de production reussi.
-
-## 03 — Le souffle
-
-Il vient juste apres le pic du hero, et son role est de **relacher**. Une seule
-idee a la fois, en grand, lisible en deux secondes : celle qu'on regarde est
-nette, les autres reculent dans le flou. C'est un point de nettete, comme au
-cinema — et le flou fait plus que l'opacite, parce que l'oeil ne peut pas lire
-une ligne floue et va donc a la seule qui se lit.
-
-Trois gestes, dans l'ordre ou on les vend :
-
-> Une marque qu'on reconnait. — Une image qu'on retient. — Une interface qu'on
-> oublie.
-
-Le detail de chacun n'existe que pour la ligne au foyer : sinon on lit six
-choses au lieu d'une.
-
-**Rien n'est capture.** C'est la place des lignes a l'ecran qui decide ; on
-peut remonter, redescendre, s'arreter n'importe ou. La chute de nettete se
-mesure sur l'ecart reel entre deux lignes, jamais sur la hauteur de l'ecran :
-avec une bande fixe, deux lignes se partageaient le foyer sur un petit ecran.
-
-La matiere, libre depuis l'evasion, **marque la ligne au foyer** et s'etire en
-chemin — le meme corps et la meme physique que la sortie. C'est le fil de la
-page : on sait ou l'on en est sans qu'aucun compteur ne le dise.
-
-Sans script et en mouvement reduit, les trois lignes sont nettes ensemble et la
-matiere ne se promene pas.
-
-## 04 — La planche
-
-Tout le travail d'un coup — vingt projets — en petit et **eteint**, comme une
-planche contact sur une table lumineuse. La matiere est une loupe : ce qu'elle
-survole reprend ses couleurs, grandit et se nomme. On ne sait pas ce qu'on va
-trouver dessous : c'est la recompense variable qui fait chercher.
-
-Deux couches identiques, alignees au pixel pres : dessous la planche eteinte,
-dessus la meme en couleur et grossie 1,75 fois, qu'on ne voit qu'a travers un
-disque qui suit la matiere. Aucune image n'est chargee deux fois. Le bord de la
-lentille est la matiere : son degrade, une forme qui respire, un etirement dans
-le sens du mouvement.
-
-Elle suit la main. Sans main — au doigt, ou quand la souris part — elle se
-promene seule, lentement, pour que la table vive toujours. Au doigt, un toucher
-la pose et un second ouvre le projet. **Le clavier a droit a la meme chose** :
-la loupe suit le focus. Un clic ouvre la visionneuse — le visuel en grand,
-entier, avec sa fiche, et les fleches pour passer au suivant.
-
-Rangees justifiees, **sans rognage** : chaque case prend la proportion de son
-image. Pour chaque projet, on prend son visuel le mieux proportionne ; trois
-n'ont que des formats extremes, leur case est bornee et l'image s'y pose
-entiere. Le premier et le dernier sont les plus forts — ce sont ceux qu'on
-retient. Chaque vignette est un vrai lien vers son image : sans script, tout
-s'ouvre quand meme.
-
-## 05 — Un projet en entier
-
-Le second sommet : la preuve. Snaki se reconstruit en quatre temps que le
-defilement deroule et rembobine — **le brief** ; **la matiere premiere**, la
-matiere se divisant en six couleurs relevees dans les visuels finis (`#FA701A`,
-`#612F0B`, `#33823A`, `#AC5F21`, `#E78836`, `#DBC59B`) ; **les pieces**, qui
-arrivent une a une et se deploient ; **ce qui reste**, le visuel principal pose
-sur elles, la palette en bande dessous.
-
-Rien n'est invente. Le texte vient de la fiche du projet ; les chiffres qu'elle
-contient (« 24 couleurs testees », « 100 % de satisfaction ») ne sont pas
-verifiables et ne sont pas affiches.
-
-L'etat final est ecrit dans la feuille de styles, et **c'est le script qui
-demande la scene** : sans lui, ou en mouvement reduit, le projet se lit d'un
-bloc, compose.
-
-## 06 — Toi
-
-Le seul moment humain, donc celui qu'on retient. La capsule du titre revient,
-couchee et petite — la cage du hero — et se dresse en s'ouvrant pendant que la
-section monte : **la cage devient une fenetre sur un visage**. Le visage, lui,
-reste droit pendant que le cadre pivote.
-
-Au survol ou au toucher, la photo laisse place au premier portrait, en pixels,
-par une coupe en quatorze paliers : « Mes premiers portraits, en pixels, sur un
-vieux telephone Android. » L'invitation dit le geste qu'on peut vraiment faire
-— survoler ou toucher.
-
-Tout le texte vient du CV : Epitech, l'autodidaxie depuis 2020, Vintage,
-Tekbot, MindTech, Cotonou et le travail a distance.
-
-## 07 — Ecrire
-
-La fin, donc le souvenir. La premiere phrase du site disait qu'une idee ne
-tient pas en place ; la derniere propose de lui donner une forme. **Le bouton
-est une capsule habitee par la matiere**, qui se penche vers la main et
-s'etale jusqu'aux bords quand on la touche : on a enferme une idee au debut, on
-en confie une a la fin.
-
-Dessous : l'adresse, WhatsApp et le CV — les vraies coordonnees, relevees dans
-le CV — et l'heure qu'il est a Cotonou, a la minute. On ecrit a quelqu'un,
-quelque part.
