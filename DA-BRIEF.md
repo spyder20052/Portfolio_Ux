@@ -62,10 +62,10 @@ et c'est ce qui fait descendre.
 | 01 | Navigation | ne gene jamais | deux marques, l'encre suit le sol | **fait** |
 | 02 | Hero + evasion | **premier pic** | la scene au defilement | **fait** |
 | 03 | Le souffle | relachement, trois gestes | un point de nettete | **fait** |
-| 04 | La planche | exploration, recompense variable | la matiere est sa loupe | a faire |
-| 05 | Un projet en entier | **second pic** : la preuve | le projet se reconstruit | a faire |
-| 06 | Toi | le seul moment humain | le portrait | a faire |
-| 07 | Ecrire | **la fin, donc le souvenir** | elle se pose, l'action c'est elle | a faire |
+| 04 | La planche | exploration, recompense variable | la matiere est sa loupe | **fait** |
+| 05 | Un projet en entier | **second pic** : la preuve | le projet se reconstruit | **fait** |
+| 06 | Toi | le seul moment humain | le portrait | **fait** |
+| 07 | Ecrire | **la fin, donc le souvenir** | elle se pose, l'action c'est elle | **fait** |
 
 Trois regles tirees de ce qu'on sait de la lecture d'une page :
 
@@ -351,3 +351,73 @@ page : on sait ou l'on en est sans qu'aucun compteur ne le dise.
 
 Sans script et en mouvement reduit, les trois lignes sont nettes ensemble et la
 matiere ne se promene pas.
+
+## 04 — La planche
+
+Tout le travail d'un coup — vingt projets — en petit et **eteint**, comme une
+planche contact sur une table lumineuse. La matiere est une loupe : ce qu'elle
+survole reprend ses couleurs, grandit et se nomme. On ne sait pas ce qu'on va
+trouver dessous : c'est la recompense variable qui fait chercher.
+
+Deux couches identiques, alignees au pixel pres : dessous la planche eteinte,
+dessus la meme en couleur et grossie 1,75 fois, qu'on ne voit qu'a travers un
+disque qui suit la matiere. Aucune image n'est chargee deux fois. Le bord de la
+lentille est la matiere : son degrade, une forme qui respire, un etirement dans
+le sens du mouvement.
+
+Elle suit la main. Sans main — au doigt, ou quand la souris part — elle se
+promene seule, lentement, pour que la table vive toujours. Au doigt, un toucher
+la pose et un second ouvre le projet. **Le clavier a droit a la meme chose** :
+la loupe suit le focus. Un clic ouvre la visionneuse — le visuel en grand,
+entier, avec sa fiche, et les fleches pour passer au suivant.
+
+Rangees justifiees, **sans rognage** : chaque case prend la proportion de son
+image. Pour chaque projet, on prend son visuel le mieux proportionne ; trois
+n'ont que des formats extremes, leur case est bornee et l'image s'y pose
+entiere. Le premier et le dernier sont les plus forts — ce sont ceux qu'on
+retient. Chaque vignette est un vrai lien vers son image : sans script, tout
+s'ouvre quand meme.
+
+## 05 — Un projet en entier
+
+Le second sommet : la preuve. Snaki se reconstruit en quatre temps que le
+defilement deroule et rembobine — **le brief** ; **la matiere premiere**, la
+matiere se divisant en six couleurs relevees dans les visuels finis (`#FA701A`,
+`#612F0B`, `#33823A`, `#AC5F21`, `#E78836`, `#DBC59B`) ; **les pieces**, qui
+arrivent une a une et se deploient ; **ce qui reste**, le visuel principal pose
+sur elles, la palette en bande dessous.
+
+Rien n'est invente. Le texte vient de la fiche du projet ; les chiffres qu'elle
+contient (« 24 couleurs testees », « 100 % de satisfaction ») ne sont pas
+verifiables et ne sont pas affiches.
+
+L'etat final est ecrit dans la feuille de styles, et **c'est le script qui
+demande la scene** : sans lui, ou en mouvement reduit, le projet se lit d'un
+bloc, compose.
+
+## 06 — Toi
+
+Le seul moment humain, donc celui qu'on retient. La capsule du titre revient,
+couchee et petite — la cage du hero — et se dresse en s'ouvrant pendant que la
+section monte : **la cage devient une fenetre sur un visage**. Le visage, lui,
+reste droit pendant que le cadre pivote.
+
+Au survol ou au toucher, la photo laisse place au premier portrait, en pixels,
+par une coupe en quatorze paliers : « Mes premiers portraits, en pixels, sur un
+vieux telephone Android. » L'invitation dit le geste qu'on peut vraiment faire
+— survoler ou toucher.
+
+Tout le texte vient du CV : Epitech, l'autodidaxie depuis 2020, Vintage,
+Tekbot, MindTech, Cotonou et le travail a distance.
+
+## 07 — Ecrire
+
+La fin, donc le souvenir. La premiere phrase du site disait qu'une idee ne
+tient pas en place ; la derniere propose de lui donner une forme. **Le bouton
+est une capsule habitee par la matiere**, qui se penche vers la main et
+s'etale jusqu'aux bords quand on la touche : on a enferme une idee au debut, on
+en confie une a la fin.
+
+Dessous : l'adresse, WhatsApp et le CV — les vraies coordonnees, relevees dans
+le CV — et l'heure qu'il est a Cotonou, a la minute. On ecrit a quelqu'un,
+quelque part.
