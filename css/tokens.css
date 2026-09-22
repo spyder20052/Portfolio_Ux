@@ -59,7 +59,7 @@
   --step-2:  clamp(1.36rem, 1.25rem + 0.55vw, 1.72rem);
   --step-3:  clamp(1.70rem, 1.50rem + 0.98vw, 2.30rem);
   --step-4:  clamp(1.95rem, 1.62rem + 1.60vw, 3.05rem);
-  --step-hero: clamp(2.6rem, 1.3rem + 4.5vw, 5.8rem);
+  --step-hero: clamp(2.3rem, 1rem + 3.4vw, 4.4rem);   /* reduit deux fois : trop gros au centre */
 
   --lh-display: 0.98;
   --lh-title:   1.06;

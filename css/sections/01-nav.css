@@ -31,11 +31,7 @@
    rien a personne, et l'action reste a portee tout du long — c'est
    justement pendant la scene qu'elle devient la seule. */
 
-/* Quand la couleur a tout pris, l'encre passe au clair. C'est le seul
-   moment ou la page cesse d'etre creme ou nuit. */
-html[data-fond="couleur"] { --nav-ink: #FFF; }
-/* Et l'anneau de focus avec elle : un anneau sombre sur la couleur se
-   perdrait dans le fond. */
+/* L'anneau de focus suit l'encre de la barre. */
 .nav :is(a, button):focus-visible { outline-color: currentColor; }
 
 .nav__inner {
@@ -74,7 +70,6 @@ html[data-fond="couleur"] { --nav-ink: #FFF; }
   color: var(--forme-2);
   transition: transform 0.5s var(--e-spring), color var(--t-slow) var(--e-out);
 }
-html[data-fond="couleur"] .nav__dot { color: inherit; }
 /* Meme renversement que partout : la teinte foncee de la matiere ne se
    voit pas sur la nuit. */
 :root[data-theme="dark"] .nav__dot { color: var(--forme-1); }
@@ -124,7 +119,7 @@ html[data-fond="couleur"] .nav__dot { color: inherit; }
   padding-inline: 0;
   transition: padding 0.6s var(--e-out);
 }
-html:is([data-nav-cta], [data-cta-gone]) .nav__cta {
+html[data-nav-cta] .nav__cta {
   grid-template-columns: 1fr;
   opacity: 1;
   visibility: visible;
@@ -133,7 +128,7 @@ html:is([data-nav-cta], [data-cta-gone]) .nav__cta {
               visibility 0s linear 0s, border-color 0.4s var(--e-out) 0.2s,
               background-color var(--t-base) var(--e-out), color var(--t-base) var(--e-out);
 }
-html:is([data-nav-cta], [data-cta-gone]) .nav__cta > span { padding-inline: 1.15rem; }
+html[data-nav-cta] .nav__cta > span { padding-inline: 1.15rem; }
 .nav__cta:hover, .nav__cta:focus-visible {
   background: currentColor;
   border-color: currentColor;
@@ -141,7 +136,6 @@ html:is([data-nav-cta], [data-cta-gone]) .nav__cta > span { padding-inline: 1.15
 /* Le texte prend la couleur du fond : c'est le seul moyen de rester
    lisible sur une pastille qui vaut l'encre du moment. */
 .nav__cta:is(:hover, :focus-visible) > span { color: var(--bg); }
-html[data-fond="couleur"] .nav__cta:is(:hover, :focus-visible) > span { color: var(--forme-2); }
 
 @media (max-width: 560px) {
   .nav__cta { display: none; }
@@ -181,9 +175,6 @@ html[data-fond="couleur"] .nav__cta:is(:hover, :focus-visible) > span { color: v
   :root:not([data-theme="light"]) .nav__forme { translate: 0.6rem 0; }
 }
 .nav__monde:hover .nav__forme { scale: 1.12; }
-/* Quand la matiere est devenue le fond, la cage ne peut plus la
-   montrer en couleur : elle la montre en clair. */
-html[data-fond="couleur"] .nav__forme { background: #FFF; }
 
 @keyframes nav-vit {
   0%, 100% { border-radius: 58% 42% 47% 53% / 46% 55% 45% 54%; }

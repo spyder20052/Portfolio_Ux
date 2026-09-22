@@ -60,7 +60,7 @@ et c'est ce qui fait descendre.
 | — | Chargement | occupe l'attente | la matiere libre | **fait** |
 | 00 | Ouverture | il agit avant de lire | il trace le cercle | **fait** |
 | 01 | Navigation | ne gene jamais | deux marques, l'encre suit le sol | **fait** |
-| 02 | Hero + evasion | **premier pic** | la scene au defilement | **fait** |
+| 02 | Hero | **premier pic** | la matiere en cage, les chaines autour | **fait** — l'evasion est retiree pour le moment |
 | 03 | Le souffle | relachement, trois gestes | un point de nettete | **retire** — a refaire |
 | 04 | La planche | exploration, recompense variable | la matiere est sa loupe | **retire** — a refaire |
 | 05 | Un projet en entier | **second pic** : la preuve | le projet se reconstruit | **retire** — a refaire |
@@ -137,76 +137,13 @@ est une image fixe. Hors de l'ecran, la video est en pause.
 
 **Tant que la fiche est vide, le hero reste exactement tel qu'il etait.**
 
-## L'evasion, image par image
+## L'evasion — retiree
 
-Jusqu'ici, on ne voyait pas la matiere sortir : un eclair cachait
-l'evenement, et il restait un tremblement, une lumiere, puis la couleur.
-C'etait raconte, jamais montre.
-
-Maintenant la sortie est **dessinee, image par image**. Soixante-douze
-silhouettes calculees hors ligne par `design-demos/forge-evasion.py` : la
-matiere y est un champ de metaballes, on place ses noyaux selon une
-choregraphie ecrite, on extrait le contour, on l'exporte en trace SVG.
-A l'execution il n'y a plus qu'a changer le trace selon l'avancee du
-defilement — donc **rembobinable**, net a toutes les tailles, et
-**21 ko compresses**.
-
-La sequence, en cinq temps :
-
-| | |
-|---|---|
-| elle se tasse | anticipation : elle se ramasse a volume constant et pousse contre la paroi |
-| la fissure | un doigt de matiere passe, fin, pendant que le corps reste plein |
-| le jet | elle se vide par la fente, des gouttes se detachent et maigrissent |
-| l'expansion | la tete enfle et prend tout l'ecran |
-| le plein | tout se rejoint ; le bord vit encore |
-
-Ce sont les principes de l'animation — anticipation, ecrasement,
-etirement, decalage, trainee — appliques pour de vrai, pas un fondu
-entre deux etats.
-
-### Ce qui fait qu'on y croit
-
-**Le col.** Entre le corps et la tete qui s'echappe, un filament s'etire
-et s'amincit — plus vite au milieu, c'est la qu'il casse — puis se pince.
-Sans lui, une goutte qui part n'est qu'une bille qui glisse. Et quand il
-casse il ne disparait pas : il se retracte en deux satellites restes en
-arriere.
-
-**L'etirement dans le sens du mouvement.** Chaque noyau porte sa
-vitesse — calculee par difference finie sur l'image precedente, elle ne
-peut donc pas contredire le deplacement — et devient une ellipse
-d'autant plus longue qu'il va vite. C'est le flou de mouvement, mais
-dans la forme elle-meme. La reponse est courbe : presque rien en dessous
-de cent unites par seconde, beaucoup au-dela. Lineaire, elle etirait
-deja le corps pendant qu'il se tasse.
-
-**Elle gicle, elle ne gonfle pas.** Une nappe de trente-quatre gouttes
-lancees dans un cone, chacune a son heure, chacune freinee par l'air —
-la distance suit `v·tau·(1 - e^-T/tau)`. Elles ralentissent donc toutes
-seules, et c'est ce ralentissement qu'on lit comme du reel. Derriere
-elles, la matiere continue de sortir en nappe, et le front de la nappe
-se fend en langues inegales : un liquide qui s'etale ne s'arrete jamais
-sur une ligne nette.
-
-**Une epaisseur.** Le meme champ est extrait une seconde fois a un
-niveau plus haut : c'est le coeur, la ou la matiere est epaisse. Pose
-par-dessus en plus clair et decale vers la lumiere, il donne le volume.
-Le bord, lui, est plus dense que le dedans — c'est le menisque, et c'est
-lui qui fait qu'une masse a une surface. Une silhouette plate remplie
-d'un degrade fixe ne ressemble a rien.
-
-Poids total : **35 ko compresses** pour soixante-douze silhouettes et
-quarante coeurs.
-
-**Le calque est cale sur la cage** : sa taille se deduit de la largeur
-reelle de la pastille, pour que la premiere image vaille exactement la
-capsule du titre et que la matiere sorte de sa cage, pas d'a cote. La
-cage s'efface au moment ou la matiere commence a forcer, et l'eclair ne
-cache plus rien : il ponctue l'instant ou ca cede.
-
-Le fond plein ne prend le relais qu'une fois la sequence au plein — les
-deux ont le meme degrade, on ne voit pas le relais.
+La scene au defilement ou la matiere s'echappait de la capsule a ete retiree
+a la demande de Spynel, « pour le moment ». Le hero tient desormais en un
+ecran. La forge qui dessinait la sortie image par image reste disponible :
+`python3 design-demos/forge-evasion.py` regenere `js/data/evasion.js`, et
+l'integration est dans l'historique (commits `a8a4772`, `602c8cd`).
 
 ## 01 — La navigation, sans barre
 
@@ -247,18 +184,14 @@ regulierement espacees le long de la courbe ; le vivier en compte plus qu'il n'y
 en a a l'ecran, si bien qu'une carte qui sort est reemployee a l'entree sans
 jamais laisser de trou.
 
-**La section est une scene.** Elle dure une hauteur d'ecran de plus que ce
-qu'elle montre. En defilant, la phrase s'eloigne et s'efface, les deux courbes
-se deforment : des deux coins vers deux bandes qui traversent l'ecran, et le
-travail occupe la place laissee par la phrase. Le defilement reste natif : la
-scene ne fait que suivre la position de la page.
+**Un ecran, rien de plus.** La page ne defile pas : la molette et le doigt
+donnent de l'elan aux chaines, qui accelerent puis se calment.
 
 | Geste | Effet |
 |---|---|
 | ne rien faire | les chaines circulent, lentement |
-| approcher le curseur | les cartes enflent au passage de la main et la plus proche donne son nom. **Le flux ne s'arrete jamais.** Ce survol n'existe que dans le hero au repos : des que la scene se met en marche, les cartes cessent de repondre — la fin est un tableau, pas un terrain de jeu |
-| defiler | la scene avance, les chaines accelerent jusqu'a trois fois et s'etirent dans le sens du mouvement |
-| remonter | elles repartent a l'envers |
+| approcher le curseur | les cartes enflent au passage de la main et la plus proche donne son nom. **Le flux ne s'arrete jamais** |
+| molette ou doigt | les chaines accelerent et s'etirent dans le sens du mouvement, puis se calment ; dans l'autre sens, elles repartent a l'envers |
 | survoler la pastille | elle s'ouvre et **souffle toute la phrase** : chaque mot, le chapo et le bouton partent en ligne droite depuis son centre, plus loin s'ils en sont proches, en tournant et en se brouillant. L'image se decale sous le curseur. Tout revient d'un bloc a la sortie |
 | survoler la marque | les lettres se penchent l'une apres l'autre et le point enfle ; la largeur ne bouge pas |
 | toucher une carte | elle enfle et se nomme pendant 2,8 s |
@@ -280,35 +213,13 @@ se deforme, et chauffe. C'est la seule couleur propre du site, et la seule chose
 qui change vraiment d'un monde a l'autre : **terre cuite le jour, lumiere froide
 la nuit**.
 
-Le defilement du hero raconte son evasion, et rien d'autre :
+**Ce qui n'arrive jamais :** aucune carte ne recouvre un mot, le flux ne se
+fige pas sous la main, rien ne bouge en mouvement reduit, et sans JavaScript la
+page est une phrase et une action.
 
-| Avancee | Ce qui se passe |
-|---|---|
-| 0 % | elle circule et cogne doucement : on sent qu'elle est tenue. Une invitation dit qui la libere |
-| 0 → 48 % | la phrase s'eloigne, la lutte s'intensifie, la paroi chauffe et s'eclaire |
-| 52 % | **la paroi cede.** On ne montre pas l'explosion : la scene tremble de plus en plus fort, un eclat de lumiere emporte le detail, et la couleur est partout ensuite. Le souvenir qu'on en garde est plus net que ce qu'on aurait pu dessiner |
-| 52 → 66 % | sa couleur prend tout le fond, derriere les realisations |
-
-Au bout, les deux chaines sont devenues **deux arcs en perspective** : les
-cartes se tournent selon leur place sur la courbe, comme un cylindre vu de
-l'interieur.
-
-La scene dure **pres de trois hauteurs d'ecran** : chaque temps du recit doit
-pouvoir se regarder, pas se subir.
-
-Au bout, les deux chaines sont devenues **deux arcs en perspective**, inclines,
-avec de l'air entre les cartes — elles s'ecartent a mesure que la courbe se
-deploie, sinon elles se chevaucheraient une fois tournees. Au creux des deux
-arcs, une derniere phrase : « Et voila ce que ca donne. »
-
-Tout se joue **au defilement**, pas sur une minuterie : on peut remonter, et la
-matiere rentre dans sa cage. L'orange n'est pas l'etat final du site : la suite
-du recit ramenera le papier ou l'encre.
-
-**Ce qui n'arrive jamais :** le defilement n'est pas detourne, aucune carte ne
-recouvre un mot, le flux ne se fige pas sous la main, rien ne bouge en mouvement
-reduit — la scene n'existe alors pas et la section tient en un ecran — et sans
-JavaScript la page est une phrase et une action.
+**Les tailles du centre ont ete reduites deux fois** a sa demande : titre a
+67 px sur un ecran de 1 500 px (`--step-hero`), phrase a 14,4 px, bouton de
+188 x 41.
 
 ## Regles actees
 
@@ -325,6 +236,4 @@ JavaScript la page est une phrase et une action.
 Papier et encre ; 320, 360, 375, 390, 768, 1024, 1366, 1440, 1920, 2560 ;
 hauteurs courtes de telephone (553, 664) et de portable (610, 657) ; tactile ;
 clavier ; mouvement reduit ; sans JavaScript. Aucune erreur console, aucun
-debordement lateral, aucune carte sur un mot, 120 images par seconde sans image
-longue, y compris a la fin de la scene avec vingt-cinq cartes a l'ecran. Build
-de production reussi.
+debordement lateral, aucune carte sur un mot. Build de production reussi.

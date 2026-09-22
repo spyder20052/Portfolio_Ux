@@ -13,14 +13,14 @@
  *   entree        les cartes arrivent lancees puis se calment ; la phrase se pose mot par mot
  *   curseur       les cartes enflent au passage de la main, la plus proche donne son nom.
  *                 Le flux ne s'arrete jamais : c'est l'arret qui rendait la scene inerte
- *   defilement    la scene avance : la phrase s'eloigne, les chaines accelerent et grandissent
+ *   defilement    la molette et le doigt donnent de l'elan aux chaines
  *   pastille      elle s'ouvre et ecarte vraiment les mots de sa ligne ; l'image suit le curseur
  *   toucher       la carte touchee enfle et se nomme pendant quelques secondes
  *   pause         arrete tout, choix retenu d'une visite a l'autre
  */
 import { defineSection } from '../lib/section.js';
 import { env, onEnvChange } from '../lib/env.js';
-import { clamp, mod, smooth, angleDiff, ease, bez, bezD, lerpCtrl, buildPath, pointAt } from '../lib/courbe.js';
+import { clamp, mod, smooth, angleDiff, ease, bez, buildPath, pointAt } from '../lib/courbe.js';
 
 const ROOT = '/assets/projects/';
 
@@ -48,7 +48,7 @@ const WORKS = {
 };
 const url = (w) => `${ROOT}${w.src}-small.webp`;
 
-/* ── Geometrie : voir js/lib/courbe.js, partage avec la section 03 ─*/
+/* ── Geometrie : voir js/lib/courbe.js ─────────────────────────── */
 
 /**
  * La forme d'une courbe, decrite depuis le coin haut droit : u compte
@@ -70,32 +70,6 @@ function shape(corner, A, B, W, H, D) {
   const lift = H * 0.08;
   return local.slice().reverse().map((p) => ({ x: p.u, y: H - p.v - lift }));
 }
-
-/**
- * La forme d'arrivee de la scene : une bande qui traverse tout l'ecran.
- * Les deux bandes ondulent en sens contraire et se croisent au milieu,
- * la ou etait la phrase. Meme sens de parcours que la courbe de coin,
- * pour que le passage de l'une a l'autre ne retourne jamais le flux.
- */
-function band(corner, W, H, ouvre = 0) {
-  // Un arc, pas une ligne : les deux bandes se creusent en sens
-  // contraire et forment une lentille. Avec la rotation des cartes le
-  // long de la courbe, on lit un cylindre vu de l'interieur.
-  //
-  // `ouvre` ecarte les deux arcs et les aplatit : c'est ce qui degage
-  // le couloir du milieu quand le mot de la fin parait. Sans lui, la
-  // lentille se referme exactement la ou il faut lire.
-  const y = (corner === 'top' ? 0.33 : 0.69) + (corner === 'top' ? -0.07 : 0.07) * ouvre;
-  const creux = (corner === 'top' ? 0.1 : -0.1) * (1 - ouvre * 0.72);
-  return [
-    { x: -0.3 * W, y: (y - creux) * H },
-    { x:  0.2 * W, y: (y + creux * 1.15) * H },
-    { x:  0.8 * W, y: (y + creux * 1.15) * H },
-    { x:  1.3 * W, y: (y - creux) * H },
-  ];
-}
-
-
 
 /** La courbe evite-t-elle tout ce qui doit rester lisible ? */
 function clears(ctrl, obstacles) {
@@ -151,34 +125,8 @@ export default defineSection('hero', '[data-hero]', (hero) => {
   const pillBox = stage.querySelector('[data-pill-box]');
   const goo = pill.querySelector('[data-goo]');        // le groupe des noyaux
   const gooSvg = pill.querySelector('[data-goo-svg]'); // le dessin qui les porte
-  const burst = pill.querySelector('[data-burst]');
-  const escape = stage.querySelector('[data-escape]');
   const pauseBtn = stage.querySelector('[data-pause]');
   const list = stage.querySelector('[data-chains-list]');
-  const outro = stage.querySelector('[data-outro]');
-  const evasion = stage.querySelector('[data-evasion]');
-  const evasionTrace = stage.querySelector('[data-evasion-trace]');
-  const evasionCoeur = stage.querySelector('[data-evasion-coeur]');
-  // La premiere image de la sequence mesure 45 unites de large dans un
-  // repere de 1000 : c'est ce qui donne l'echelle du calque, pour que la
-  // matiere sorte exactement de sa cage et pas d'a cote.
-  const EV_DEPART = 45;
-  let evImage = -1, evAncre = null, evLargeur = 0, evMontre = false;
-
-  // La sequence pese 35 ko compresses : elle ne doit pas retenir le
-  // premier affichage. On la charge a part, des que la page est au
-  // repos ou des qu'on entre dans la scene — bien avant la rupture, qui
-  // demande de descendre de plus d'un ecran. Si elle n'est pas encore la,
-  // la sortie retombe sur l'ancienne nappe instantanee : rien ne casse.
-  let EVASION = null, COEUR = null, evCharge = null;
-  const chargeEvasion = () => {
-    evCharge ??= import('../data/evasion.js')
-      .then((m) => { EVASION = m.EVASION; COEUR = m.COEUR; })
-      .catch(() => { evCharge = null; });
-    return evCharge;
-  };
-  (window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(chargeEvasion, { timeout: 3000 });
-
   // Pour les lecteurs d'ecran : les chaines sont decoratives, leur
   // contenu est donne une fois, en clair.
   const names = [...new Set([...WORKS.top, ...WORKS.bottom].map((w) => w.title))];
@@ -193,7 +141,6 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     boost: 0,          // vitesse ajoutee par le defilement, en px/s
     hold: 1,           // 1 : circule ; 0 : en pause
     stretch: 0,        // intensite de l'etirement de vitesse
-    scene: 0,          // avancee de la scene, de 0 a 1
     paused: false,
     pillOpen: false,
     near: null,        // la carte la plus proche du curseur
@@ -327,9 +274,8 @@ export default defineSection('hero', '[data-hero]', (hero) => {
       }
       chain.cw = cw;
       chain.ch = cw * 1.25;
-      // L'ecart entre deux cartes ne depend plus de la longueur de la
-      // courbe : il est fixe. La courbe s'allonge pendant la scene, et
-      // c'est le nombre de cartes a l'ecran qui augmente, pas leur ecart.
+      // L'ecart entre deux cartes est fixe : c'est le nombre de cartes a
+      // l'ecran qui suit la longueur de la courbe, pas leur ecart.
       const gapTarget = cw * 1.32;
       chain.gap = gapTarget;
       chain.offset = chain.name === 'bottom' ? gapTarget * 0.5 : 0;
@@ -340,18 +286,10 @@ export default defineSection('hero', '[data-hero]', (hero) => {
       // recherche.
       if (!ctrl && chain.near) ctrl = chain.near;
       chain.near = ctrl;
-      chain.far = ctrl ? band(chain.name, W, H) : null;
-      chain.ouvert = ctrl ? band(chain.name, W, H, 1) : null;
-      chain.pathNear = ctrl ? buildPath(ctrl) : null;
-      chain.path = chain.pathNear;
-      chain.q = 0;
-      chain.fin = 0;
-      // Le pool est dimensionne pour la plus longue des deux formes,
-      // avec une carte d'avance : la chaine n'a jamais de trou quand une
-      // carte sort et qu'une autre entre.
-      const longest = ctrl ? Math.max(chain.pathNear.length,
-        buildPath(chain.far, 60).length, buildPath(chain.ouvert, 60).length) : 0;
-      const want = ctrl ? Math.ceil(longest / gapTarget) + 2 : 0;
+      chain.path = ctrl ? buildPath(ctrl) : null;
+      // Une carte d'avance : la chaine n'a jamais de trou quand une carte
+      // sort et qu'une autre entre.
+      const want = ctrl ? Math.ceil(chain.path.length / gapTarget) + 2 : 0;
       while (chain.pool.length < want) chain.pool.push(makeCard(chain));
       while (chain.pool.length > want) chain.pool.pop().el.remove();
       chain.pool.forEach((c) => {
@@ -368,9 +306,7 @@ export default defineSection('hero', '[data-hero]', (hero) => {
   function place(chain, P, stretch, dt) {
     const { path, pool, works } = chain;
     if (!path) return;
-    // En bande, les cartes prennent leurs distances : serrees, elles se
-    // chevauchent une fois tournees.
-    const gap = chain.gap * (1 + chain.q * 0.34);
+    const gap = chain.gap;
     const L = path.length;
     const kMax = Math.floor(P / gap);
     const kMin = Math.ceil((P - L) / gap);
@@ -401,13 +337,8 @@ export default defineSection('hero', '[data-hero]', (hero) => {
 
       // L'aimant : la carte enfle quand la main passe pres d'elle, et
       // se repose des qu'elle s'eloigne. Le flux, lui, ne s'arrete pas.
-      //
-      // Il n'existe que dans le hero au repos. Des que la scene se met
-      // en marche, les cartes cessent de repondre au curseur : la fin
-      // est un tableau, pas un terrain de jeu.
       let target = 0;
-      if (chain.q > 0.04) target = 0;
-      else if (state.tap === card) target = 1;
+      if (state.tap === card) target = 1;
       else if (state.pointer && !env.reduced && op > 0.3) {
         const dx = pt.x - state.px, dy = pt.y - state.py;
         target = Math.exp(-(dx * dx + dy * dy) / R2);
@@ -422,17 +353,9 @@ export default defineSection('hero', '[data-hero]', (hero) => {
       // Vitesse : etirement le long de la trajectoire.
       const sx = 1 + stretch * 0.11, sy = 1 - stretch * 0.045;
 
-      // En bande, les cartes se tournent selon leur place sur l'arc :
-      // celles des bords nous font face de biais. C'est ce qui donne le
-      // relief du carrousel, sans aucune image de plus.
-      const surArc = clamp((pt.x - W / 2) / (W / 2), -1, 1);
-      const ry = chain.q > 0.001 ? (-chain.q * surArc * 20).toFixed(2) : 0;
-      // Et de la profondeur : celles du milieu sont plus pres de nous.
-      const relief = 1 + chain.q * 0.16 * (1 - Math.abs(surArc));
       card.x = pt.x; card.y = pt.y; card.sc = sc; card.u = u;
       card.el.style.transform =
-        `translate3d(${pt.x.toFixed(1)}px,${pt.y.toFixed(1)}px,0) perspective(1100px) ` +
-        `rotateY(${ry}deg) scale(${(sc * relief).toFixed(3)}) ` +
+        `translate3d(${pt.x.toFixed(1)}px,${pt.y.toFixed(1)}px,0) scale(${sc.toFixed(3)}) ` +
         `rotate(${pt.a.toFixed(4)}rad) scale(${sx.toFixed(3)},${sy.toFixed(3)}) ` +
         `rotate(${(r - pt.a).toFixed(4)}rad) translate(-50%,-50%)`;
       card.el.style.opacity = op.toFixed(3);
@@ -505,9 +428,8 @@ export default defineSection('hero', '[data-hero]', (hero) => {
   const shove = { x: 0, y: 0, bulge: 0 };
 
   function stir(dt, agit) {   // agit est reassigne quand la main approche
-    // Une fois la paroi cedee, la matiere a disparu dans l'eclair ; en
-    // pause, elle s'arrete net.
-    if (escaped || state.hold < 0.02) return;
+    // En pause, elle s'arrete net.
+    if (state.hold < 0.02) return;
     /* Elle sent la main. Approchee doucement, elle vient voir : elle se
      * colle a la paroi du cote du curseur. Approchee brusquement, elle
      * detale a l'oppose. C'est la seule chose du site qui ait un
@@ -620,10 +542,10 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     const y = window.scrollY;
     impulse(y - lastY);
     lastY = y;
-    wake();                 // la scene avance meme en pause
+    wake();
   };
-  // Quand la page ne peut plus defiler (en bas de la scene, ou trop
-  // courte), la molette et le doigt donnent quand meme l'elan.
+  // Quand la page ne peut pas defiler — elle tient en un ecran — la
+  // molette et le doigt donnent quand meme l'elan.
   const blocked = (dy) => {
     const max = document.documentElement.scrollHeight - window.innerHeight;
     const y = window.scrollY;
@@ -679,215 +601,29 @@ export default defineSection('hero', '[data-hero]', (hero) => {
 
   /* ── Boucle ────────────────────────────────────────────────────── */
   let raf = 0, last = 0, running = false, onScreen = true, isReady = false;
-  let ctaGone = false, sceneOn = false, escaped = false, lastAgit = -1, flash = null;
-  let tremor = 0, shaking = false;
-
-  let shakeNow = 0;
-
-  /** Tout se referme : la matiere n'est jamais sortie. */
-  function reenferme() { escaped = false; html.removeAttribute('data-fond'); }
-
-  /**
-   * La paroi cede. On ne montre pas l'explosion : on la fait sentir.
-   * La scene tremble de plus en plus fort avant, un eclair emporte le
-   * detail, et la couleur est partout apres. Le souvenir qu'on en garde
-   * est plus fort que ce qu'on aurait pu dessiner.
-   */
-  function breakOut(sr) {
-    escaped = true;
-    // Le sol a change : la barre n'a plus la meme encre. C'est le seul
-    // moment du site ou la page n'est ni creme ni nuit.
-    html.dataset.fond = 'couleur';
-    const r = pill.getBoundingClientRect();
-    const ex = `${((r.left + r.width / 2 - sr.left) / sr.width * 100).toFixed(1)}%`;
-    const ey = `${((r.top + r.height / 2 - sr.top) / sr.height * 100).toFixed(1)}%`;
-    escape.style.setProperty('--ex', ex);
-    escape.style.setProperty('--ey', ey);
-    if (!flash) {
-      flash = document.createElement('div');
-      flash.className = 'flash';
-      stage.appendChild(flash);
-    }
-    flash.style.setProperty('--ex', ex);
-    flash.style.setProperty('--ey', ey);
-    // Un seul eclair, bref, jamais repete : une lumiere, pas un
-    // clignotement.
-    // Il ne cache plus la sortie, il la ponctue : on voit la matiere
-    // passer, la lumiere ne fait que marquer l'instant ou ca cede.
-    flash.animate([{ opacity: 0 }, { opacity: 0.55, offset: 0.12 }, { opacity: 0.34, offset: 0.26 }, { opacity: 0 }],
-      { duration: 460, easing: 'ease-out' });
-    shakeNow = 1;
-  }
-
   function render(now) {
     const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
     last = now;
 
-    // Deux lectures de geometrie par image, avant toute ecriture.
-    // La scene est collee en haut : c'est la section, derriere elle,
-    // qui recule. C'est donc elle qui mesure l'avancee.
     const sr = stage.getBoundingClientRect();
-    const range = hero.offsetHeight - stage.offsetHeight;
-    const p = range > 4 ? clamp(-hero.getBoundingClientRect().top / range, 0, 1) : 0;
-    state.scene = p;
 
     if (state.tap && now > state.tapUntil) { state.tap = null; setNear(null); }
 
-    // La scene, en quatre temps :
-    //   0 -> 44 %   la lutte monte, la phrase s'eloigne
-    //   38 -> 52 %  toute la scene se met a trembler, de plus en plus fort
-    //   52 %        l'eclair : la paroi a cede, on ne voit pas comment
-    //   52 -> 64 %  la couleur est partout
-    const agit = env.reduced ? 0 : smooth(0.04, 0.5, p);
-    if (!env.reduced && (p > 0 || sceneOn || escaped)) {
-      sceneOn = p > 0;
-      const fade = 1 - smooth(0.2, 0.46, p);
-      // La rupture n'est plus le debut de la sortie : elle en est le
-      // quart, l'instant ou la paroi cede. Avant, on voit la matiere se
-      // tasser contre elle.
-      const rupture = smooth(0.528, 0.538, p);
-
-      // Elle monte, culmine a la fente, et retombe : une secousse qui
-      // dure est une panne, pas un evenement.
-      tremor = smooth(0.36, 0.532, p) * (1 - smooth(0.532, 0.60, p));
-
-      content.style.setProperty('--out', (1 - fade).toFixed(3));
-      content.style.transform = `translate3d(0,${(-p * 6).toFixed(2)}vh,0) scale(${(1 - p * 0.04).toFixed(3)})`;
-      cta.style.visibility = fade < 0.02 ? 'hidden' : '';
-      // L'ensemble s'incline legerement : deux arcs droits font une
-      // grille, deux arcs penches font une scene.
-      const q2 = smooth(0.3, 0.78, p);
-      layer.style.transform = `scale(${(1 + q2 * 0.3).toFixed(3)}) rotate(${(-q2 * 2).toFixed(2)}deg)`;
-      // La conclusion parait, puis la couleur se repose : sans cela, le
-      // passage a la section suivante est une coupure franche du orange
-      // au papier. C'est le hero qui rend le sol, pas la section d'apres.
-      const repos = 1 - smooth(0.9, 1, p);
-      outro.style.setProperty('--fin', (smooth(0.66, 0.82, p) * repos).toFixed(3));
-      if (escaped && repos > 0.5) html.dataset.fond = 'couleur';
-      else if (repos <= 0.5) html.removeAttribute('data-fond');
-      // L'action du hero n'est plus lisible : celle de la barre reprend.
-      const gone = fade < 0.5;
-      if (gone !== ctaGone) { ctaGone = gone; html.toggleAttribute('data-cta-gone', gone); }
-
-      if (rupture > 0.001 && !escaped) breakOut(sr);
-      else if (rupture <= 0.001 && escaped) reenferme();
-
-      // Tant que la cage a une largeur, on note ou elle est et ce
-      // qu'elle mesure : c'est de la que la matiere sortira, et une
-      // fois effacee on ne pourra plus le mesurer. Sans condition sur
-      // l'avancee : qui arrive au milieu de la scene — un lien, un
-      // rafraichissement qui garde la position — n'aurait jamais rien
-      // vu sortir.
-      const pr2 = pill.getBoundingClientRect();
-      if (pr2.width > 4 && Math.abs(pr2.width - evLargeur) > 0.5) {
-        evLargeur = pr2.width;
-        evAncre = {
-          x: (pr2.left + pr2.width / 2 - sr.left) / sr.width * 100,
-          y: (pr2.top + pr2.height / 2 - sr.top) / sr.height * 100,
-          taille: pr2.width / EV_DEPART * 1000,
-        };
-      }
-
-      // ── La sortie, image par image ───────────────────────────────
-      // Soixante-douze dessins, pas un fondu. Le defilement choisit
-      // l'image : on peut donc la remonter aussi bien que la descendre.
-      const evT = clamp((p - 0.495) / 0.155, 0, 1);
-      if (p > 0.02) chargeEvasion();
-      const montre = p > 0.487 && p < 0.74 && !!evAncre && !!EVASION;
-      if (montre !== evMontre) {
-        evMontre = montre;
-        evasion.toggleAttribute('data-en-cours', montre);
-        // On rend l'opacite a la feuille de styles : sans ca, la
-        // derniere valeur posee en ligne gagne et le calque reste a
-        // l'ecran pour toujours.
-        if (!montre) { evasion.style.opacity = ''; evImage = -1; }
-      }
-      if (montre) {
-        evasion.style.setProperty('--ex', `${evAncre.x.toFixed(2)}%`);
-        evasion.style.setProperty('--ey', `${evAncre.y.toFixed(2)}%`);
-        evasion.style.setProperty('--taille', `${evAncre.taille.toFixed(0)}px`);
-        const i = Math.min(EVASION.length - 1, Math.round(evT * (EVASION.length - 1)));
-        if (i !== evImage) {
-          evImage = i;
-          evasionTrace.setAttribute('d', EVASION[i]);
-          evasionCoeur.setAttribute('d', COEUR[i] || '');
-        }
-        // Elle s'efface dans la couleur qu'elle vient d'etendre : les
-        // deux ont le meme degrade, on ne voit pas le relais.
-        evasion.style.opacity = (1 - smooth(0.668, 0.716, p)).toFixed(3);
-      }
-
-      // La cage part au moment ou la matiere commence a forcer : on ne
-      // doit pas voir deux formes au meme endroit.
-      const reste = 1 - smooth(0.482, 0.502, p);
-      pill.style.opacity = reste.toFixed(3);
-      // Invisible ne suffit pas : tant qu'elle est la, son filtre est
-      // calcule a chaque image. On la retire vraiment.
-      pill.style.visibility = reste < 0.01 ? 'hidden' : '';
-      // La couleur ne rampe pas sur l'ecran : elle est deja partout, et
-      // elle parait dans l'eclair. On ne doit pas voir de front avancer.
-      // Le fond plein ne prend le relais qu'une fois la sequence
-      // arrivee au plein : avant, c'est elle qui fait la couleur.
-      escape.style.setProperty('--esc',
-        ((EVASION ? smooth(0.632, 0.688, p) : smooth(0.524, 0.529, p)) * repos).toFixed(3));
-      escape.style.setProperty('--er', escaped ? '170%' : '0%');
-    }
-
-    // Le tremblement : il monte avec la lutte, et la rupture lui donne
-    // un dernier coup. C'est lui qui raconte l'explosion, pas le dessin.
-    if (!env.reduced) {
-      shakeNow *= Math.exp(-dt / 0.19);
-      const amp = tremor * 15 + shakeNow * 16;
-      if (amp > 0.05) {
-        stage.style.setProperty('--shake-x', `${((Math.random() - 0.5) * amp).toFixed(2)}px`);
-        stage.style.setProperty('--shake-y', `${((Math.random() - 0.5) * amp * 0.72).toFixed(2)}px`);
-        shaking = true;
-      } else if (shaking) {
-        shaking = false;
-        stage.style.setProperty('--shake-x', '0px');
-        stage.style.setProperty('--shake-y', '0px');
-      }
-    }
-
-    if (!env.reduced) {
-      if (Math.abs(agit - lastAgit) > 0.004) {
-        pill.style.setProperty('--agit', agit.toFixed(3));
-        lastAgit = agit;
-      }
-      stir(dt, agit);
-    }
+    // La matiere se debat seule, doucement ; c'est la main qui l'agite.
+    if (!env.reduced) stir(dt, 0);
 
     state.hold += (holdTarget - state.hold) * ease(dt, 0.16);
     state.boost *= Math.exp(-dt / 0.45);
-    // Plus la scene avance, plus le flux est rapide.
-    const drive = 1 + p * 1.5;
-    const v = env.reduced ? 0 : (base * drive + state.boost) * state.hold;
+    const v = env.reduced ? 0 : (base + state.boost) * state.hold;
     state.phase += v * dt;
-    const over = Math.abs(state.boost) + base * (drive - 1);
+    const over = Math.abs(state.boost);
     const intensity = clamp(over / (base * 16), 0, 1) * state.hold;
     state.stretch += (intensity - state.stretch) * ease(dt, 0.09);
 
-    // Le curseur, ramene dans le repere de la scene a chaque image :
-    // la scene glisse sous lui pendant le defilement.
+    // Le curseur, ramene dans le repere de la scene a chaque image.
     const sx = state.px - sr.left, sy = state.py - sr.top;
     const wasPx = state.px, wasPy = state.py;
     state.px = sx; state.py = sy;
-    // La scene deforme les courbes : des deux coins vers deux bandes
-    // qui traversent l'ecran. Le trace n'est refait que s'il change.
-    // Les bandes sont formees bien avant la fin : sinon les cartes
-    // restent en transit et le milieu reste vide trop longtemps.
-    const q = env.reduced ? 0 : smooth(0.48, 0.78, p);
-    // Le travail s'ecarte pour laisser passer la conclusion : les deux
-    // arcs s'ouvrent juste avant qu'elle ne paraisse.
-    const ouvre = env.reduced ? 0 : smooth(0.6, 0.78, p);
-    for (const chain of chains) {
-      if (!chain.near) continue;
-      if (Math.abs(q - chain.q) < 0.0015 && Math.abs(ouvre - chain.fin) < 0.0015) continue;
-      chain.q = q; chain.fin = ouvre;
-      const arrivee = ouvre > 0 ? lerpCtrl(chain.far, chain.ouvert, ouvre) : chain.far;
-      chain.path = q <= 0 ? chain.pathNear : buildPath(lerpCtrl(chain.near, arrivee, q));
-    }
-
     best = null;
     for (const chain of chains) place(chain, state.phase + chain.offset, state.stretch, dt);
     state.px = wasPx; state.py = wasPy;
@@ -1117,8 +853,6 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     window.removeEventListener('resize', onResize);
     document.removeEventListener('visibilitychange', onVisibility);
     document.fonts?.removeEventListener?.('loadingdone', onFontsDone);
-    html.removeAttribute('data-cta-gone');
-    html.removeAttribute('data-fond');
     layer.replaceChildren();
   };
 });
