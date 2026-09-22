@@ -97,6 +97,41 @@ trois secondes et demie : rien ne doit pouvoir enfermer la page.
 > narrative n'etait pas en cause, son vocabulaire visuel l'etait. Elle reste
 > dans l'historique au commit `cf63e0f`.
 
+## Le decor du hero — une piece, une grande fenetre
+
+Le hero recoit une illustration : une piece dessinee dans un style de serie
+d'animation, **sans personnage**, et une grande fenetre au centre. Derriere
+sa vitre passe une vue animee. Tout le texte du hero se pose sur la vitre.
+
+La piece est generee hors du projet, avec une vitre en vert d'incrustation
+`#00B140`. `design-demos/decoupe-fenetre.py` fait le reste :
+
+- il **trouve la vitre** — la grande region verte centrale, meneaux compris
+  — et ignore tout autre vert du decor : une plante reste une plante ;
+- il la **rend transparente** avec un bord doux, et retire le reflet vert
+  sur les pixels du cadre ;
+- il **convertit la vue** en MP4 et WebM plus une image fixe : un GIF plein
+  cadre pese dix fois plus, ne se met pas en pause et ne se decode pas au
+  GPU. Sur le test, 628 ko de GIF sont devenus 17 ko de WebM ;
+- il **ecrit la fiche dans la page**, entre les marqueurs `decor:fiche` :
+  aucune requete, donc ni 404 en production ni decor qui arrive en retard.
+
+Dans la page, le plan de l'illustration est dimensionne comme une image en
+`cover`, mais c'est un bloc : la vue et le voile s'y placent en pourcentage
+de l'image, et restent donc cales sur la vitre quel que soit l'ecran —
+mesure a 2-5 px pres. Il deborde de 4 % pour que la secousse de l'evasion ne
+decouvre jamais les bords. La nappe orange le recouvre entierement.
+
+**Le voile.** Le texte est a l'encre foncee et la vue peut etre n'importe
+quoi. Un voile doux, cale sur le bloc de texte reel et nul au bord de la
+vitre, garantit la lecture sans eteindre la vue. `--voile` a 0 l'enleve.
+
+**Les deux mondes.** Sans rendu de nuit, le decor se retire en mode sombre :
+une piece creme sur un site noir casserait tout. En mouvement reduit, la vue
+est une image fixe. Hors de l'ecran, la video est en pause.
+
+**Tant que la fiche est vide, le hero reste exactement tel qu'il etait.**
+
 ## L'evasion, image par image
 
 Jusqu'ici, on ne voyait pas la matiere sortir : un eclair cachait

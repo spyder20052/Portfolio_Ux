@@ -345,6 +345,74 @@
  * fond. Elle s'ouvre en disque depuis le point de sortie, derriere les
  * realisations : c'est le fond qui change de couleur, pas la page qui
  * se couvre.                                                         */
+/* ── Le decor ─────────────────────────────────────────────────────
+ * Une piece dessinee, et une grande fenetre au centre. Derriere sa
+ * vitre, decoupee hors ligne, passe la vue. Tout le texte du hero se
+ * pose sur la vitre.
+ *
+ * Le plan est dimensionne comme une image en `cover`, mais c'est un
+ * bloc : tout ce qu'il contient se place en pourcentage de l'IMAGE, et
+ * reste donc aligne sur la vitre quel que soit le format de l'ecran.
+ * Il deborde de 4 % : sans cette marge, la secousse de l'evasion
+ * decouvrirait les bords.                                           */
+.hero__decor {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  container-type: size;
+  overflow: hidden;
+  pointer-events: none;
+  translate: var(--shake-x) var(--shake-y);
+  opacity: 0;
+  transition: opacity 0.9s var(--e-out);
+}
+.hero__decor[data-pret] { opacity: 1; }
+.hero__plan {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: 50%;
+  width: calc(max(100cqw, 100cqh * var(--ar, 1.7778)) * 1.04);
+  height: calc(max(100cqh, 100cqw / var(--ar, 1.7778)) * 1.04);
+  translate: -50% -50%;
+}
+.hero__illu {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+/* La vue et le voile occupent exactement la vitre, mesuree par la
+   decoupe et posee par le script. */
+.hero__vue,
+.hero__voile {
+  position: absolute;
+  inset-inline-start: var(--vx0, 20%);
+  inset-block-start: var(--vy0, 23%);
+  width: calc(var(--vx1, 80%) - var(--vx0, 20%));
+  height: calc(var(--vy1, 69%) - var(--vy0, 23%));
+}
+.hero__vue { background: var(--bg-sunken); }
+.hero__vue :is(video, img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+/* Le voile. Le titre est a l'encre foncee et la vue peut etre n'importe
+   quoi : un voile doux, centre sur le texte et nul au bord de la vitre,
+   garantit la lecture sans eteindre la vue. Une seule valeur a changer
+   pour l'enlever : --voile a 0. */
+.hero__voile {
+  --voile: 0.62;
+  background: radial-gradient(ellipse var(--voile-l, 60%) var(--voile-h, 56%)
+      at var(--voile-x, 50%) var(--voile-y, 50%),
+    color-mix(in srgb, var(--bg) calc(var(--voile) * 100%), transparent) 0%,
+    color-mix(in srgb, var(--bg) calc(var(--voile) * 55%), transparent) 45%,
+    transparent 80%);
+}
+
 /* L'evasion. Le calque est centre sur la cage et taille a partir
    d'elle : la premiere image doit valoir exactement la pastille, et la
    derniere deborder largement l'ecran. C'est le script qui pose sa

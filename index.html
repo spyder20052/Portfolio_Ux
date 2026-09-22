@@ -142,6 +142,19 @@
     <section class="hero" id="hero" aria-labelledby="hero-title" data-hero>
       <div class="hero__stage" data-stage>
 
+        <!-- Le decor : l'illustration de la piece et, derriere sa vitre, la
+             vue. Absent tant que sa fiche n'est pas ecrite entre les deux
+             marqueurs ci-dessous — le hero reste alors tel qu'il est. On
+             la fabrique avec design-demos/decoupe-fenetre.py. -->
+        <div class="hero__decor" data-decor hidden aria-hidden="true">
+          <div class="hero__plan" data-decor-plan>
+            <div class="hero__vue" data-decor-vue></div>
+            <div class="hero__voile"></div>
+            <img class="hero__illu" data-decor-illu alt="" decoding="async">
+          </div>
+          <!-- decor:fiche --><!-- /decor:fiche -->
+        </div>
+
         <!-- La nappe : quand la forme s'echappe de la pastille, c'est
              elle qui prend tout le fond. -->
         <div class="escape" data-escape aria-hidden="true"></div>

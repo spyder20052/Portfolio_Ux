@@ -3,3 +3,7 @@ dist
 .env
 .DS_Store
 .aider*
+
+# Les rendus bruts du decor : lourds, et reproduits dans public/assets/hero/
+design-demos/entrees/*
+!design-demos/entrees/LISEZ-MOI.md

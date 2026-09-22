@@ -21,7 +21,6 @@
 import { defineSection } from '../lib/section.js';
 import { env, onEnvChange } from '../lib/env.js';
 import { clamp, mod, smooth, angleDiff, ease, bez, bezD, lerpCtrl, buildPath, pointAt } from '../lib/courbe.js';
-import { EVASION, COEUR } from '../data/evasion.js';
 
 const ROOT = '/assets/projects/';
 
@@ -165,6 +164,20 @@ export default defineSection('hero', '[data-hero]', (hero) => {
   // matiere sorte exactement de sa cage et pas d'a cote.
   const EV_DEPART = 45;
   let evImage = -1, evAncre = null, evLargeur = 0, evMontre = false;
+
+  // La sequence pese 35 ko compresses : elle ne doit pas retenir le
+  // premier affichage. On la charge a part, des que la page est au
+  // repos ou des qu'on entre dans la scene — bien avant la rupture, qui
+  // demande de descendre de plus d'un ecran. Si elle n'est pas encore la,
+  // la sortie retombe sur l'ancienne nappe instantanee : rien ne casse.
+  let EVASION = null, COEUR = null, evCharge = null;
+  const chargeEvasion = () => {
+    evCharge ??= import('../data/evasion.js')
+      .then((m) => { EVASION = m.EVASION; COEUR = m.COEUR; })
+      .catch(() => { evCharge = null; });
+    return evCharge;
+  };
+  (window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(chargeEvasion, { timeout: 3000 });
 
   // Pour les lecteurs d'ecran : les chaines sont decoratives, leur
   // contenu est donne une fois, en clair.
@@ -779,7 +792,8 @@ export default defineSection('hero', '[data-hero]', (hero) => {
       // Soixante-douze dessins, pas un fondu. Le defilement choisit
       // l'image : on peut donc la remonter aussi bien que la descendre.
       const evT = clamp((p - 0.495) / 0.155, 0, 1);
-      const montre = p > 0.487 && p < 0.74 && !!evAncre;
+      if (p > 0.02) chargeEvasion();
+      const montre = p > 0.487 && p < 0.74 && !!evAncre && !!EVASION;
       if (montre !== evMontre) {
         evMontre = montre;
         evasion.toggleAttribute('data-en-cours', montre);
@@ -814,7 +828,8 @@ export default defineSection('hero', '[data-hero]', (hero) => {
       // elle parait dans l'eclair. On ne doit pas voir de front avancer.
       // Le fond plein ne prend le relais qu'une fois la sequence
       // arrivee au plein : avant, c'est elle qui fait la couleur.
-      escape.style.setProperty('--esc', (smooth(0.632, 0.688, p) * repos).toFixed(3));
+      escape.style.setProperty('--esc',
+        ((EVASION ? smooth(0.632, 0.688, p) : smooth(0.524, 0.529, p)) * repos).toFixed(3));
       escape.style.setProperty('--er', escaped ? '170%' : '0%');
     }
 
