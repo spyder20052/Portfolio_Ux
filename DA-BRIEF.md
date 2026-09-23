@@ -170,7 +170,8 @@ pale, et la couleur ne tenait que la moitie de l'ecran. On ne floute pas une gra
 minuscule (48 px de large, moins d'un kilooctet chacune :
 `design-demos/mur-cartes.py`, attribut `data-mur`), et l'agrandissement fait
 le flou. Deux calques se relaient en fondu, et le mur derive a contresens du
-ruban. Par-dessus, un lavis vertical garde le haut et le bas lisibles — le
+ruban — il deborde largement de l'ecran, sinon sa derive decouvre une
+bande de sol sur le bord. Par-dessus, un lavis vertical garde le haut et le bas lisibles — le
 contraste du texte a ete mesure sur les seize murs possibles : 6,1 minimum le
 jour, 4,9 la nuit — et le grain fin, sur le mur seulement.
 
