@@ -186,25 +186,33 @@ caustiques), **un fond entier qui prenait la couleur du visuel du centre**, et
 **un halo pose dans chaque carte** (la carte change de taille en permanence,
 son degrade etait donc redessine a chaque image).
 
-**Le ruban.** Seize travaux reels, **tous a la meme hauteur**, chacun a son
-format — rien n'est rogne. Vu de dessus, le ruban est plat et loin a gauche,
-tourne, puis file en diagonale vers la camera a droite :
+**Le ruban se plie.** Le travail est pose a plat devant nous, et de chaque
+cote il **se replie sur une arete verticale** et s'enfonce — la face d'un cube,
+vue de face. L'arete n'est pas vive : elle s'arrondit sur une longueur donnee,
+comme un pli de papier epais. C'est la forme demandee par Spynel d'apres le
+composant `bend` de Canvas UI, mais a l'horizontal (le composant, lui, plie en
+haut et en bas, tourne en WebGL sur une capture du DOM par une API Chrome
+experimentale : ni installable ici, ni portable — la forme, elle, se refait
+dans notre moteur 3D en CSS).
 
-    ─────────────────╮
-                      ╲
-                       ╲
-                        ▓   ← la camera
+    ╲                                     ╱
+     ╲___________________________________╱      vu de dessus
+      |           la face                |
+                     ▓  ← la camera
 
-Toutes les cartes ont **exactement la meme hauteur** et leur centre est sur la
-meme ligne : le haut et le bas du ruban dessinent deux courbes continues. Un
-decalage vertical calcule par carte les cassait en escalier, il a ete retire.
+Seize travaux reels, **tous a la meme hauteur**, chacun a son format — rien
+n'est rogne — et leur centre sur la meme ligne : le haut et le bas du ruban
+dessinent deux courbes continues. Un decalage vertical calcule par carte les
+cassait en escalier, il a ete retire.
 
 Chaque carte est un panneau plat dont **les deux bords touchent la courbe** —
 centree dessus, une carte large enfoncait ses bords derriere et ouvrait un
-trou entre elle et sa voisine. Les ecarts sont donc reguliers. Les valeurs du
-paysage sont ajustees sur la reference donnee par Spynel : a hauteur egale au
-depart, une carte fait 1,05 fois sa taille a mi-ecran, 1,5 fois aux trois
-quarts, pres de 2 fois au bord droit ; cap final 58°, camera a 0,96 largeur.
+trou entre elle et sa voisine : c'est ce qui rendait les ecarts inegaux.
+
+**La face se penche vers la main** de deux degres, et cette inclinaison entre
+dans le calcul de chaque carte : une scene en `preserve-3d` qu'on incline
+oblige le navigateur a reprojeter tout le sous-arbre a chaque image.
+
 Le defilement fait glisser le ruban vers la gauche, en continu depuis le haut
 de la page ; on le suit avec 75 ms de retard. Tout se rejoue a l'envers.
 
@@ -216,16 +224,18 @@ travail en tres grand — il roule lettre a lettre quand la carte change — et 
 nature. Les legendes des cartes s'effacent dans la scene : l'information vit
 en bas. En haut a gauche, « Realisations », la phrase et les annees.
 
-**La matiere porte le menu, et elle avale l'ecran.** Plus de barre des qu'on
-est dedans. Au clic sur la capsule, la matiere grandit jusqu'a couvrir tout
-l'ecran — le meme geste que la plongee — et les quatre options se posent
-dessus en tres grand. On referme d'un clic sur la matiere, par le bouton, ou
-par Echap ; le ruban revient exactement ou il etait. La capsule se comporte
-comme celle du titre (`js/lib/matiere.js`) : elle derive, cogne ses parois,
-vient voir une main lente et fuit une main brusque. Loin de la main, elle est
-remuee trois fois moins souvent — son filtre de fusion est ce qu'il y a de
-plus cher a redessiner. Fermee, la liste ne prend aucune place et reste hors
-d'atteinte du clavier.
+**La matiere porte le menu, et elle se divise.** Plus de barre des qu'on est
+dedans. Au clic sur la capsule, la matiere en sort en gouttes qui montent le
+long du bord, chacune posant une option ; on referme et elles redescendent.
+Rien ne couvre l'ecran. Deux autres menus ont ete essayes et refuses : la
+capsule qui s'allonge de cote (« trop nul »), puis la matiere qui avale tout
+l'ecran (« ça prend trop de place, je n'aime pas l'effet de back »).
+
+La capsule se comporte comme celle du titre (`js/lib/matiere.js`) : elle
+derive, cogne ses parois, vient voir une main lente et fuit une main brusque.
+Loin de la main, elle est remuee trois fois moins souvent — son filtre de
+fusion est ce qu'il y a de plus cher a redessiner. Le menu ouvert, le nom du
+travail s'efface : ils occupent la meme place.
 
 En portrait, le texte du bas prend toute la largeur : le ruban mesure la bande
 libre et s'y loge, legendes comprises, au plus fort de son grossissement. Sur

@@ -47,33 +47,40 @@ const lerpLog = (a, b, t) => a * Math.pow(b / a, t);   // un zoom a vitesse cons
  * Le ruban, pour un ecran donne. Tout est en pixels du plan de l'ecran
  * (z = 0), le centre de l'ecran a l'origine, z vers la camera.
  *
- *   hc   hauteur des cartes
- *   P    distance de la camera
- *   xb   la ou le ruban quitte le plat pour tourner vers la camera
- *   L    longueur du virage, mesuree le long du ruban
- *   tm   cap atteint a la sortie du virage
+ * La forme est celle d'une face de cube : le travail est pose a plat
+ * devant nous, et de chaque cote il **se replie sur une arete
+ * verticale** et s'enfonce. L'arete n'est pas vive : elle s'arrondit
+ * sur une certaine longueur, comme un pli de papier epais.
+ *
+ *   ╲                                       ╱
+ *    ╲_____________________________________╱      vu de dessus
+ *     |            la face                |
+ *                     ▓  ← la camera
+ *
+ *   hc     hauteur des cartes
+ *   P      distance de la camera
+ *   F      demi-largeur de la face plate
+ *   pli    longueur sur laquelle l'arete s'arrondit
+ *   tm     angle du repli
  */
 function geometrie(W, H) {
-  // Les valeurs du paysage sont ajustees sur la reference : a hauteur
-  // egale au depart, une carte fait 1,05 fois sa taille a mi-ecran,
-  // 1,5 fois aux trois quarts, pres de 2 fois au bord droit.
   const portrait = W < H * 0.9;
   const g = portrait
-    ? { hc: Math.min(H * 0.25, W * 0.5), P: W * 1.1, fb: 0.08, L: W * 0.95, tm: 0.95 }
-    : { hc: Math.min(H * 0.33, W * 0.26), P: W * 0.96, fb: 0.2, L: W * 0.68, tm: 1.01 };
+    ? { hc: Math.min(H * 0.25, W * 0.5), P: W * 1.5, zone: 0.2, pli: W * 0.34, tm: 0.95 }
+    : { hc: Math.min(H * 0.33, W * 0.26), P: W * 1.15, zone: 0.2, pli: W * 0.26, tm: 1.0 };
   g.W = W; g.H = H; g.portrait = portrait;
-  g.xb = (g.fb - 0.5) * W;
+  g.F = Math.max(W * 0.1, W * (0.5 - g.zone));
   g.gap = g.hc * 0.075;
 
-  // Le virage : le cap monte en douceur, puis se stabilise. On
-  // l'integre une fois, pixel par pixel.
-  const n = Math.ceil(g.L);
+  // Le pli, integre une fois : le cap descend en douceur de zero a
+  // -tm, et le ruban s'enfonce. La moitie gauche en est le miroir.
+  const n = Math.ceil(g.pli * 2.2);
   g.tx = new Float32Array(n + 1);
   g.tz = new Float32Array(n + 1);
   g.tt = new Float32Array(n + 1);
-  let x = g.xb, z = 0;
+  let x = 0, z = 0;
   for (let i = 0; i <= n; i++) {
-    const t = g.tm * smooth(0, 1, i / n);
+    const t = -g.tm * smooth(0, 1, Math.min(1, i / g.pli));
     g.tx[i] = x; g.tz[i] = z; g.tt[i] = t;
     x += Math.cos(t); z += Math.sin(t);
   }
@@ -81,49 +88,51 @@ function geometrie(W, H) {
   return g;
 }
 
-/** Le point du ruban a l'abscisse u : position, profondeur, cap. */
+/**
+ * Le point du ruban a l'abscisse u : position, profondeur, cap.
+ * Au-dela de la face, on lit le pli ; a gauche, c'est le meme pli
+ * retourne.
+ */
 function sur(g, u, out) {
-  if (u <= 0) { out.x = g.xb + u; out.z = 0; out.t = 0; out.k = 0; return out; }
-  if (u >= g.n) {
-    const d = u - g.n;
-    out.x = g.tx[g.n] + d * Math.cos(g.tm);
-    out.z = g.tz[g.n] + d * Math.sin(g.tm);
-    out.t = g.tm; out.k = 1;
-    return out;
+  const sens = u < 0 ? -1 : 1;
+  const a = Math.abs(u);
+  if (a <= g.F) { out.x = u; out.z = 0; out.t = 0; out.k = 0; return out; }
+  const d = a - g.F;
+  let x, z, t;
+  if (d >= g.n) {
+    const reste = d - g.n;
+    x = g.tx[g.n] + reste * Math.cos(-g.tm);
+    z = g.tz[g.n] + reste * Math.sin(-g.tm);
+    t = -g.tm;
+  } else {
+    const i = Math.floor(d), f = d - i;
+    x = lerp(g.tx[i], g.tx[i + 1], f);
+    z = lerp(g.tz[i], g.tz[i + 1], f);
+    t = lerp(g.tt[i], g.tt[i + 1], f);
   }
-  const i = Math.floor(u), f = u - i;
-  out.x = lerp(g.tx[i], g.tx[i + 1], f);
-  out.z = lerp(g.tz[i], g.tz[i + 1], f);
-  out.t = lerp(g.tt[i], g.tt[i + 1], f);
-  out.k = u / g.n;
+  out.x = sens * (g.F + x);
+  out.z = z;
+  out.t = sens * t;
+  out.k = Math.min(1, d / g.n);
   return out;
 }
 
-/** Abscisse ou le ruban sort de l'ecran par la droite. */
+/** Abscisse ou le ruban sort de l'ecran par la droite. Au-dela du pli
+    il s'enfonce, et sa projection converge : on s'arrete des qu'elle a
+    passe le bord. */
 function sortie(g) {
   const p = { x: 0, z: 0, t: 0, k: 0 };
-  const pa = { x: 0, z: 0, t: 0, k: 0 }, pb = { x: 0, z: 0, t: 0, k: 0 };   // les deux bords d'une carte
-  for (let u = -g.W; u < g.n + 4 * g.W; u += 2) {
+  const fin = g.F + g.n + 8 * g.W;
+  for (let u = 0; u < fin; u += 3) {
     sur(g, u, p);
-    const sx = g.W / 2 + p.x * g.P / (g.P - p.z);
-    if (sx >= g.W || p.z > g.P * 0.9) return u;
+    if (g.W / 2 + p.x * g.P / (g.P - p.z) >= g.W) return u;
   }
-  return g.n;
+  return fin;
 }
 
-/** Le plus fort grossissement que le ruban atteint a l'ecran. */
-function echelleMax(g) {
-  const p = { x: 0, z: 0, t: 0, k: 0 };
-  const pa = { x: 0, z: 0, t: 0, k: 0 }, pb = { x: 0, z: 0, t: 0, k: 0 };   // les deux bords d'une carte
-  let k = 1;
-  for (let u = 0; u < g.n + 4 * g.W; u += 2) {
-    sur(g, u, p);
-    const e = g.P / (g.P - p.z);
-    if (g.W / 2 + p.x * e > g.W || p.z > g.P * 0.9) break;
-    k = Math.max(k, e);
-  }
-  return k;
-}
+/** La face est le point le plus proche de la camera : une carte n'y est
+    jamais plus grande que sa taille. */
+function echelleMax() { return 1; }
 
 /** Les quatre coins de l'ecran sont-ils dans la capsule ? */
 function couvre(c, W, H) {
@@ -184,7 +193,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
   let g = null;
   let depart = 0, voyage = 0, plage = 1, plongee = 1, origine = 0;
   let ys = 0, raf = 0, avant = 0, focus = null;
-  let sRendu = null;   // la position du ruban reellement dessinee
+  let sRendu = null, penteRendue = 0;   // ce qui est reellement dessine
   let ouvert = false;
   const minuteurs = new Set();
   const plusTard = (fn, ms) => { const t = setTimeout(() => { minuteurs.delete(t); fn(); }, ms); minuteurs.add(t); return t; };
@@ -218,7 +227,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
       const [tete, pied] = textes;
       const haut = tete.offsetTop + tete.offsetHeight + 14;
       const bas = pied.offsetTop - 14;
-      const k = echelleMax(g);
+      const k = echelleMax();
       const legende = (hc) => 3.6 * Math.max(11, hc * 0.04);   // deux lignes et leur marge
       let hc = g.hc;
       for (let i = 0; i < 4; i++) hc = Math.min(g.hc, (bas - haut) / k - legende(hc));
@@ -227,8 +236,10 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
       g.cy = haut + (g.hc * k) / 2 + Math.max(0, (bas - haut) - (g.hc + legende(g.hc)) * k) / 2;
     }
     piste.style.setProperty('--hc', `${g.hc.toFixed(1)}px`);
-    piste.style.setProperty('--ruban-p', `${g.P.toFixed(0)}px`);
-    piste.style.setProperty('--ruban-cy', `${g.cy.toFixed(1)}px`);
+    // La perspective est portee par le monde, la hauteur du ruban par
+    // les deux : on les pose sur la section, qui les transmet.
+    root.style.setProperty('--ruban-p', `${g.P.toFixed(0)}px`);
+    root.style.setProperty('--ruban-cy', `${g.cy.toFixed(1)}px`);
     halo0 = halos[0] ? halos[0].el.getBoundingClientRect().width || 1 : 1;
 
     // Les cartes se suivent, bord a bord, avec un meme ecart.
@@ -243,7 +254,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     }
     // Au depart, la premiere carte touche le bord gauche ; a la fin, la
     // derniere vient d'entrer tout a fait par la droite.
-    const gauche = -g.fb * g.W + g.W * 0.035;
+    const gauche = -sortie(g);
     const droite = sortie(g);
     const dern = cartes[cartes.length - 1];
     depart = cartes[0].c - cartes[0].w / 2 - gauche;
@@ -289,7 +300,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     for (const h of halos) {
       if (!h.carte) continue;
       const c = h.carte;
-      const k = (c.largeurEcran * 2.1) / halo0;
+      const k = (c.largeurEcran * 1.5) / halo0;
       h.el.style.transform = `translate3d(${c.sx.toFixed(1)}px, ${g.cy.toFixed(1)}px, 0) scale(${k.toFixed(3)})`;
     }
   }
@@ -435,8 +446,15 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     // main n'ont bouge : la scene est alors immobile, et la boucle ne
     // fait plus que respirer la matiere du menu.
     const s = depart + voyage * clamp(y / plage, 0, 1);
-    if (sRendu !== null && Math.abs(s - sRendu) < 0.02) { remueMatiere(dt); return; }
+    // L'inclinaison suit la main meme quand le ruban ne bouge pas : il
+    // faut donc replacer les cartes aussi quand c'est elle qui change.
+    incline(dt);
+    if (sRendu !== null && Math.abs(s - sRendu) < 0.02 && Math.abs(pente.y - penteRendue) < 0.0002) {
+      remueMatiere(dt);
+      return;
+    }
     sRendu = s;
+    penteRendue = pente.y;
 
     const P = g.P;
     const mire = W * 0.42;
@@ -450,12 +468,18 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
       // rendait les ecarts inegaux.
       sur(g, c.c - s - c.w / 2, pa);
       sur(g, c.c - s + c.w / 2, pb);
-      const cx = (pa.x + pb.x) / 2, cz = (pa.z + pb.z) / 2;
-      const t = Math.atan2(pb.z - pa.z, pb.x - pa.x);
+      // L'inclinaison est une rotation du mur entier : on la fait entrer
+      // dans le calcul de chaque carte plutot que de la poser sur un
+      // calque. Une scene en `preserve-3d` qu'on incline oblige le
+      // navigateur a reprojeter tout le sous-arbre a chaque image.
+      const ax = pa.x * pente.cos + pa.z * pente.sin, az = pa.z * pente.cos - pa.x * pente.sin;
+      const bx = pb.x * pente.cos + pb.z * pente.sin, bz = pb.z * pente.cos - pb.x * pente.sin;
+      const cx = (ax + bx) / 2, cz = (az + bz) / 2;
+      const t = Math.atan2(bz - az, bx - ax);
       // Les deux bords, projetes : la carte est-elle a l'ecran ?
-      const xl = W / 2 + pa.x * P / (P - pa.z);
-      const xr = pb.z < P * 0.94 ? W / 2 + pb.x * P / (P - pb.z) : Infinity;
-      const vu = pb.z < P * 0.94 && xl < W + 40 && xr > -40;
+      const xl = W / 2 + ax * P / (P - az);
+      const xr = W / 2 + bx * P / (P - bz);
+      const vu = xl < W + 40 && xr > -40;
       if (vu !== c.vu) {
         c.el.style.visibility = vu ? 'visible' : 'hidden';
         // Hors d'ecran, une carte ne merite pas sa propre couche.
@@ -467,7 +491,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
       // dont on parle en bas.
       const e = P / (P - cz);
       c.sx = W / 2 + cx * e;
-      c.largeurEcran = Math.abs(xr === Infinity ? c.w * e : xr - xl);
+      c.largeurEcran = Math.abs(xr - xl);
       visibles.push(c);
       if (c.sx > 0 && c.sx < W) {
         const d = Math.abs(c.sx - mire);
@@ -478,25 +502,47 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
       // une ligne continue. Un decalage calcule par carte la cassait en
       // escalier.
       c.el.style.transform =
-        `translate3d(${(cx - c.w / 2).toFixed(2)}px, ${(-c.h / 2).toFixed(2)}px, ${cz.toFixed(2)}px) rotateY(${(-t).toFixed(4)}rad)`;
+        `translate3d(${(cx - c.w / 2).toFixed(2)}px, ${(-c.h / 2).toFixed(2)}px, ${cz.toFixed(2)}px) rotateY(${(-t).toFixed(4)}rad) rotateX(${pente.x.toFixed(4)}rad)`;
     }
     regarde(vise);
     eclaire(visibles);
     remueMatiere(dt);
   }
 
-  /* ── Le menu : la matiere avale l'ecran ───────────────────────
-   * La barre s'efface des qu'on est dedans. Au clic, la capsule grandit
-   * jusqu'a couvrir l'ecran — le meme geste que la plongee du hero — et
-   * les options se posent dessus. Le script change la marque en bouton ;
-   * sans lui, la barre reste et la marque n'est qu'un dessin.        */
+  /**
+   * L'inclinaison. La face se penche vers la main, et le defilement la
+   * pousse un peu de cote — une surface tenue par le regard, pas une
+   * image collee a l'ecran. Deux degres suffisent : au-dela, le texte
+   * se met a danser.
+   */
+  const pente = { x: 0, y: 0, cos: 1, sin: 0 };
+  function incline(dt) {
+    const dedans = my > 0 && my < g.H && mt > 0;
+    const vx = dedans ? clamp((mx / g.W - 0.5) * 2, -1, 1) : 0;
+    const vy = dedans ? clamp((my / g.H - 0.5) * 2, -1, 1) : 0;
+    const k = ease(dt || 0.016, 0.22);
+    pente.x += (vy * -0.028 - pente.x) * k;      // radians
+    pente.y += (vx * 0.042 - pente.y) * k;
+    pente.cos = Math.cos(pente.y);
+    pente.sin = Math.sin(pente.y);
+  }
+
+  /* ── Le menu : la matiere se divise ───────────────────────────
+   * La barre s'efface des qu'on est dedans. Au clic, la matiere sort de
+   * sa capsule en gouttes : elles montent le long du bord, se detachent
+   * comme un liquide — le fondu entre elles est un vrai effet de
+   * metaball — et chacune pose une option. Rien ne couvre l'ecran.
+   * On referme : elles redescendent et la capsule les ravale.
+   *
+   * Le script change la marque en bouton ; sans lui, la barre reste et
+   * la marque n'est qu'un dessin.                                    */
   const OPTIONS = [
     { texte: 'Accueil', href: '#hero' },
     { texte: 'Réalisations', href: '#realisations' },
     { texte: 'Démarrer un projet', href: 'mailto:kspynel@gmail.com' },
     { theme: true },
   ];
-  let menu = null, bouton = null, liste = null, nappe = null, matiere = null, themeBtn = null;
+  let menu = null, bouton = null, liste = null, gouttes = null, matiere = null, themeBtn = null;
   let cageW = 0, cageH = 0;
 
   function nommeTheme() {
@@ -517,10 +563,12 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     bouton.setAttribute('aria-controls', 'ruban-menu');
     bouton.setAttribute('aria-label', 'Ouvrir le menu');
     bouton.append(goo);
-    // La nappe est la matiere elle-meme, agrandie : elle part de la
-    // capsule et la depasse jusqu'a prendre tout l'ecran.
-    nappe = document.createElement('div');
-    nappe.className = 'ruban__nappe';
+    // Les gouttes : des formes pleines, fondues entre elles par un
+    // flou tres contraste. Elles n'ont pas de texte — les libelles
+    // vivent au-dessus, nets.
+    gouttes = document.createElement('div');
+    gouttes.className = 'ruban__gouttes';
+    gouttes.setAttribute('aria-hidden', 'true');
     liste = document.createElement('ul');
     liste.className = 'ruban__liste';
     liste.id = 'ruban-menu';
@@ -542,45 +590,57 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
       }
       li.append(el);
       liste.append(li);
+      const g = document.createElement('span');
+      g.className = 'ruban__goutte';
+      g.style.setProperty('--i', i);
+      gouttes.append(g);
     });
     nommeTheme();
     marque.replaceWith(menu);
-    // La liste est soeur de la nappe, jamais son enfant : dedans, elle
-    // serait agrandie avec elle.
-    menu.append(nappe, liste, bouton);
+    menu.append(gouttes, liste, bouton);
     bouton.addEventListener('click', () => ouvre(!ouvert));
   }
 
   /**
-   * De combien la capsule doit grandir pour avaler l'ecran : le coin le
-   * plus lointain doit rester dans la forme.
+   * Ou chaque goutte doit se poser : a hauteur de son option, contre le
+   * bord gauche de la capsule. On mesure la liste plutot que de deviner,
+   * pour que le rythme suive la taille reelle du texte.
    */
-  function ampleur() {
-    const r = bouton.getBoundingClientRect();
-    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    const dx = Math.max(cx, innerWidth - cx), dy = Math.max(cy, innerHeight - cy);
-    return Math.max(2, 2.3 * Math.max(dx / r.width, dy / r.height) + 1.6);
+  function poseLesGouttes() {
+    const rb = bouton.getBoundingClientRect();
+    const items = [...liste.children];
+    items.forEach((li, i) => {
+      const g = gouttes.children[i];
+      if (!g) return;
+      const r = li.getBoundingClientRect();
+      // Les gouttes partent du bas de la capsule : c'est de la, et non
+      // de son centre, qu'il faut mesurer.
+      g.style.setProperty('--x', `${(r.left - rb.left - 15).toFixed(1)}px`);
+      g.style.setProperty('--y', `${(r.top + r.height / 2 - rb.bottom).toFixed(1)}px`);
+    });
   }
 
   function ouvre(v) {
     if (!menu || v === ouvert) return;
     ouvert = v;
-    if (v) menu.style.setProperty('--ampleur', ampleur().toFixed(2));
     menu.toggleAttribute('data-ouvert', v);
     html.toggleAttribute('data-menu-ouvert', v);
     bouton.setAttribute('aria-expanded', String(v));
     bouton.setAttribute('aria-label', v ? 'Fermer le menu' : 'Ouvrir le menu');
-    // Sans `preventScroll`, donner le focus fait remonter la page :
-    // le navigateur veut amener l'option a l'ecran, et le ruban est loin.
-    if (v) plusTard(() => liste.querySelector('a, button')?.focus({ preventScroll: true }), 420);
+    // Le fondu entre les gouttes ne sert que pendant le trajet : une
+    // fois posees, on l'eteint — c'est le seul moment cher de la scene.
+    if (v) {
+      poseLesGouttes();
+      // Sans `preventScroll`, donner le focus fait remonter la page :
+      // le navigateur veut amener l'option a l'ecran, et le ruban est loin.
+      plusTard(() => liste.querySelector('a, button')?.focus({ preventScroll: true }), 380);
+    }
     demande();
   }
 
   const auClavier = (e) => { if (e.key === 'Escape' && ouvert) { ouvre(false); bouton.focus(); } };
-  // La nappe couvre tout : le clic « dehors », c'est le clic sur elle.
   const auClicDehors = (e) => {
-    if (!ouvert || !menu) return;
-    if (e.target === nappe) ouvre(false);
+    if (ouvert && menu && !menu.contains(e.target)) ouvre(false);
   };
 
   /**
@@ -673,7 +733,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     minuteurs.clear();
     if (menu) {
       menu.replaceWith(marque); marque.append(goo);
-      menu = null; bouton = null; liste = null; nappe = null; matiere = null; themeBtn = null; ouvert = false;
+      menu = null; bouton = null; liste = null; gouttes = null; matiere = null; themeBtn = null; ouvert = false;
       html.removeAttribute('data-menu-ouvert');
     }
     delete root.dataset.scene;
@@ -694,8 +754,9 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     }
     sRendu = null;
     piste.style.removeProperty('--hc');
-    piste.style.removeProperty('--ruban-p');
-    piste.style.removeProperty('--ruban-cy');
+    piste.style.removeProperty('transform');
+    root.style.removeProperty('--ruban-p');
+    root.style.removeProperty('--ruban-cy');
   }
 
   demarre();
