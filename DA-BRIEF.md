@@ -186,19 +186,24 @@ caustiques), **un fond entier qui prenait la couleur du visuel du centre**, et
 **un halo pose dans chaque carte** (la carte change de taille en permanence,
 son degrade etait donc redessine a chaque image).
 
-**Le ruban se plie.** Le travail est pose a plat devant nous, et de chaque
-cote il **se replie sur une arete verticale** et s'enfonce — la face d'un cube,
-vue de face. L'arete n'est pas vive : elle s'arrondit sur une longueur donnee,
-comme un pli de papier epais. C'est la forme demandee par Spynel d'apres le
-composant `bend` de Canvas UI, mais a l'horizontal (le composant, lui, plie en
-haut et en bas, tourne en WebGL sur une capture du DOM par une API Chrome
-experimentale : ni installable ici, ni portable — la forme, elle, se refait
-dans notre moteur 3D en CSS).
+**Le ruban.** Vu de dessus, il est plat et loin a gauche, tourne, puis file en
+diagonale vers la camera a droite :
 
-    ╲                                     ╱
-     ╲___________________________________╱      vu de dessus
-      |           la face                |
-                     ▓  ← la camera
+    ─────────────────╮
+                      ╲
+                       ╲
+                        ▓   ← la camera
+
+Les valeurs du paysage sont ajustees sur la reference donnee par Spynel : a
+hauteur egale au depart, une carte fait 1,05 fois sa taille a mi-ecran,
+1,5 fois aux trois quarts, pres de 2 fois au bord droit ; cap final 58°,
+camera a 0,96 largeur.
+
+Un pliage sur deux aretes verticales — la face d'un cube, d'apres le composant
+`bend` de Canvas UI a l'horizontal — a ete construit le 23/09/2026 puis
+retire : « remets l'animation comme c'etait ». L'inclinaison vers le curseur
+qui l'accompagnait est partie avec. Le travail est dans l'historique
+(commit `832739d`).
 
 Seize travaux reels, **tous a la meme hauteur**, chacun a son format — rien
 n'est rogne — et leur centre sur la meme ligne : le haut et le bas du ruban
@@ -208,10 +213,6 @@ cassait en escalier, il a ete retire.
 Chaque carte est un panneau plat dont **les deux bords touchent la courbe** —
 centree dessus, une carte large enfoncait ses bords derriere et ouvrait un
 trou entre elle et sa voisine : c'est ce qui rendait les ecarts inegaux.
-
-**La face se penche vers la main** de deux degres, et cette inclinaison entre
-dans le calcul de chaque carte : une scene en `preserve-3d` qu'on incline
-oblige le navigateur a reprojeter tout le sous-arbre a chaque image.
 
 Le defilement fait glisser le ruban vers la gauche, en continu depuis le haut
 de la page ; on le suit avec 75 ms de retard. Tout se rejoue a l'envers.
