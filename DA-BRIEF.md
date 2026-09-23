@@ -181,24 +181,30 @@ changement sautait aux yeux), un halo pose dans chaque carte (redessine a
 chaque image), et des formes de matiere floutees derivant dans le mur (« je
 n'aime pas »).
 
-**Le ruban.** Vu de dessus, il est plat et loin a gauche, tourne, puis file en
-diagonale vers la camera a droite :
+**Le ruban fait une crete.** Le travail vient de loin a droite en tournant, se
+presente **de face et au plus pres** au point de mire, puis repart en tournant
+de l'autre cote et s'eloigne :
 
-    ─────────────────╮
-                      ╲
-                       ╲
-                        ▓   ← la camera
+                      ▲ la crete, de face
+          ╲___________/‾‾‾‾‾‾‾‾‾╲___________╱      vu de dessus
+                      ▓  ← la camera
 
-Les valeurs du paysage sont ajustees sur la reference donnee par Spynel : a
-hauteur egale au depart, une carte fait 1,05 fois sa taille a mi-ecran,
-1,5 fois aux trois quarts, pres de 2 fois au bord droit ; cap final 58°,
-camera a 0,96 largeur.
+Il est donc a son plus grand a l'instant ou il est le plus lisible. Avant,
+c'etait l'inverse — mesure a l'appui : la plus grande carte (574 px) etait
+celle du bord droit, la plus inclinee et la plus coupee, et la carte de face
+etait la plus petite (297 px). Aujourd'hui une affiche de face fait 465 px et
+le travail occupe **49 % de l'ecran au lieu de 40 %**.
 
-Un pliage sur deux aretes verticales — la face d'un cube, d'apres le composant
-`bend` de Canvas UI a l'horizontal — a ete construit le 23/09/2026 puis
-retire : « remets l'animation comme c'etait ». L'inclinaison vers le curseur
-qui l'accompagnait est partie avec. Le travail est dans l'historique
-(commit `832739d`).
+La hauteur des cartes n'est plus une valeur choisie : elle se deduit de la
+bande libre entre l'en-tete et le texte du bas, mesuree, au plus fort du
+grossissement. Et chaque travail **pose une ombre** sur le mur, avec un
+lisere : sans elles, c'est une image collee sur une couleur ; avec, c'est un
+objet accroche.
+
+Un rythme a ete essaye (le ruban ralentissait presque a l'arret sur trois
+travaux marques) puis retire : « remets l'animation au scroll comme c'etait ».
+Le defilement est donc regulier ; un travail large reste a l'ecran plus
+longtemps qu'une affiche etroite, simplement parce qu'il est plus large.
 
 Seize travaux reels, **tous a la meme hauteur**, chacun a son format — rien
 n'est rogne — et leur centre sur la meme ligne : le haut et le bas du ruban

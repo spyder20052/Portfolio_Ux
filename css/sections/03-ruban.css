@@ -312,7 +312,19 @@ html[data-plongee="dedans"] .hero__stage { visibility: hidden; }
   visibility: hidden;
   backface-visibility: hidden;
 }
-.ruban[data-scene] .carte img { width: 100%; max-width: none; border-radius: 2px; }
+/* Pose sur le mur : une ombre de contact et un lisere. Sans elles, le
+   travail est une image collee sur une couleur ; avec, c'est un objet
+   accroche. */
+.ruban[data-scene] .carte img {
+  width: 100%;
+  max-width: none;
+  border-radius: 2px;
+  outline: 1px solid color-mix(in srgb, var(--ruban-encre) 12%, transparent);
+  outline-offset: -1px;
+  box-shadow:
+    0 2px 6px -2px color-mix(in srgb, #000 28%, transparent),
+    0 30px 54px -26px color-mix(in srgb, #000 45%, transparent);
+}
 .ruban[data-scene] .carte figcaption {
   font-size: max(11px, calc(var(--hc) * 0.04));
   margin-top: 0.8em;

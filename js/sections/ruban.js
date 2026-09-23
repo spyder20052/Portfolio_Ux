@@ -47,48 +47,78 @@ const lerpLog = (a, b, t) => a * Math.pow(b / a, t);   // un zoom a vitesse cons
  * Le ruban, pour un ecran donne. Tout est en pixels du plan de l'ecran
  * (z = 0), le centre de l'ecran a l'origine, z vers la camera.
  *
+ * Le ruban fait une crete : il vient de loin a droite en tournant, se
+ * presente **de face et au plus pres** au point de mire, puis repart
+ * en tournant de l'autre cote et s'eloigne. Le travail est donc a son
+ * plus grand a l'instant ou il est le plus lisible — avant, c'etait
+ * l'inverse : la plus grande carte etait celle du bord, la plus
+ * inclinee et la plus coupee.
+ *
+ *                      ▲ la crete, de face
+ *          ╲___________/‾‾‾‾‾‾‾‾‾╲___________╱      vu de dessus
+ *                      ▓  ← la camera
+ *
  *   hc   hauteur des cartes
  *   P    distance de la camera
- *   xb   la ou le ruban quitte le plat pour tourner vers la camera
- *   L    longueur du virage, mesuree le long du ruban
- *   tm   cap atteint a la sortie du virage
+ *   L    longueur de la crete, mesuree le long du ruban
+ *   tm   cap de part et d'autre
+ *   zp   profondeur de la crete : de combien elle avance vers nous
  */
 function geometrie(W, H) {
-  // Les valeurs du paysage sont ajustees sur la reference : a hauteur
-  // egale au depart, une carte fait 1,05 fois sa taille a mi-ecran,
-  // 1,5 fois aux trois quarts, pres de 2 fois au bord droit.
   const portrait = W < H * 0.9;
   const g = portrait
-    ? { hc: Math.min(H * 0.25, W * 0.5), P: W * 1.1, fb: 0.08, L: W * 0.95, tm: 0.95 }
-    : { hc: Math.min(H * 0.33, W * 0.26), P: W * 0.96, fb: 0.2, L: W * 0.68, tm: 1.01 };
+    ? { P: W * 1.45, tm: 0.85, L: W * 1.5, zp: 0.14 }
+    : { P: W * 1.1, tm: 0.95, L: W * 1.15, zp: 0.18 };
   g.W = W; g.H = H; g.portrait = portrait;
-  g.xb = (g.fb - 0.5) * W;
-  g.gap = g.hc * 0.075;
+  g.zp *= g.P;
+  g.echelle = g.P / (g.P - g.zp);   // le grossissement a la crete
 
-  // Le virage : le cap monte en douceur, puis se stabilise. On
-  // l'integre une fois, pixel par pixel.
+  // La crete, integree une fois : le cap passe de +tm a -tm, donc la
+  // profondeur monte puis redescend.
   const n = Math.ceil(g.L);
   g.tx = new Float32Array(n + 1);
   g.tz = new Float32Array(n + 1);
   g.tt = new Float32Array(n + 1);
-  let x = g.xb, z = 0;
+  let x = 0, z = 0;
   for (let i = 0; i <= n; i++) {
-    const t = g.tm * smooth(0, 1, i / n);
+    const t = g.tm * (1 - 2 * smooth(0, 1, i / n));
     g.tx[i] = x; g.tz[i] = z; g.tt[i] = t;
     x += Math.cos(t); z += Math.sin(t);
   }
   g.n = n;
+  // Un indice entier : lue a une demi-cellule, la table rend `undefined`
+  // et toute la geometrie devient NaN — le ruban disparaissait sur les
+  // ecrans ou la crete tombe sur une longueur impaire.
+  g.mire = Math.round(n / 2);
+  // On cale la crete au point de mire, un peu a gauche du centre, et on
+  // la pose a la profondeur voulue.
+  const dz = g.zp - g.tz[g.mire];
+  for (let i = 0; i <= n; i++) g.tz[i] += dz;
+  const viseX = (0.46 - 0.5) * W * (g.P - g.zp) / g.P;
+  const dx = viseX - g.tx[g.mire];
+  for (let i = 0; i <= n; i++) g.tx[i] += dx;
+
+  g.hc = portrait ? Math.min(H * 0.34, W * 0.62) : Math.min(H * 0.46, W * 0.3);
+  g.gap = g.hc * 0.075;
   return g;
 }
 
-/** Le point du ruban a l'abscisse u : position, profondeur, cap. */
+/**
+ * Le point du ruban a l'abscisse u : position, profondeur, cap. Avant
+ * et apres la crete, le ruban file tout droit en s'eloignant.
+ */
 function sur(g, u, out) {
-  if (u <= 0) { out.x = g.xb + u; out.z = 0; out.t = 0; out.k = 0; return out; }
+  if (u <= 0) {
+    out.x = g.tx[0] + u * Math.cos(g.tm);
+    out.z = g.tz[0] + u * Math.sin(g.tm);
+    out.t = g.tm; out.k = 0;
+    return out;
+  }
   if (u >= g.n) {
     const d = u - g.n;
-    out.x = g.tx[g.n] + d * Math.cos(g.tm);
-    out.z = g.tz[g.n] + d * Math.sin(g.tm);
-    out.t = g.tm; out.k = 1;
+    out.x = g.tx[g.n] + d * Math.cos(-g.tm);
+    out.z = g.tz[g.n] + d * Math.sin(-g.tm);
+    out.t = -g.tm; out.k = 1;
     return out;
   }
   const i = Math.floor(u), f = u - i;
@@ -99,31 +129,23 @@ function sur(g, u, out) {
   return out;
 }
 
-/** Abscisse ou le ruban sort de l'ecran par la droite. */
-function sortie(g) {
+/** Les abscisses ou le ruban traverse les deux bords de l'ecran. */
+function bords(g) {
   const p = { x: 0, z: 0, t: 0, k: 0 };
-  const pa = { x: 0, z: 0, t: 0, k: 0 }, pb = { x: 0, z: 0, t: 0, k: 0 };   // les deux bords d'une carte
-  for (let u = -g.W; u < g.n + 4 * g.W; u += 2) {
+  let gauche = -8 * g.W, droite = g.n + 8 * g.W;
+  for (let u = g.mire; u > -8 * g.W; u -= 4) {
     sur(g, u, p);
-    const sx = g.W / 2 + p.x * g.P / (g.P - p.z);
-    if (sx >= g.W || p.z > g.P * 0.9) return u;
+    if (g.W / 2 + p.x * g.P / (g.P - p.z) <= 0) { gauche = u; break; }
   }
-  return g.n;
+  for (let u = g.mire; u < g.n + 8 * g.W; u += 4) {
+    sur(g, u, p);
+    if (g.W / 2 + p.x * g.P / (g.P - p.z) >= g.W) { droite = u; break; }
+  }
+  return { gauche, droite };
 }
 
-/** Le plus fort grossissement que le ruban atteint a l'ecran. */
-function echelleMax(g) {
-  const p = { x: 0, z: 0, t: 0, k: 0 };
-  const pa = { x: 0, z: 0, t: 0, k: 0 }, pb = { x: 0, z: 0, t: 0, k: 0 };   // les deux bords d'une carte
-  let k = 1;
-  for (let u = 0; u < g.n + 4 * g.W; u += 2) {
-    sur(g, u, p);
-    const e = g.P / (g.P - p.z);
-    if (g.W / 2 + p.x * e > g.W || p.z > g.P * 0.9) break;
-    k = Math.max(k, e);
-  }
-  return k;
-}
+/** Le plus fort grossissement du ruban : c'est la crete. */
+function echelleMax(g) { return g.echelle; }
 
 /** Les quatre coins de l'ecran sont-ils dans la capsule ? */
 function couvre(c, W, H) {
@@ -212,24 +234,18 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     const W = vue.clientWidth || innerWidth;
     const H = innerHeight;
     g = geometrie(W, H);
-    // En portrait, le texte du bas occupe toute la largeur : le ruban doit
-    // tenir, legendes comprises et au plus fort de son grossissement, dans
-    // la bande libre entre l'en-tete et ce texte. On la mesure, comme le
-    // hero mesure ses lignes. En paysage, le cote droit est libre : les
-    // grandes cartes y passent sans rien couvrir.
-    g.cy = H / 2;
-    if (g.portrait) {
-      const [tete, pied] = textes;
-      const haut = tete.offsetTop + tete.offsetHeight + 14;
-      const bas = pied.offsetTop - 14;
-      const k = echelleMax(g);
-      const legende = (hc) => 3.6 * Math.max(11, hc * 0.04);   // deux lignes et leur marge
-      let hc = g.hc;
-      for (let i = 0; i < 4; i++) hc = Math.min(g.hc, (bas - haut) / k - legende(hc));
-      g.hc = Math.max(64, hc);
-      g.gap = g.hc * 0.075;
-      g.cy = haut + (g.hc * k) / 2 + Math.max(0, (bas - haut) - (g.hc + legende(g.hc)) * k) / 2;
-    }
+    // Le ruban doit tenir, au plus fort de son grossissement, dans la
+    // bande libre entre l'en-tete et le texte du bas. On la mesure, comme
+    // le hero mesure ses lignes : c'est elle qui decide de la taille des
+    // cartes, et plus une valeur choisie a l'avance.
+    const [tete, pied] = textes;
+    const marge = g.portrait ? 14 : 26;
+    const haut = tete.offsetTop + tete.offsetHeight + marge;
+    const bas = pied.offsetTop - marge;
+    const k = echelleMax(g);
+    g.hc = Math.max(64, Math.min(g.hc, (bas - haut) / k));
+    g.gap = g.hc * 0.075;
+    g.cy = haut + Math.max(0, (bas - haut) - g.hc * k) / 2 + (g.hc * k) / 2;
     piste.style.setProperty('--hc', `${g.hc.toFixed(1)}px`);
     // La perspective est portee par le monde, la hauteur du ruban par
     // les deux : on les pose sur la section, qui les transmet.
@@ -248,8 +264,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     }
     // Au depart, la premiere carte touche le bord gauche ; a la fin, la
     // derniere vient d'entrer tout a fait par la droite.
-    const gauche = -g.fb * g.W + g.W * 0.035;
-    const droite = sortie(g);
+    const { gauche, droite } = bords(g);
     const dern = cartes[cartes.length - 1];
     depart = cartes[0].c - cartes[0].w / 2 - gauche;
     voyage = Math.max(0, dern.c + dern.w / 2 - depart - droite + g.gap);

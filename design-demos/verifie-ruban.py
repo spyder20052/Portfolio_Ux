@@ -46,6 +46,7 @@ SONDE = """()=>{
   }
   st.remove();
   return { y: scrollY, max: document.documentElement.scrollHeight - innerHeight,
+    posees: [...document.querySelectorAll('[data-carte]')].filter((c) => c.style.transform).length,
     plongee: document.documentElement.dataset.plongee, fixe: vue.hasAttribute('data-fixe'),
     vueTop: Math.round(r(vue).top), cartes: cartes.length, couvre: [...new Set(touches)],
     debord: document.documentElement.scrollWidth > innerWidth };
