@@ -142,6 +142,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
   const monde = root.querySelector('[data-ruban-monde]');
   const fond = root.querySelector('[data-ruban-fond]');
   const halos = [...root.querySelectorAll('[data-ruban-halos] i')].map((el) => ({ el, carte: null }));
+  const ambiant = root.querySelector('[data-ruban-ambiant]');
   /** De ses trois teintes, celle qui a le plus de couleur : c'est elle
       qu'on retient d'une affiche vue de loin, pas la plus sombre. */
   const plusColoree = (cols) => {
@@ -293,8 +294,10 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     }
   }
 
-  /** Le sol garde sa couleur : c'est la lumiere des travaux qui change. */
-  function habille() {}
+  /** La tache d'ambiance prend la couleur du travail qu'on regarde. */
+  function habille() {
+    if (ambiant && focus) ambiant.style.setProperty('--c', focus.lumiere);
+  }
 
   /**
    * Le nom roule : les lettres en place sortent par le haut, les

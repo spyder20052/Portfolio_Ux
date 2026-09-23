@@ -159,21 +159,30 @@ d'ecran, le temps d'etre avale. Trois temps, tous lies au defilement :
 3. **la capsule prend de l'avance** et couvre l'ecran pendant que le hero
    s'efface. Sa paroi se voit un instant de l'interieur, un lisere chaud.
 
-**Le monde.** Un mur clair et graine — le modele donne par Spynel — sur lequel
-**chaque travail pose sa lumiere**. Trois lumieres vivent dans le fond et se
-passent les cartes a mesure que le ruban defile : chacune prend la teinte la
-plus coloree de son visuel, eclaircie vers la lumiere du lieu, et la suit.
-Les teintes sont extraites une fois pour toutes
-(`design-demos/palette-cartes.py`, attribut `data-teintes`).
+**Le monde.** La recette du modele donne par Spynel : un sol clair, de grandes
+taches franches, un lavis neutre au centre pour garder la lecture, et du grain
+par-dessus tout — images comprises, c'est lui qui fait tenir le travail et le
+mur dans une seule image.
 
-Deux choses ont ete essayees ici et retirees le 23/09/2026, parce qu'elles
-rendaient la section poussive : **une nappe d'eau calculee** (sillage de la
-souris, courant au defilement, caustiques) et **un fond entier qui prenait la
-couleur du visuel du centre**. Un halo pose dans chaque carte a ete retire
-pour la meme raison : la carte change de taille en permanence, son degrade
-etait donc redessine a chaque image. Le ruban tient aujourd'hui soixante
-images par seconde avec un processeur ralenti six fois, sans une seule image
-perdue.
+Les taches ne sont pas posees au hasard : **trois lumieres suivent les travaux
+visibles** et prennent la teinte la plus coloree de chacun, eclaircie vers la
+lumiere du lieu ; une quatrieme derive seule, a la couleur du travail qu'on
+regarde. Elles respirent, en opacite et d'un souffle d'echelle. Les teintes
+sont extraites une fois pour toutes (`design-demos/palette-cartes.py`,
+attribut `data-teintes`).
+
+Le grain ne se fond pas avec ce qu'il y a dessous : c'est une texture a trous
+(mouchetures noires et blanches, reste transparent). Une fusion
+(`mix-blend-mode`) au-dessus d'une scene qui bouge oblige le navigateur a
+recomposer l'ecran entier a chaque image — mesure a l'appui : cent neuf images
+perdues sur trois cents, contre deux sans elle.
+
+Trois choses ont ete essayees ici et retirees le 23/09/2026, parce qu'elles
+rendaient la section poussive ou parce qu'elles nuisaient a la lecture : **une
+nappe d'eau calculee** (sillage de la souris, courant au defilement,
+caustiques), **un fond entier qui prenait la couleur du visuel du centre**, et
+**un halo pose dans chaque carte** (la carte change de taille en permanence,
+son degrade etait donc redessine a chaque image).
 
 **Le ruban.** Seize travaux reels, **tous a la meme hauteur**, chacun a son
 format — rien n'est rogne. Vu de dessus, le ruban est plat et loin a gauche,
@@ -198,7 +207,7 @@ Le defilement fait glisser le ruban vers la gauche, en continu depuis le haut
 de la page ; on le suit avec 75 ms de retard. Tout se rejoue a l'envers.
 
 **Aucun effet au survol** : il a ete essaye (la carte avancait, un reflet la
-balayait) et retire — il se mariait mal avec la lecture du ruban.
+balayait) et retire — « ça se marie tres mal avec l'ux de la session ».
 
 **Ce qu'on regarde est nomme en bas a gauche** : le compteur, le nom du
 travail en tres grand — il roule lettre a lettre quand la carte change — et sa

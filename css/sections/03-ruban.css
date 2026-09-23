@@ -202,17 +202,10 @@ html[data-plongee="dedans"] .hero__stage { visibility: hidden; }
   inset: -14%;
   --t1: #C6C8CC; --t2: #C2C5C6; --t3: #CDC9C4;
   --melange: 70%;
-  /* Le grain fait partie du fond, et non d'un calque pose dessus : un
-     mode de fusion entre deux calques oblige le navigateur a recomposer
-     tout l'ecran a chaque image, et la section devenait poussive. La,
-     il se melange au sein d'un seul fond, une fois pour toutes. */
   background-image:
-    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.22'/></svg>"),
     radial-gradient(42% 44% at 33% 67%, color-mix(in srgb, var(--t1) var(--melange), var(--ruban-sol)), transparent 66%),
     radial-gradient(40% 42% at 50% 17%, color-mix(in srgb, var(--t2) var(--melange), var(--ruban-sol)), transparent 64%),
     radial-gradient(44% 46% at 82% 88%, color-mix(in srgb, var(--t3) var(--melange), var(--ruban-sol)), transparent 62%);
-  background-size: 220px 220px, auto, auto, auto;
-  background-blend-mode: overlay, normal, normal, normal;
   /* Sa derive est faite par le composeur seul : le calque est promu une
      fois, et plus rien n'est redessine. */
   will-change: transform;
@@ -231,36 +224,107 @@ html[data-plongee="dedans"] .hero__stage { visibility: hidden; }
 }
 
 /* ── La lumiere des travaux ───────────────────────────────────────
- * Chaque travail eclaire le mur de sa couleur. Les lumieres vivent dans
- * le fond, pas dans les cartes : dans la carte, le degrade etait
- * redessine a chaque image puisque la carte change de taille en
- * permanence, et la section devenait poussive. Ici, une lumiere est un
- * calque pose une fois, que le composeur deplace et agrandit.        */
+ * Le fond suit la recette du modele donne par Spynel : un sol clair,
+ * de grandes taches franches, un lavis neutre au centre pour garder la
+ * lecture, et du grain par-dessus tout.
+ *
+ * Ici les taches ne sont pas posees au hasard : chacune suit un travail
+ * et prend sa couleur. Elles vivent dans le fond, pas dans les cartes —
+ * dans la carte, le degrade etait redessine a chaque image puisque la
+ * carte change de taille en permanence.                              */
 .ruban[data-scene] .ruban__halos { position: absolute; inset: 0; }
 .ruban[data-scene] .ruban__halos i {
   position: absolute;
   left: 0;
   top: 0;
-  width: 58vmax;
-  height: 58vmax;
-  margin: -29vmax 0 0 -29vmax;
-  border-radius: 50%;
-  /* Une lumiere eclaircit le mur : la teinte pure d'une affiche sombre
-     ferait une tache sale. On la porte vers la lumiere du lieu. */
-  background: radial-gradient(closest-side,
-    color-mix(in srgb, var(--c, #B9BDC2) 72%, var(--halo-lumiere, #FFFFFF)), transparent 78%);
+  width: 66vmax;
+  height: 66vmax;
+  margin: -33vmax 0 0 -33vmax;
   opacity: 0;
   will-change: transform, opacity;
   transition: opacity 0.7s var(--e-out);
 }
-.ruban[data-scene] .ruban__halos i[data-vive] { opacity: 0.8; }
-:root[data-theme="dark"] .ruban[data-scene] .ruban__halos i { --halo-lumiere: #2A3040; }
-:root[data-theme="dark"] .ruban[data-scene] .ruban__halos i[data-vive] { opacity: 0.5; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .ruban[data-scene] .ruban__halos i { --halo-lumiere: #2A3040; }
-  :root:not([data-theme="light"]) .ruban[data-scene] .ruban__halos i[data-vive] { opacity: 0.5; }
+.ruban[data-scene] .ruban__halos i[data-vive] { opacity: 0.86; }
+/* Elle respire : le fond n'est jamais tout a fait immobile, et cela ne
+   coute rien — c'est le composeur qui s'en charge. */
+.ruban[data-scene] .ruban__halos i > span,
+.ruban[data-scene] .ruban__halos b {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--c, #B9BDC2), transparent 74%);
+  animation: ruban-respire 11s ease-in-out infinite alternate;
+  will-change: transform;
 }
-.ruban:not([data-scene]) .ruban__halos { display: none; }
+.ruban[data-scene] .ruban__halos i:nth-child(2) > span { animation-duration: 14s; animation-delay: -4s; }
+.ruban[data-scene] .ruban__halos i:nth-child(3) > span { animation-duration: 9s; animation-delay: -7s; }
+/* La respiration se fait sur l'opacite et sur un souffle d'echelle :
+   une grande echelle animee oblige le navigateur a redessiner le
+   degrade, l'opacite ne coute rien. */
+@keyframes ruban-respire {
+  from { opacity: 0.68; transform: scale(0.97); }
+  to   { opacity: 1; transform: scale(1.05); }
+}
+/* Une tache d'ambiance, qui ne suit personne et derive toute seule. */
+.ruban[data-scene] .ruban__halos b {
+  position: absolute;
+  left: 62%;
+  top: 22%;
+  width: 54vmax;
+  height: 54vmax;
+  margin: -27vmax 0 0 -27vmax;
+  opacity: 0.52;
+  animation: ruban-ambiant 46s ease-in-out infinite alternate;
+  transition: opacity 0.9s var(--e-out);
+}
+@keyframes ruban-ambiant {
+  from { opacity: 0.7; transform: translate3d(-9vw, 4vh, 0) scale(0.98); }
+  to   { opacity: 1; transform: translate3d(7vw, -6vh, 0) scale(1.06); }
+}
+
+/* Le lavis : la meme idee que la premiere tache du modele, celle qui
+   remet le centre a la couleur du sol pour qu'on puisse lire. Il porte
+   la premiere passe de grain, fondue dans son propre fond. */
+.ruban[data-scene] .ruban__lavis {
+  position: absolute;
+  inset: 0;
+  background-color: transparent;
+  background-image:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.5'/></svg>"),
+    radial-gradient(circle at 62% 46%,
+      color-mix(in srgb, var(--ruban-sol) 52%, transparent) 0%,
+      color-mix(in srgb, var(--ruban-sol) 34%, transparent) 20%,
+      color-mix(in srgb, var(--ruban-sol) 12%, transparent) 40%,
+      transparent 62%);
+  background-size: 120px 120px, auto;
+  background-blend-mode: overlay, normal;
+}
+
+/* Le grain, sur tout — le mur comme les images. Il ne se fond pas avec
+   ce qu'il y a dessous : c'est une texture a trous, ou les mouchetures
+   sont noires ou blanches et le reste transparent. Une fusion
+   (`mix-blend-mode`) obligerait le navigateur a recomposer l'ecran
+   entier a chaque image, et la section en devenait poussive.         */
+.ruban[data-scene] .ruban__grain {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/><feComponentTransfer><feFuncR type='linear' slope='2.6' intercept='-0.8'/><feFuncG type='linear' slope='2.6' intercept='-0.8'/><feFuncB type='linear' slope='2.6' intercept='-0.8'/><feFuncA type='table' tableValues='1 0 1'/></feComponentTransfer></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+  background-size: 200px 200px;
+}
+:root[data-theme="dark"] .ruban[data-scene] .ruban__halos i[data-vive] { opacity: 0.5; }
+:root[data-theme="dark"] .ruban[data-scene] .ruban__grain { opacity: 0.4; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ruban[data-scene] .ruban__halos i[data-vive] { opacity: 0.5; }
+  :root:not([data-theme="light"]) .ruban[data-scene] .ruban__grain { opacity: 0.4; }
+}
+.ruban:not([data-scene]) :is(.ruban__halos, .ruban__lavis, .ruban__grain) { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ruban[data-scene] :is(.ruban__halos i > span, .ruban__halos b) { animation: none; }
+}
 
 /* La piste porte la perspective ; chaque carte y est posee en 3D par
    le script, a partir du centre de l'ecran. */
@@ -397,13 +461,23 @@ html[data-plongee="dedans"] .hero__stage { visibility: hidden; }
   inset: 0;
   z-index: 2;
   border-radius: var(--r-full);
-  background: linear-gradient(162deg, var(--forme-1), var(--forme-2));
+  /* Le grain est dans son propre fond : la matiere a la meme peau que
+     le mur, et cela ne coute aucune recomposition. */
+  background-color: var(--forme-1);
+  background-image:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.5'/></svg>"),
+    linear-gradient(162deg, var(--forme-1), var(--forme-2));
+  background-size: 200px 200px, auto;
+  background-blend-mode: overlay, normal;
   transform: scale(1);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: transform 0.9s var(--e-out), opacity 0.3s var(--e-out),
-              visibility 0s linear 0.9s;
+  /* A la fermeture, elle reste pleine jusqu'a etre rentree dans la
+     capsule : si elle s'efface en meme temps qu'elle retrecit, on ne la
+     voit jamais revenir. */
+  transition: transform 0.78s var(--e-inout), opacity 0.16s linear 0.64s,
+              visibility 0s linear 0.8s;
 }
 .ruban__menu[data-ouvert] .ruban__nappe {
   transform: scale(var(--ampleur, 30));
