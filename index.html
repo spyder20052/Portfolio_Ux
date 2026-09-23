@@ -201,8 +201,11 @@
           <p class="ruban__date"><time datetime="2023">2023</time> – <time datetime="2026">2026</time></p>
         </header>
         <div class="ruban__monde" data-ruban-monde>
-          <div class="ruban__fond" aria-hidden="true"></div>
-          <canvas class="ruban__eau" data-ruban-eau aria-hidden="true"></canvas>
+          <div class="ruban__fond" data-ruban-fond aria-hidden="true"></div>
+          <!-- Les lumieres : chacune suit un travail et prend sa couleur.
+               Trois suffisent — elles se passent les cartes a mesure que
+               le ruban defile. -->
+          <div class="ruban__halos" data-ruban-halos aria-hidden="true"><i></i><i></i><i></i></div>
           <ul class="ruban__piste" data-ruban-piste>
             <li class="carte" data-teintes="#1F2425,#635B52,#275854" data-carte style="--ar:1.8750">
               <figure>
@@ -301,10 +304,6 @@
               </figure>
             </li>
           </ul>
-          <!-- Les caustiques passent par-dessus le travail : c'est ce qui
-               met les images dans l'eau plutot que devant. -->
-          <canvas class="ruban__lumiere" data-ruban-lumiere aria-hidden="true"></canvas>
-          <div class="ruban__grain" aria-hidden="true"></div>
         </div>
 
         <!-- La traversee : la matiere qui remplit la capsule, puis sa

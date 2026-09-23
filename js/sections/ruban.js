@@ -24,11 +24,15 @@
  *
  * Le defilement reste natif. On le suit avec un leger retard, le
  * temps de quelques images : c'est ce retard qui donne du poids.
+ *
+ * Le fond prend les couleurs du travail qui passe au centre — trois
+ * teintes posees en jetons, fondues par la feuille de styles. Rien
+ * n'est calcule a chaque image : une nappe d'eau animee a ete essayee
+ * le 23/09/2026 et retiree, elle rendait la section injouable.
  */
 import { defineSection } from '../lib/section.js';
 import { env, onEnvChange } from '../lib/env.js';
 import { clamp, smooth, ease } from '../lib/courbe.js';
-import { creeEau } from '../lib/eau.js';
 import { creeMatiere } from '../lib/matiere.js';
 
 const RETARD = 0.075;      // s, constante de temps du suivi
@@ -136,7 +140,22 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
   const html = document.documentElement;
   const vue = root.querySelector('[data-ruban-vue]');
   const monde = root.querySelector('[data-ruban-monde]');
-  const fond = root.querySelector('.ruban__fond');
+  const fond = root.querySelector('[data-ruban-fond]');
+  const halos = [...root.querySelectorAll('[data-ruban-halos] i')].map((el) => ({ el, carte: null }));
+  /** De ses trois teintes, celle qui a le plus de couleur : c'est elle
+      qu'on retient d'une affiche vue de loin, pas la plus sombre. */
+  const plusColoree = (cols) => {
+    let best = cols[0], score = -1;
+    for (const c of cols) {
+      const r = parseInt(c.slice(1, 3), 16) / 255, g2 = parseInt(c.slice(3, 5), 16) / 255, b = parseInt(c.slice(5, 7), 16) / 255;
+      const max = Math.max(r, g2, b), min = Math.min(r, g2, b), l = (max + min) / 2;
+      const sat = max === min ? 0 : (max - min) / (1 - Math.abs(2 * l - 1));
+      const note = sat * (1 - Math.abs(l - 0.55) * 1.2);
+      if (note > score) { score = note; best = c; }
+    }
+    return best;
+  };
+  let halo0 = 1;   // la taille d'une lumiere au repos, mesuree une fois
   const piste = root.querySelector('[data-ruban-piste]');
   const voile = root.querySelector('[data-ruban-voile]');
   const paroi = root.querySelector('[data-ruban-paroi]');
@@ -150,26 +169,24 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
   const detail = root.querySelector('[data-ruban-detail]');
   const marque = root.querySelector('[data-ruban-marque]');
   const goo = root.querySelector('[data-ruban-goo]');
-  const toileEau = root.querySelector('[data-ruban-eau]');
-  const toileLumiere = root.querySelector('[data-ruban-lumiere]');
   const cartes = [...piste.querySelectorAll('[data-carte]')].map((el) => ({
     el,
     ar: parseFloat(el.style.getPropertyValue('--ar')) || 1,
     teintes: (el.dataset.teintes || '').split(',').filter(Boolean),
     titre: el.querySelector('b')?.textContent || '',
     detail: el.querySelector('figcaption span')?.textContent || '',
-    c: 0, w: 0, h: 0, vu: false, sx: 0, sy: 0, sur: 0, vise: 0,
+    c: 0, w: 0, h: 0, vu: false, sx: 0, largeurEcran: 0,
   }));
-  const eau = toileEau && toileLumiere ? creeEau(toileEau, toileLumiere) : null;
+  for (const c of cartes) c.lumiere = c.teintes.length ? plusColoree(c.teintes) : '#BFC3C7';
 
   let actif = false;
   let g = null;
   let depart = 0, voyage = 0, plage = 1, plongee = 1, origine = 0;
-  let ys = 0, raf = 0, avant = 0, sAvant = null, vitesse = 0, focus = null;
-  let survol = null, ouvert = false;
+  let ys = 0, raf = 0, avant = 0, focus = null;
+  let sRendu = null;   // la position du ruban reellement dessinee
+  let ouvert = false;
   const minuteurs = new Set();
   const plusTard = (fn, ms) => { const t = setTimeout(() => { minuteurs.delete(t); fn(); }, ms); minuteurs.add(t); return t; };
-  const glisse = { x: 0, y: 0 };
   let pill0 = null, zoome = false;   // la pastille, hors zoom ; le hero est-il zoome
   const p = { x: 0, z: 0, t: 0, k: 0 };
   const pa = { x: 0, z: 0, t: 0, k: 0 }, pb = { x: 0, z: 0, t: 0, k: 0 };   // les deux bords d'une carte
@@ -211,6 +228,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     piste.style.setProperty('--hc', `${g.hc.toFixed(1)}px`);
     piste.style.setProperty('--ruban-p', `${g.P.toFixed(0)}px`);
     piste.style.setProperty('--ruban-cy', `${g.cy.toFixed(1)}px`);
+    halo0 = halos[0] ? halos[0].el.getBoundingClientRect().width || 1 : 1;
 
     // Les cartes se suivent, bord a bord, avec un meme ecart.
     let u = 0;
@@ -232,7 +250,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
 
     situePastille();
 
-    if (eau) { eau.mesure(W, H); habille(); }
+    habille();
 
     plongee = H * PLONGEE;
     html.style.setProperty('--plongee', `${plongee.toFixed(0)}px`);
@@ -244,14 +262,39 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     plage = Math.max(1, fin - origine);
   }
 
-  /** Le sol de l'eau suit le theme ; ses couleurs suivent le travail. */
-  function habille() {
-    if (!eau) return;
-    const sol = getComputedStyle(root).getPropertyValue('--ruban-sol').trim() || '#E3E2DF';
-    const cols = (focus?.teintes?.length ? focus.teintes : ['#C9C9C6', '#BFC4C8', '#D2CFC9']);
-    const nuit = getComputedStyle(root).getPropertyValue('--ruban-nuit').trim() === '1';
-    eau.monde(sol, cols, nuit ? 0.72 : 0.45);
+  /**
+   * Les lumieres. Chaque travail visible eclaire le mur de sa couleur ;
+   * trois suffisent, elles se passent les cartes a mesure que le ruban
+   * defile. Une lumiere prend la couleur de sa carte a l'instant ou elle
+   * l'adopte — c'est-a-dire au bord de l'ecran, quand personne ne la
+   * regarde.
+   *
+   * Le fond entier prenait la couleur du visuel du centre : le
+   * changement sautait aux yeux, et il coutait un repeint plein ecran a
+   * chaque carte. La lumiere vient maintenant des travaux eux-memes.
+   */
+  function eclaire(visibles) {
+    for (const h of halos) {
+      if (h.carte && !visibles.includes(h.carte)) { h.carte = null; h.el.removeAttribute('data-vive'); }
+    }
+    for (const c of visibles) {
+      if (halos.some((h) => h.carte === c)) continue;
+      const libre = halos.find((h) => !h.carte);
+      if (!libre) break;
+      libre.carte = c;
+      libre.el.style.setProperty('--c', c.lumiere);
+      libre.el.setAttribute('data-vive', '');
+    }
+    for (const h of halos) {
+      if (!h.carte) continue;
+      const c = h.carte;
+      const k = (c.largeurEcran * 2.1) / halo0;
+      h.el.style.transform = `translate3d(${c.sx.toFixed(1)}px, ${g.cy.toFixed(1)}px, 0) scale(${k.toFixed(3)})`;
+    }
   }
+
+  /** Le sol garde sa couleur : c'est la lumiere des travaux qui change. */
+  function habille() {}
 
   /**
    * Le nom roule : les lettres en place sortent par le haut, les
@@ -385,23 +428,17 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     for (const el of textes) el.style.opacity = lu < 1 ? lu.toFixed(3) : '';
 
     /* Le ruban ----------------------------------------------------- */
+    // Rien ne sert de replacer seize cartes si ni le defilement ni la
+    // main n'ont bouge : la scene est alors immobile, et la boucle ne
+    // fait plus que respirer la matiere du menu.
     const s = depart + voyage * clamp(y / plage, 0, 1);
-    fond.style.transform = `translate3d(${(-0.14 * W * (voyage ? (s - depart) / voyage : 0)).toFixed(1)}px, 0, 0)`;
+    if (sRendu !== null && Math.abs(s - sRendu) < 0.02) { remueMatiere(dt); return; }
+    sRendu = s;
 
-    // Le defilement pousse l'eau : quand le ruban file, un courant le suit.
-    // Un saut de defilement (une ancre, un clavier) n'est pas un courant.
-    const ds = sAvant === null ? 0 : s - sAvant;
-    const brut = !dt || Math.abs(ds) > g.W ? 0 : ds / dt;
-    vitesse += (brut - vitesse) * ease(dt || 0.016, 0.12);
-    sAvant = s;
-    if (eau) {
-      eau.pousseCourant(clamp(vitesse * 0.55, -1600, 1600));
-      eau.pas(dt || 0.016);
-    }
-
-    const P = g.P, lift = g.hc * 0.05;
+    const P = g.P;
     const mire = W * 0.42;
     let vise = null, ecart = Infinity;
+    const visibles = [];
     for (const c of cartes) {
       // La carte est un panneau plat dont les DEUX bords touchent la
       // courbe — pas un panneau centre dessus. Centre sur l'arc, une
@@ -416,46 +453,47 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
       const xl = W / 2 + pa.x * P / (P - pa.z);
       const xr = pb.z < P * 0.94 ? W / 2 + pb.x * P / (P - pb.z) : Infinity;
       const vu = pb.z < P * 0.94 && xl < W + 40 && xr > -40;
-      if (vu !== c.vu) { c.el.style.visibility = vu ? 'visible' : 'hidden'; c.vu = vu; }
-      c.sur += (c.vise - c.sur) * ease(dt || 0.016, 0.16);
+      if (vu !== c.vu) {
+        c.el.style.visibility = vu ? 'visible' : 'hidden';
+        // Hors d'ecran, une carte ne merite pas sa propre couche.
+        c.el.style.willChange = vu ? 'transform' : 'auto';
+        c.vu = vu;
+      }
       if (!vu) continue;
-      // La ou la carte se trouve a l'ecran : l'eau y a une pente, et la
-      // carte s'y laisse porter.
+      // La ou la carte se trouve a l'ecran : c'est ce qui designe celle
+      // dont on parle en bas.
       const e = P / (P - cz);
       c.sx = W / 2 + cx * e;
-      c.sy = g.cy;
-      let dx = 0, dy = 0;
-      if (eau) {
-        eau.pente(c.sx, c.sy, glisse);
-        dx = clamp(glisse.x, -40, 40) * 0.5;
-        dy = clamp(glisse.y, -40, 40) * 0.5;
-      }
+      c.largeurEcran = Math.abs(xr === Infinity ? c.w * e : xr - xl);
+      visibles.push(c);
       if (c.sx > 0 && c.sx < W) {
         const d = Math.abs(c.sx - mire);
         if (d < ecart) { ecart = d; vise = c; }
       }
-      // La carte visee avance vers la camera, les autres reculent d'un cran.
-      const avance = c.sur * P * 0.055 - (survol && c !== survol ? P * 0.012 : 0);
-      const yy = -lift * smooth(0, 1, pa.k) - c.sur * c.h * 0.03;
+      // Aucun decalage vertical : deux cartes voisines partagent leurs
+      // coins sur la courbe, et le haut comme le bas du ruban forment
+      // une ligne continue. Un decalage calcule par carte la cassait en
+      // escalier.
       c.el.style.transform =
-        `translate3d(${(cx - c.w / 2 + dx).toFixed(2)}px, ${(yy - c.h / 2 + dy).toFixed(2)}px, ${(cz + avance).toFixed(2)}px) rotateY(${(-t + dx * 0.0016).toFixed(4)}rad)`;
+        `translate3d(${(cx - c.w / 2).toFixed(2)}px, ${(-c.h / 2).toFixed(2)}px, ${cz.toFixed(2)}px) rotateY(${(-t).toFixed(4)}rad)`;
     }
-    regarde(survol || vise);
+    regarde(vise);
+    eclaire(visibles);
     remueMatiere(dt);
   }
 
-  /* ── Le menu, porte par la matiere ────────────────────────────
-   * La barre s'efface des qu'on est dedans : c'est la matiere qui tient
-   * les options, et elle se comporte comme celle du titre. Le script la
-   * change en bouton ; sans lui, la barre reste et la marque n'est qu'un
-   * dessin.                                                          */
+  /* ── Le menu : la matiere avale l'ecran ───────────────────────
+   * La barre s'efface des qu'on est dedans. Au clic, la capsule grandit
+   * jusqu'a couvrir l'ecran — le meme geste que la plongee du hero — et
+   * les options se posent dessus. Le script change la marque en bouton ;
+   * sans lui, la barre reste et la marque n'est qu'un dessin.        */
   const OPTIONS = [
-    { texte: 'kspynel.', href: '#hero' },
+    { texte: 'Accueil', href: '#hero' },
     { texte: 'Réalisations', href: '#realisations' },
     { texte: 'Démarrer un projet', href: 'mailto:kspynel@gmail.com' },
     { theme: true },
   ];
-  let menu = null, bouton = null, liste = null, matiere = null, themeBtn = null;
+  let menu = null, bouton = null, liste = null, nappe = null, matiere = null, themeBtn = null;
   let cageW = 0, cageH = 0;
 
   function nommeTheme() {
@@ -476,6 +514,10 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     bouton.setAttribute('aria-controls', 'ruban-menu');
     bouton.setAttribute('aria-label', 'Ouvrir le menu');
     bouton.append(goo);
+    // La nappe est la matiere elle-meme, agrandie : elle part de la
+    // capsule et la depasse jusqu'a prendre tout l'ecran.
+    nappe = document.createElement('div');
+    nappe.className = 'ruban__nappe';
     liste = document.createElement('ul');
     liste.className = 'ruban__liste';
     liste.id = 'ruban-menu';
@@ -500,28 +542,60 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     });
     nommeTheme();
     marque.replaceWith(menu);
-    menu.append(bouton, liste);
+    // La liste est soeur de la nappe, jamais son enfant : dedans, elle
+    // serait agrandie avec elle.
+    menu.append(nappe, liste, bouton);
     bouton.addEventListener('click', () => ouvre(!ouvert));
+  }
+
+  /**
+   * De combien la capsule doit grandir pour avaler l'ecran : le coin le
+   * plus lointain doit rester dans la forme.
+   */
+  function ampleur() {
+    const r = bouton.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const dx = Math.max(cx, innerWidth - cx), dy = Math.max(cy, innerHeight - cy);
+    return Math.max(2, 2.3 * Math.max(dx / r.width, dy / r.height) + 1.6);
   }
 
   function ouvre(v) {
     if (!menu || v === ouvert) return;
     ouvert = v;
+    if (v) menu.style.setProperty('--ampleur', ampleur().toFixed(2));
     menu.toggleAttribute('data-ouvert', v);
+    html.toggleAttribute('data-menu-ouvert', v);
     bouton.setAttribute('aria-expanded', String(v));
     bouton.setAttribute('aria-label', v ? 'Fermer le menu' : 'Ouvrir le menu');
-    if (v) plusTard(() => liste.querySelector('a, button')?.focus(), 280);
+    // Sans `preventScroll`, donner le focus fait remonter la page :
+    // le navigateur veut amener l'option a l'ecran, et le ruban est loin.
+    if (v) plusTard(() => liste.querySelector('a, button')?.focus({ preventScroll: true }), 420);
     demande();
   }
 
   const auClavier = (e) => { if (e.key === 'Escape' && ouvert) { ouvre(false); bouton.focus(); } };
-  const auClicDehors = (e) => { if (ouvert && menu && !menu.contains(e.target)) ouvre(false); };
+  // La nappe couvre tout : le clic « dehors », c'est le clic sur elle.
+  const auClicDehors = (e) => {
+    if (!ouvert || !menu) return;
+    if (e.target === nappe) ouvre(false);
+  };
 
-  /** La matiere du menu, une image de plus. */
+  /**
+   * La matiere du menu. Elle vit en permanence, mais elle n'a pas besoin
+   * de soixante images par seconde pour deriver : loin de la main, on la
+   * remue trois fois moins souvent. Son filtre de fusion est ce qu'il y
+   * a de plus cher a redessiner dans la section.
+   */
+  let matiereT = 0;
   function remueMatiere(dt) {
     if (!matiere || !bouton) return;
     const r = bouton.getBoundingClientRect();
     if (!r.width) return;
+    const pres = ouvert || (mx > r.left - 240 && mx < r.right + 240 && my > r.top - 200 && my < r.bottom + 200);
+    matiereT += dt || 0.016;
+    if (!pres && matiereT < 0.055) return;
+    const pas = matiereT; matiereT = 0;
+    dt = pas;
     if (Math.abs(r.width - cageW) > 0.5 || Math.abs(r.height - cageH) > 0.5) {
       cageW = r.width; cageH = r.height;
       matiere.cage(cageW, cageH);
@@ -539,25 +613,23 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     ys += (cible - ys) * ease(dt, RETARD);
     if (Math.abs(cible - ys) < 0.25) ys = cible;
     dessine(ys, dt);
-    // L'eau continue de vivre apres le defilement : la boucle ne s'arrete
-    // que si la scene est hors d'ecran, ou si plus rien ne bouge.
-    const bouge = ys !== cible || (eau && eau.vivante()) || html.dataset.plongee === 'dedans' || html.dataset.plongee === 'bord';
+    // La boucle ne tourne que pour quelque chose : le defilement qui se
+    // pose, ou la matiere du menu qui respire.
+    const bouge = ys !== cible || html.dataset.plongee === 'dedans' || html.dataset.plongee === 'bord';
     if (bouge && !document.hidden) raf = requestAnimationFrame(boucle);
     else avant = 0;
   }
   const demande = () => { if (!raf && actif) raf = requestAnimationFrame(boucle); };
 
-  // La main dans l'eau : le sillage est proportionnel a sa vitesse, et
-  // une main posee sans bouger ne fait pas de vagues.
+  // Ou est la main, et a quelle vitesse : la matiere du menu s'en sert
+  // pour venir voir ou pour fuir, comme celle du titre.
   let mx = 0, my = 0, mt = 0, vMain = 0;
   const auPointeur = (e) => {
-    if (!eau || !actif || html.dataset.plongee === 'dehors' || html.dataset.plongee === undefined) return;
+    if (!actif) return;
     const now = performance.now();
     const dt = mt ? Math.min(0.1, (now - mt) / 1000) : 0.016;
-    const v = Math.hypot(e.clientX - mx, e.clientY - my) / dt;
-    vMain += (v - vMain) * 0.4;
+    vMain += (Math.hypot(e.clientX - mx, e.clientY - my) / dt - vMain) * 0.4;
     mx = e.clientX; my = e.clientY; mt = now;
-    if (v > 40) eau.pousse(e.clientX, e.clientY, Math.min(26, 3 + v * 0.012));
     demande();
   };
 
@@ -571,7 +643,6 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     if (actif || env.reduced || !pill || !scene) return;
     actif = true;
     root.dataset.scene = '';
-    if (eau) root.dataset.eau = '';
     html.dataset.ruban = '';
     mesure();
     ys = scrollY - origine;
@@ -583,19 +654,6 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     document.addEventListener('keydown', auClavier);
     document.addEventListener('pointerdown', auClicDehors);
     construitMenu();
-    for (const c of cartes) {
-      c.el.addEventListener('pointerenter', (e) => {
-        if (e.pointerType === 'touch') return;
-        survol = c; c.vise = 1;
-        eau?.pousse(e.clientX, e.clientY, 9);
-        demande();
-      });
-      c.el.addEventListener('pointerleave', () => {
-        if (survol === c) survol = null;
-        c.vise = 0;
-        demande();
-      });
-    }
   }
 
   function arrete() {
@@ -610,10 +668,12 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     document.removeEventListener('pointerdown', auClicDehors);
     for (const t of minuteurs) clearTimeout(t);
     minuteurs.clear();
-    if (menu) { menu.replaceWith(marque); marque.append(goo); menu = null; bouton = null; liste = null; matiere = null; themeBtn = null; ouvert = false; }
+    if (menu) {
+      menu.replaceWith(marque); marque.append(goo);
+      menu = null; bouton = null; liste = null; nappe = null; matiere = null; themeBtn = null; ouvert = false;
+      html.removeAttribute('data-menu-ouvert');
+    }
     delete root.dataset.scene;
-    delete root.dataset.eau;
-    eau?.calme();
     delete html.dataset.ruban;
     delete html.dataset.plongee;
     html.style.removeProperty('--plongee');
@@ -623,7 +683,13 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     vue.removeAttribute('data-fixe');
     vue.removeAttribute('data-ferme');
     vue.removeAttribute('data-remplit');
-    for (const c of cartes) { c.el.style.removeProperty('transform'); c.el.style.removeProperty('visibility'); c.vu = false; }
+    for (const c of cartes) {
+      c.el.style.removeProperty('transform');
+      c.el.style.removeProperty('visibility');
+      c.el.style.removeProperty('will-change');
+      c.vu = false;
+    }
+    sRendu = null;
     piste.style.removeProperty('--hc');
     piste.style.removeProperty('--ruban-p');
     piste.style.removeProperty('--ruban-cy');

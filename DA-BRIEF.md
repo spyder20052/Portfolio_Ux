@@ -159,20 +159,21 @@ d'ecran, le temps d'etre avale. Trois temps, tous lies au defilement :
 3. **la capsule prend de l'avance** et couvre l'ecran pendant que le hero
    s'efface. Sa paroi se voit un instant de l'interieur, un lisere chaud.
 
-**Le monde est sous l'eau.** Une nappe calculee (`js/lib/eau.js`) sert trois
-choses a la fois : elle porte les couleurs du fond, qui ondulent avec la
-houle ; elle projette des caustiques par-dessus le travail ; et sa pente fait
-deriver les cartes, qui flottent au lieu d'etre posees. La souris y laisse un
-sillage proportionnel a sa vitesse, le defilement y pousse un courant, et tout
-se calme en quelques secondes. La grille est grossiere (une cellule pour
-dix-huit pixels), dessinee en tout petit puis agrandie et floutee : c'est ce
-flou qui fait l'eau, et c'est ce qui tient soixante images par seconde.
+**Le monde.** Un mur clair et graine — le modele donne par Spynel — sur lequel
+**chaque travail pose sa lumiere**. Trois lumieres vivent dans le fond et se
+passent les cartes a mesure que le ruban defile : chacune prend la teinte la
+plus coloree de son visuel, eclaircie vers la lumiere du lieu, et la suit.
+Les teintes sont extraites une fois pour toutes
+(`design-demos/palette-cartes.py`, attribut `data-teintes`).
 
-**Le fond prend les couleurs du travail.** Trois teintes par visuel, extraites
-une fois pour toutes (`design-demos/palette-cartes.py`, attribut
-`data-teintes`), delayees vers le sol de l'eau pour que le monde reste clair
-et le texte lisible. Le jour, une eau claire et grainee (le modele donne par
-Spynel) ; la nuit, la meme eau, profonde.
+Deux choses ont ete essayees ici et retirees le 23/09/2026, parce qu'elles
+rendaient la section poussive : **une nappe d'eau calculee** (sillage de la
+souris, courant au defilement, caustiques) et **un fond entier qui prenait la
+couleur du visuel du centre**. Un halo pose dans chaque carte a ete retire
+pour la meme raison : la carte change de taille en permanence, son degrade
+etait donc redessine a chaque image. Le ruban tient aujourd'hui soixante
+images par seconde avec un processeur ralenti six fois, sans une seule image
+perdue.
 
 **Le ruban.** Seize travaux reels, **tous a la meme hauteur**, chacun a son
 format — rien n'est rogne. Vu de dessus, le ruban est plat et loin a gauche,
@@ -183,6 +184,10 @@ tourne, puis file en diagonale vers la camera a droite :
                        ╲
                         ▓   ← la camera
 
+Toutes les cartes ont **exactement la meme hauteur** et leur centre est sur la
+meme ligne : le haut et le bas du ruban dessinent deux courbes continues. Un
+decalage vertical calcule par carte les cassait en escalier, il a ete retire.
+
 Chaque carte est un panneau plat dont **les deux bords touchent la courbe** —
 centree dessus, une carte large enfoncait ses bords derriere et ouvrait un
 trou entre elle et sa voisine. Les ecarts sont donc reguliers. Les valeurs du
@@ -192,20 +197,24 @@ quarts, pres de 2 fois au bord droit ; cap final 58°, camera a 0,96 largeur.
 Le defilement fait glisser le ruban vers la gauche, en continu depuis le haut
 de la page ; on le suit avec 75 ms de retard. Tout se rejoue a l'envers.
 
-**Au survol**, la carte visee avance vers la camera, les autres reculent d'un
-cran, un reflet la balaye et c'est elle qu'on nomme en bas.
+**Aucun effet au survol** : il a ete essaye (la carte avancait, un reflet la
+balayait) et retire — il se mariait mal avec la lecture du ruban.
 
 **Ce qu'on regarde est nomme en bas a gauche** : le compteur, le nom du
 travail en tres grand — il roule lettre a lettre quand la carte change — et sa
 nature. Les legendes des cartes s'effacent dans la scene : l'information vit
 en bas. En haut a gauche, « Realisations », la phrase et les annees.
 
-**La matiere porte le menu.** Plus de barre des qu'on est dedans : la capsule
-en bas a gauche tient la marque, les liens et le theme. Elle se comporte comme
-celle du titre (`js/lib/matiere.js`) — elle derive, cogne ses parois, vient
-voir une main lente et fuit une main brusque. Au clic elle s'allonge et libere
-les options ; fermee, elle ne prend aucune place et reste hors d'atteinte du
-clavier.
+**La matiere porte le menu, et elle avale l'ecran.** Plus de barre des qu'on
+est dedans. Au clic sur la capsule, la matiere grandit jusqu'a couvrir tout
+l'ecran — le meme geste que la plongee — et les quatre options se posent
+dessus en tres grand. On referme d'un clic sur la matiere, par le bouton, ou
+par Echap ; le ruban revient exactement ou il etait. La capsule se comporte
+comme celle du titre (`js/lib/matiere.js`) : elle derive, cogne ses parois,
+vient voir une main lente et fuit une main brusque. Loin de la main, elle est
+remuee trois fois moins souvent — son filtre de fusion est ce qu'il y a de
+plus cher a redessiner. Fermee, la liste ne prend aucune place et reste hors
+d'atteinte du clavier.
 
 En portrait, le texte du bas prend toute la largeur : le ruban mesure la bande
 libre et s'y loge, legendes comprises, au plus fort de son grossissement. Sur
