@@ -161,8 +161,10 @@ d'ecran, le temps d'etre avale. Trois temps, tous lies au defilement :
 
 **Le monde.** La recette du modele donne par Spynel : un sol clair, de grandes
 taches franches, un lavis neutre au centre pour garder la lecture, et du grain
-par-dessus tout — images comprises, c'est lui qui fait tenir le travail et le
-mur dans une seule image.
+**sur le mur seulement** : pose sur les images, il les mouchetait et
+salissait le travail. Il est discret — on le voit de pres, il ne se remarque
+pas au premier coup d'oeil (34 % le jour, 26 % la nuit) ; c'est le reglage
+choisi par Spynel.
 
 Les taches ne sont pas posees au hasard : **trois lumieres suivent les travaux
 visibles** et prennent la teinte la plus coloree de chacun, eclaircie vers la
@@ -172,10 +174,10 @@ sont extraites une fois pour toutes (`design-demos/palette-cartes.py`,
 attribut `data-teintes`).
 
 Le grain ne se fond pas avec ce qu'il y a dessous : c'est une texture a trous
-(mouchetures noires et blanches, reste transparent). Une fusion
+(mouchetures claires et sombres, reste transparent). Une fusion
 (`mix-blend-mode`) au-dessus d'une scene qui bouge oblige le navigateur a
 recomposer l'ecran entier a chaque image — mesure a l'appui : cent neuf images
-perdues sur trois cents, contre deux sans elle.
+perdues sur trois cents, contre une sans elle.
 
 Trois choses ont ete essayees ici et retirees le 23/09/2026, parce qu'elles
 rendaient la section poussive ou parce qu'elles nuisaient a la lecture : **une
