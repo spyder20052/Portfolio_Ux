@@ -181,25 +181,24 @@ changement sautait aux yeux), un halo pose dans chaque carte (redessine a
 chaque image), et des formes de matiere floutees derivant dans le mur (« je
 n'aime pas »).
 
-**Le ruban fait une crete.** Le travail vient de loin a droite en tournant, se
-presente **de face et au plus pres** au point de mire, puis repart en tournant
-de l'autre cote et s'eloigne :
+**Le ruban est plat a gauche et tourne vers la camera a droite.** Le travail
+entre par le bord droit, au plus pres et au plus incline, puis se redresse en
+glissant vers la gauche, s'aplatit et s'eloigne :
 
-                      ▲ la crete, de face
-          ╲___________/‾‾‾‾‾‾‾‾‾╲___________╱      vu de dessus
-                      ▓  ← la camera
+          ___________________
+                             ╲
+                              ╲     vu de dessus
+                    ▓  ← la camera
 
-Il est donc a son plus grand a l'instant ou il est le plus lisible. Avant,
-c'etait l'inverse — mesure a l'appui : la plus grande carte (574 px) etait
-celle du bord droit, la plus inclinee et la plus coupee, et la carte de face
-etait la plus petite (297 px). Aujourd'hui une affiche de face fait 465 px et
-le travail occupe **49 % de l'ecran au lieu de 40 %**.
+Une crete a ete construite et refusee : le ruban venait de loin en tournant,
+se presentait **de face et au plus pres** au point de mire, puis repartait
+— le travail etait alors a son plus grand quand il etait le plus lisible
+(465 px de face au lieu de 297). « Non, remets l'ancien modele de defilement
+des images. » C'est donc le virage qui reste, et la carte est a son plus grand
+a l'instant ou elle entre par la droite.
 
-La hauteur des cartes n'est plus une valeur choisie : elle se deduit de la
-bande libre entre l'en-tete et le texte du bas, mesuree, au plus fort du
-grossissement. Et chaque travail **pose une ombre** sur le mur, avec un
-lisere : sans elles, c'est une image collee sur une couleur ; avec, c'est un
-objet accroche.
+Chaque travail **pose une ombre** sur le mur, avec un lisere : sans elle,
+c'est une image collee sur une couleur ; avec, c'est un objet accroche.
 
 Un rythme a ete essaye (le ruban ralentissait presque a l'arret sur trois
 travaux marques) puis retire : « remets l'animation au scroll comme c'etait ».
