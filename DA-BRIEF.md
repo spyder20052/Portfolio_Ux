@@ -162,9 +162,11 @@ d'ecran, le temps d'etre avale. Trois temps, tous lies au defilement :
    La matiere ne devient jamais translucide : a moitie transparente au-dessus
    du mur clair, elle donnait une bouillie.
 
-**Le mur est le travail.** Le visuel qui passe au centre remplit tout le mur,
-enorme et flou : la couleur de la piece n'est plus une interpretation, c'est
-l'oeuvre elle-meme. On ne floute pas une grande image — on agrandit une
+**Le mur est le travail.** La couleur du travail qui passe au centre tient
+**toute la section** — un lavis plein de sa teinte la plus coloree — et son
+visuel, enorme et flou, passe par-dessus pour donner la vie et la matiere.
+L'image seule ne suffisait pas : elle laissait du gris la ou le visuel est
+pale, et la couleur ne tenait que la moitie de l'ecran. On ne floute pas une grande image — on agrandit une
 minuscule (48 px de large, moins d'un kilooctet chacune :
 `design-demos/mur-cartes.py`, attribut `data-mur`), et l'agrandissement fait
 le flou. Deux calques se relaient en fondu, et le mur derive a contresens du

@@ -164,7 +164,21 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     detail: el.querySelector('figcaption span')?.textContent || '',
     c: 0, w: 0, h: 0, vu: false, sx: 0, largeurEcran: 0,
   }));
+  /** De ses trois teintes, celle qui a le plus de couleur : c'est elle
+      qu'on retient d'une affiche vue de loin, pas la plus sombre. */
+  const plusColoree = (cols) => {
+    let best = cols[0], score = -1;
+    for (const c of cols) {
+      const r = parseInt(c.slice(1, 3), 16) / 255, g2 = parseInt(c.slice(3, 5), 16) / 255, b = parseInt(c.slice(5, 7), 16) / 255;
+      const max = Math.max(r, g2, b), min = Math.min(r, g2, b), l = (max + min) / 2;
+      const sat = max === min ? 0 : (max - min) / (1 - Math.abs(2 * l - 1));
+      const note = sat * (1 - Math.abs(l - 0.55) * 1.2);
+      if (note > score) { score = note; best = c; }
+    }
+    return best;
+  };
   for (const c of cartes) {
+    c.lumiere = c.teintes.length ? plusColoree(c.teintes) : '#BFC3C7';
     c.mur = c.el.dataset.mur || '';
     // Le mur est charge d'avance : il ne doit jamais arriver apres la
     // carte qu'il accompagne. Seize vignettes pesent sept kilooctets.
@@ -262,8 +276,10 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
   function habilleLeMur(c) {
     if (!murs.length || !c?.mur) return;
     const entrant = murs[1 - murActif], sortant = murs[murActif];
-    if (entrant.getAttribute('src') === c.mur) return;
-    entrant.src = c.mur;
+    const img = entrant.querySelector('img');
+    if (img.getAttribute('src') === c.mur) return;
+    img.src = c.mur;
+    entrant.style.setProperty('--teinte', c.lumiere);
     entrant.setAttribute('data-vif', '');
     sortant.removeAttribute('data-vif');
     murActif = 1 - murActif;
