@@ -10,25 +10,27 @@
  * s'installe que si le script la demande (`data-scene`).
  * ══════════════════════════════════════════════════════════════════ */
 
-/* Le sol et l'encre du monde interieur. Il est sombre dans les deux
-   themes, teinte par la matiere : brun brule le jour, indigo la nuit.
-   Les jetons vivent a la racine parce que la barre les emprunte quand
-   on est dedans. */
+/* Le sol et l'encre du monde. On est sous l'eau : le jour, une eau
+   claire et grainee ; la nuit, la meme eau, profonde. Les couleurs qui
+   la traversent, elles, viennent du visuel qui passe au centre. */
 :root {
-  --ruban-sol:   #0D0806;
-  --ruban-encre: #F4EEE7;   /* 17.6 sur le sol */
-  --ruban-doux:  #B3A89E;   /* 8.4, texte secondaire */
+  --ruban-sol:   #E3E2DF;
+  --ruban-encre: #14151A;   /* 14.8 sur le sol */
+  --ruban-doux:  #56585F;   /* 6.4, texte secondaire */
+  --ruban-nuit:  0;
 }
 :root[data-theme="dark"] {
-  --ruban-sol:   #07061A;
-  --ruban-encre: #EEEEF8;
-  --ruban-doux:  #A4A4C0;
+  --ruban-sol:   #0A0C12;
+  --ruban-encre: #EDEEF2;
+  --ruban-doux:  #979BA6;
+  --ruban-nuit:  1;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --ruban-sol:   #07061A;
-    --ruban-encre: #EEEEF8;
-    --ruban-doux:  #A4A4C0;
+    --ruban-sol:   #0A0C12;
+    --ruban-encre: #EDEEF2;
+    --ruban-doux:  #979BA6;
+    --ruban-nuit:  1;
   }
 }
 
@@ -113,24 +115,20 @@
   color: var(--ruban-doux);
 }
 
-/* La marque : la forme dans sa cage, comme dans le titre et dans la
-   barre. On est a l'interieur de ce qu'elle contient. */
+/* La marque : la forme dans sa cage, comme dans le titre. Dans la
+   scene, elle devient le menu — et la barre disparait. */
 .ruban__marque {
   position: relative;
   display: block;
-  width: clamp(2.6rem, 2rem + 1.6vw, 3.7rem);
-  aspect-ratio: 1.9;
-  margin-top: 0.3em;
+  width: clamp(4.4rem, 3rem + 4vw, 8rem);
+  aspect-ratio: 1.95;
   border-radius: var(--r-full);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ruban-encre) 30%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ruban-encre) 26%, transparent);
+  overflow: hidden;
+  transition: width 0.62s var(--e-out), box-shadow var(--t-base) var(--e-out);
 }
-.ruban__marque i {
-  position: absolute;
-  inset: 22% 30%;
-  border-radius: 58% 42% 47% 53% / 46% 55% 45% 54%;
-  background: radial-gradient(60% 120% at 40% 25%, var(--forme-1), var(--forme-2));
-  animation: nav-vit 4.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-}
+.ruban__goo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ruban__vu { display: none; }
 
 @media (min-width: 900px) {
   .ruban__pied { grid-template-columns: auto auto minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 5rem); }
@@ -190,6 +188,43 @@ html[data-plongee="dedans"] .hero__stage { visibility: hidden; }
   transform-origin: 50% 50%;
 }
 
+/* ── L'eau ────────────────────────────────────────────────────────
+ * Deux nappes calculees : la couleur sous les cartes, la lumiere par
+ * dessus. Elles sont dessinees en tres petit et agrandies — ce flou
+ * est ce qui fait l'eau. Voir js/lib/eau.js.                        */
+.ruban[data-scene] :is(.ruban__eau, .ruban__lumiere) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  /* La nappe est calculee en tres petit : ce flou efface la grille et
+     ne coute rien, c'est le composeur qui le fait. */
+  filter: blur(13px);
+  transform: scale(1.07);   /* le flou mange les bords : on deborde */
+}
+.ruban[data-scene] .ruban__lumiere { filter: blur(6px); }
+.ruban[data-scene] .ruban__lumiere {
+  z-index: 1;
+  mix-blend-mode: overlay;
+  opacity: 0.6;
+  pointer-events: none;
+}
+/* Le grain de surface, pose sur tout : il lie les images a l'eau. */
+.ruban[data-scene] .ruban__grain {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.2;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.55'/></svg>");
+  background-size: 220px 220px;
+}
+/* Quand l'eau coule, les taches fixes n'ont plus lieu d'etre. */
+.ruban[data-eau] .ruban__fond { display: none; }
+.ruban:not([data-eau]) :is(.ruban__eau, .ruban__lumiere, .ruban__grain) { display: none; }
+
 /* Les reflets : la lumiere de la matiere, vue de l'interieur. */
 .ruban[data-scene] .ruban__fond {
   position: absolute;
@@ -241,6 +276,173 @@ html[data-plongee="dedans"] .hero__stage { visibility: hidden; }
   bottom: max(1.6rem, 6svh);
 }
 
+/* ── Ce qu'on regarde, nomme ──────────────────────────────────────
+ * Le nom du travail vise roule lettre a lettre quand la carte change.
+ * Les legendes des cartes s'effacent : l'information vit en bas.     */
+.ruban[data-scene] .carte figcaption { display: none; }
+.ruban[data-scene] .ruban__texte { display: none; }
+.ruban[data-scene] .ruban__vu { display: block; min-width: 0; }
+
+.ruban[data-scene] .ruban__tete { max-width: min(26rem, 42vw); }
+.ruban[data-scene] .ruban__nom { font-size: clamp(2.2rem, 1.3rem + 3vw, 4rem); }
+.ruban[data-scene] .ruban__titre {
+  margin-top: 0.55em;
+  font-size: var(--step-0);
+  font-weight: var(--w-body);
+  letter-spacing: 0;
+  line-height: 1.35;
+  color: var(--ruban-doux);
+}
+.ruban[data-scene] .ruban__date { margin-top: 0.3em; font-size: var(--step--1); }
+
+.ruban[data-scene] .ruban__pied {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(1rem, 2.6vw, 2.4rem);
+}
+.ruban[data-scene] .ruban__menu { flex: none; margin-bottom: 0.4rem; }
+.ruban[data-scene] .ruban__compte {
+  font-size: var(--step--1);
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ruban-doux);
+}
+.ruban[data-scene] .ruban__compte b { color: var(--ruban-encre); font-weight: var(--w-strong); }
+.ruban[data-scene] .ruban__projet {
+  position: relative;
+  min-height: 1.04em;
+  font-family: var(--font-display);
+  font-weight: var(--w-display);
+  font-size: clamp(2.4rem, 1rem + 5.2vw, 6.2rem);
+  line-height: 1;
+  letter-spacing: -0.022em;
+}
+.ruban[data-scene] .ruban__detail {
+  margin-top: 0.4em;
+  font-size: var(--step--1);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ruban-doux);
+}
+
+/* Le nom roule : les lettres en place sortent par le haut, les suivantes
+   arrivent par le bas, chacune un souffle apres sa voisine. */
+.roule { position: absolute; inset: 0; display: flex; white-space: pre; }
+.roule__l {
+  display: inline-block;
+  transform: translateY(0.62em) rotate(5deg);
+  opacity: 0;
+  transition: transform 0.62s var(--e-out), opacity 0.4s linear;
+  transition-delay: calc(var(--i, 0) * 24ms);
+}
+.roule[data-dedans] .roule__l { transform: none; opacity: 1; }
+.roule[data-dehors] .roule__l {
+  transform: translateY(-0.6em) rotate(-4deg);
+  opacity: 0;
+  transition-duration: 0.42s;
+}
+
+/* ── Le survol ────────────────────────────────────────────────────
+ * La carte visee avance vers la camera, un reflet la balaye, et c'est
+ * elle qu'on nomme en bas.                                          */
+.ruban[data-scene] .carte { pointer-events: auto; }
+.ruban[data-scene] .carte figure { position: relative; }
+.ruban[data-scene] .carte figure::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  pointer-events: none;
+  background: linear-gradient(104deg, transparent 40%, rgba(255, 255, 255, 0.38) 50%, transparent 60%);
+  background-size: 300% 100%;
+  background-position: 130% 0;
+  opacity: 0;
+}
+.ruban[data-scene] .carte:hover figure::after {
+  opacity: 1;
+  animation: ruban-reflet 1.05s var(--e-out);
+}
+@keyframes ruban-reflet {
+  from { background-position: 130% 0; }
+  to   { background-position: -70% 0; }
+}
+
+/* ── Le menu ──────────────────────────────────────────────────────
+ * La matiere s'allonge et libere les options : plus de barre des qu'on
+ * est dedans.                                                       */
+.ruban__menu {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  transition: gap 0.5s var(--e-out);
+}
+.ruban__menu[data-ouvert] { gap: clamp(0.8rem, 1.8vw, 1.6rem); }
+.ruban[data-scene] .ruban__marque {
+  pointer-events: auto;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  flex: none;
+}
+.ruban[data-scene] .ruban__marque:focus-visible { outline: 2px solid var(--ruban-encre); outline-offset: 4px; }
+.ruban__menu[data-ouvert] .ruban__marque { width: clamp(6.6rem, 4.6rem + 6vw, 11rem); }
+.ruban__liste {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.7rem, 1.6vw, 1.5rem);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+  /* Fermee, elle ne prend aucune place : sinon elle pousse le nom du
+     travail au milieu de l'ecran alors qu'elle est invisible. */
+  max-width: 0;
+  overflow: clip;
+  overflow-clip-margin: 8px;
+  white-space: nowrap;
+  /* Fermee, elle est hors d'atteinte : un lien invisible qui prend le
+     focus est un piege au clavier. */
+  visibility: hidden;
+  transition: max-width 0.62s var(--e-out), visibility 0s linear 0.62s;
+}
+.ruban__liste li {
+  opacity: 0;
+  transform: translateX(-0.7rem);
+  transition: opacity 0.4s var(--e-out), transform 0.5s var(--e-out);
+  transition-delay: calc(var(--i, 0) * 55ms);
+}
+.ruban__menu[data-ouvert] .ruban__liste {
+  pointer-events: auto;
+  max-width: min(46rem, 62vw);
+  visibility: visible;
+  transition: max-width 0.62s var(--e-out), visibility 0s linear 0s;
+}
+.ruban__menu[data-ouvert] .ruban__liste li { opacity: 1; transform: none; }
+.ruban__liste :is(a, button) {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: var(--step--1);
+  font-weight: var(--w-body);
+  letter-spacing: 0.02em;
+  color: var(--ruban-encre);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ruban-encre) 26%, transparent);
+  padding: 0.2rem 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ruban__liste :is(a, button):hover { border-bottom-color: currentColor; }
+
+/* Dedans, la barre n'a plus lieu d'etre : la matiere porte tout. */
+html[data-plongee="dedans"] .nav {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.45s var(--e-out), visibility 0s linear 0.45s;
+}
+
 /* La traversee. La matiere remplit la capsule — meme degrade que dans
    le titre — puis s'eclaircit a mesure qu'on passe au travers. */
 .ruban__voile, .ruban__paroi { display: none; }
@@ -262,13 +464,6 @@ html[data-plongee="dedans"] .hero__stage { visibility: hidden; }
     inset 0 0 0 1.5px color-mix(in srgb, var(--forme-1) 70%, transparent),
     inset 0 0 3.5rem color-mix(in srgb, var(--forme-2) 55%, transparent);
 }
-
-/* Dedans, la barre prend l'encre du monde. */
-html[data-plongee="dedans"] .nav {
-  --fg: var(--ruban-encre);
-  --bg: var(--ruban-sol);
-}
-html[data-plongee="dedans"] .nav__dot { color: var(--forme-1); }
 
 @media (orientation: portrait) {
   .ruban[data-scene] .ruban__pied { grid-template-columns: auto minmax(0, 1fr); row-gap: var(--sp-3); }

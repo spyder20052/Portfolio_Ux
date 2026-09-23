@@ -62,7 +62,7 @@ n'aime pas ». La lanterne reste gardee pour une autre occasion.)
 | 00 | Ouverture | il agit avant de lire | il trace le cercle | **fait** |
 | 01 | Navigation | ne gene jamais | deux marques, l'encre suit le sol | **fait** |
 | 02 | Hero | **premier pic** | la matiere en cage, les chaines autour | **fait** — l'evasion est retiree pour le moment |
-| 03 | Le ruban | l'ampleur du travail, d'un coup | on plonge dans la pastille ; le travail file sur un ruban courbe | **fait** |
+| 03 | Le ruban | l'ampleur du travail, d'un coup | on plonge dans la pastille ; le travail file sur un ruban courbe, sous l'eau | **fait** |
 | 04 | La planche | exploration, recompense variable | la matiere est sa loupe | **retire** — a refaire |
 | 05 | Un projet en entier | **second pic** : la preuve | le projet se reconstruit | **retire** — a refaire |
 | 06 | Toi | le seul moment humain | le portrait | **retire** — a refaire |
@@ -157,41 +157,66 @@ d'ecran, le temps d'etre avale. Trois temps, tous lies au defilement :
    jusqu'a 4,2 fois, les mots s'ecartent en passant, rien n'est mange ; la
    matiere s'eclaircit et la pastille devient une fenetre sur le ruban ;
 3. **la capsule prend de l'avance** et couvre l'ecran pendant que le hero
-   s'efface. Sa paroi se voit un instant de l'interieur, un liseré chaud.
+   s'efface. Sa paroi se voit un instant de l'interieur, un lisere chaud.
 
-Le monde interieur est sombre dans les deux themes, teinte par la matiere :
-brun brule le jour (`#0D0806`), indigo la nuit (`#07061A`). La barre prend son
-encre des qu'on est dedans.
+**Le monde est sous l'eau.** Une nappe calculee (`js/lib/eau.js`) sert trois
+choses a la fois : elle porte les couleurs du fond, qui ondulent avec la
+houle ; elle projette des caustiques par-dessus le travail ; et sa pente fait
+deriver les cartes, qui flottent au lieu d'etre posees. La souris y laisse un
+sillage proportionnel a sa vitesse, le defilement y pousse un courant, et tout
+se calme en quelques secondes. La grille est grossiere (une cellule pour
+dix-huit pixels), dessinee en tout petit puis agrandie et floutee : c'est ce
+flou qui fait l'eau, et c'est ce qui tient soixante images par seconde.
 
-**Le ruban.** Seize travaux reels, chacun a son format — rien n'est rogne.
-Vu de dessus, le ruban est plat et loin a gauche, tourne, puis file en
-diagonale vers la camera a droite :
+**Le fond prend les couleurs du travail.** Trois teintes par visuel, extraites
+une fois pour toutes (`design-demos/palette-cartes.py`, attribut
+`data-teintes`), delayees vers le sol de l'eau pour que le monde reste clair
+et le texte lisible. Le jour, une eau claire et grainee (le modele donne par
+Spynel) ; la nuit, la meme eau, profonde.
+
+**Le ruban.** Seize travaux reels, **tous a la meme hauteur**, chacun a son
+format — rien n'est rogne. Vu de dessus, le ruban est plat et loin a gauche,
+tourne, puis file en diagonale vers la camera a droite :
 
     ─────────────────╮
                       ╲
                        ╲
                         ▓   ← la camera
 
-Chaque carte y est posee en vraie 3D (position, profondeur, rotation) ; la
-perspective dessine seule la courbe du haut et du bas des cartes. Les valeurs
-du paysage sont ajustees sur la reference donnee par Spynel : a hauteur egale
-au depart, une carte fait 1,05 fois sa taille a mi-ecran, 1,5 fois aux trois
+Chaque carte est un panneau plat dont **les deux bords touchent la courbe** —
+centree dessus, une carte large enfoncait ses bords derriere et ouvrait un
+trou entre elle et sa voisine. Les ecarts sont donc reguliers. Les valeurs du
+paysage sont ajustees sur la reference donnee par Spynel : a hauteur egale au
+depart, une carte fait 1,05 fois sa taille a mi-ecran, 1,5 fois aux trois
 quarts, pres de 2 fois au bord droit ; cap final 58°, camera a 0,96 largeur.
 Le defilement fait glisser le ruban vers la gauche, en continu depuis le haut
-de la page ; on le suit avec 75 ms de retard, c'est ce qui donne du poids.
-Tout se rejoue a l'envers en remontant.
+de la page ; on le suit avec 75 ms de retard. Tout se rejoue a l'envers.
 
-Le texte ne bouge pas : « Realisations » et les annees en haut a gauche ; en
-bas la marque (la forme dans sa cage), « Chaque marque, sa propre forme. » et
-la liste des clients. En portrait, le texte du bas prend toute la largeur :
-le ruban mesure la bande libre et s'y loge, legendes comprises, au plus fort
-de son grossissement. Sur un telephone court, la phrase de description est
-retiree de l'ecran (les lecteurs d'ecran la gardent).
+**Au survol**, la carte visee avance vers la camera, les autres reculent d'un
+cran, un reflet la balaye et c'est elle qu'on nomme en bas.
+
+**Ce qu'on regarde est nomme en bas a gauche** : le compteur, le nom du
+travail en tres grand — il roule lettre a lettre quand la carte change — et sa
+nature. Les legendes des cartes s'effacent dans la scene : l'information vit
+en bas. En haut a gauche, « Realisations », la phrase et les annees.
+
+**La matiere porte le menu.** Plus de barre des qu'on est dedans : la capsule
+en bas a gauche tient la marque, les liens et le theme. Elle se comporte comme
+celle du titre (`js/lib/matiere.js`) — elle derive, cogne ses parois, vient
+voir une main lente et fuit une main brusque. Au clic elle s'allonge et libere
+les options ; fermee, elle ne prend aucune place et reste hors d'atteinte du
+clavier.
+
+En portrait, le texte du bas prend toute la largeur : le ruban mesure la bande
+libre et s'y loge, legendes comprises, au plus fort de son grossissement. Sur
+un telephone court, la phrase de description est retiree de l'ecran (les
+lecteurs d'ecran la gardent).
 
 Sans script ou en mouvement reduit : une planche sombre, les memes cartes a
-plat, a leur format. Sonde : `python3 design-demos/verifie-ruban.py [sortie]
-[largeur hauteur] [schema]` — elle teste ce qui est vraiment peint sous
-chaque ligne de texte, pas les boites.
+plat, a leur format, avec leurs legendes, et la barre reste. Sonde :
+`python3 design-demos/verifie-ruban.py [sortie] [largeur hauteur] [schema]` —
+elle teste ce qui est vraiment peint sous chaque ligne de texte, pas les
+boites.
 
 ## 01 — La navigation, sans barre
 
