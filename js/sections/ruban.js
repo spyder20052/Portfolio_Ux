@@ -141,22 +141,8 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
   const vue = root.querySelector('[data-ruban-vue]');
   const monde = root.querySelector('[data-ruban-monde]');
   const fond = root.querySelector('[data-ruban-fond]');
-  const halos = [...root.querySelectorAll('[data-ruban-halos] i')].map((el) => ({ el, carte: null }));
-  const ambiant = root.querySelector('[data-ruban-ambiant]');
-  /** De ses trois teintes, celle qui a le plus de couleur : c'est elle
-      qu'on retient d'une affiche vue de loin, pas la plus sombre. */
-  const plusColoree = (cols) => {
-    let best = cols[0], score = -1;
-    for (const c of cols) {
-      const r = parseInt(c.slice(1, 3), 16) / 255, g2 = parseInt(c.slice(3, 5), 16) / 255, b = parseInt(c.slice(5, 7), 16) / 255;
-      const max = Math.max(r, g2, b), min = Math.min(r, g2, b), l = (max + min) / 2;
-      const sat = max === min ? 0 : (max - min) / (1 - Math.abs(2 * l - 1));
-      const note = sat * (1 - Math.abs(l - 0.55) * 1.2);
-      if (note > score) { score = note; best = c; }
-    }
-    return best;
-  };
-  let halo0 = 1;   // la taille d'une lumiere au repos, mesuree une fois
+  const murs = [...root.querySelectorAll('[data-ruban-mur]')];
+  let murActif = 0;
   const piste = root.querySelector('[data-ruban-piste]');
   const voile = root.querySelector('[data-ruban-voile]');
   const paroi = root.querySelector('[data-ruban-paroi]');
@@ -178,14 +164,18 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     detail: el.querySelector('figcaption span')?.textContent || '',
     c: 0, w: 0, h: 0, vu: false, sx: 0, largeurEcran: 0,
   }));
-  for (const c of cartes) c.lumiere = c.teintes.length ? plusColoree(c.teintes) : '#BFC3C7';
+  for (const c of cartes) {
+    c.mur = c.el.dataset.mur || '';
+    // Le mur est charge d'avance : il ne doit jamais arriver apres la
+    // carte qu'il accompagne. Seize vignettes pesent sept kilooctets.
+    if (c.mur) { const i = new Image(); i.decoding = 'async'; i.src = c.mur; }
+  }
 
   let actif = false;
   let g = null;
   let depart = 0, voyage = 0, plage = 1, plongee = 1, origine = 0;
   let ys = 0, raf = 0, avant = 0, focus = null;
   let sRendu = null;   // la position du ruban reellement dessinee
-  let ouvert = false;
   const minuteurs = new Set();
   const plusTard = (fn, ms) => { const t = setTimeout(() => { minuteurs.delete(t); fn(); }, ms); minuteurs.add(t); return t; };
   let pill0 = null, zoome = false;   // la pastille, hors zoom ; le hero est-il zoome
@@ -231,7 +221,6 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     // les deux : on les pose sur la section, qui les transmet.
     root.style.setProperty('--ruban-p', `${g.P.toFixed(0)}px`);
     root.style.setProperty('--ruban-cy', `${g.cy.toFixed(1)}px`);
-    halo0 = halos[0] ? halos[0].el.getBoundingClientRect().width || 1 : 1;
 
     // Les cartes se suivent, bord a bord, avec un meme ecart.
     let u = 0;
@@ -266,40 +255,22 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
   }
 
   /**
-   * Les lumieres. Chaque travail visible eclaire le mur de sa couleur ;
-   * trois suffisent, elles se passent les cartes a mesure que le ruban
-   * defile. Une lumiere prend la couleur de sa carte a l'instant ou elle
-   * l'adopte — c'est-a-dire au bord de l'ecran, quand personne ne la
-   * regarde.
-   *
-   * Le fond entier prenait la couleur du visuel du centre : le
-   * changement sautait aux yeux, et il coutait un repeint plein ecran a
-   * chaque carte. La lumiere vient maintenant des travaux eux-memes.
+   * Le mur prend le visuel du travail qu'on regarde. Les deux calques se
+   * relaient : celui qui arrive se charge derriere, puis on echange les
+   * opacites — un fondu ne coute rien, un changement d'image redessine.
    */
-  function eclaire(visibles) {
-    for (const h of halos) {
-      if (h.carte && !visibles.includes(h.carte)) { h.carte = null; h.el.removeAttribute('data-vive'); }
-    }
-    for (const c of visibles) {
-      if (halos.some((h) => h.carte === c)) continue;
-      const libre = halos.find((h) => !h.carte);
-      if (!libre) break;
-      libre.carte = c;
-      libre.el.style.setProperty('--c', c.lumiere);
-      libre.el.setAttribute('data-vive', '');
-    }
-    for (const h of halos) {
-      if (!h.carte) continue;
-      const c = h.carte;
-      const k = (c.largeurEcran * 1.5) / halo0;
-      h.el.style.transform = `translate3d(${c.sx.toFixed(1)}px, ${g.cy.toFixed(1)}px, 0) scale(${k.toFixed(3)})`;
-    }
+  function habilleLeMur(c) {
+    if (!murs.length || !c?.mur) return;
+    const entrant = murs[1 - murActif], sortant = murs[murActif];
+    if (entrant.getAttribute('src') === c.mur) return;
+    entrant.src = c.mur;
+    entrant.setAttribute('data-vif', '');
+    sortant.removeAttribute('data-vif');
+    murActif = 1 - murActif;
   }
 
-  /** La tache d'ambiance prend la couleur du travail qu'on regarde. */
-  function habille() {
-    if (ambiant && focus) ambiant.style.setProperty('--c', focus.lumiere);
-  }
+  /** Le mur suit le travail qu'on regarde. */
+  function habille() { habilleLeMur(focus); }
 
   /**
    * Le nom roule : les lettres en place sortent par le haut, les
@@ -386,24 +357,38 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     const dedans = c >= 1 || couvre(cap, W, H);
     html.dataset.plongee = dedans ? 'dedans' : 'bord';
 
-    // Le remplissage part du coeur de la matiere, la ou elle est a cet
-    // instant, et gagne la cage avec un bord flou : elle se repand, ce
-    // n'est pas une forme qui s'ouvre par-dessus.
+    // Deux masques, deux moments, un seul calque :
+    //   avant   le remplissage part du coeur de la matiere, la ou elle
+    //           est a cet instant, et gagne la cage — elle se repand ;
+    //   apres   un trou s'ouvre au centre et decouvre le monde. La
+    //           matiere ne devient jamais transparente : elle se perce.
+    //           A moitie transparente au-dessus d'un mur clair, elle
+    //           donnait une bouillie.
     const remplit = b <= 0;
     vue.toggleAttribute('data-remplit', remplit);
     if (remplit) {
       cap.w = pr.width; cap.h = pr.height;
-      let mx = 0, my = 0;
-      for (const n of noyaux) { const r = n.getBoundingClientRect(); mx += r.left + r.width / 2; my += r.top + r.height / 2; }
-      mx = noyaux.length ? mx / noyaux.length - (pcx - pr.width / 2) : pr.width / 2;
-      my = noyaux.length ? my / noyaux.length - (pcy - pr.height / 2) : pr.height / 2;
+      let mx2 = 0, my2 = 0;
+      for (const n of noyaux) { const r = n.getBoundingClientRect(); mx2 += r.left + r.width / 2; my2 += r.top + r.height / 2; }
+      mx2 = noyaux.length ? mx2 / noyaux.length - (pcx - pr.width / 2) : pr.width / 2;
+      my2 = noyaux.length ? my2 / noyaux.length - (pcy - pr.height / 2) : pr.height / 2;
       const r1 = a * 170, r0 = Math.max(0, r1 - 50);
-      const m = `radial-gradient(ellipse farthest-side at ${(100 * clamp(mx / pr.width, 0, 1)).toFixed(1)}% ${(100 * clamp(my / pr.height, 0, 1)).toFixed(1)}%, #000 ${r0.toFixed(1)}%, transparent ${r1.toFixed(1)}%)`;
+      const m = `radial-gradient(ellipse farthest-side at ${(100 * clamp(mx2 / pr.width, 0, 1)).toFixed(1)}% ${(100 * clamp(my2 / pr.height, 0, 1)).toFixed(1)}%, #000 ${r0.toFixed(1)}%, transparent ${r1.toFixed(1)}%)`;
       voile.style.maskImage = m;
       voile.style.webkitMaskImage = m;
-    } else if (voile.style.maskImage) {
-      voile.style.maskImage = '';
-      voile.style.webkitMaskImage = '';
+      voile.style.opacity = '1';
+    } else {
+      const trou = smooth(0.14, 0.52, b);
+      if (trou >= 1) {
+        voile.style.opacity = '0';
+        if (voile.style.maskImage) { voile.style.maskImage = ''; voile.style.webkitMaskImage = ''; }
+      } else {
+        const r0 = trou * 132, r1 = r0 + 26;
+        const m = `radial-gradient(farthest-side at 50% 50%, transparent ${r0.toFixed(1)}%, #000 ${r1.toFixed(1)}%)`;
+        voile.style.maskImage = m;
+        voile.style.webkitMaskImage = m;
+        voile.style.opacity = '1';
+      }
     }
 
     // Le hero, vu de plus pres. L'origine est le centre de la pastille :
@@ -412,20 +397,19 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     scene.style.transform = `scale(${z.toFixed(4)})`;
     scene.style.opacity = (1 - smooth(0.34, 0.8, b)).toFixed(3);
 
+    // La capsule decoupe ce qu'on voit du monde : tant qu'elle n'a pas
+    // couvert l'ecran, on ne voit le ruban qu'a travers elle.
     if (dedans) {
       vue.style.clipPath = 'none';
     } else {
-      const t = cap.y - cap.h / 2, l = cap.x - cap.w / 2;
-      vue.style.clipPath = `inset(${t.toFixed(1)}px ${(W - l - cap.w).toFixed(1)}px ${(H - t - cap.h).toFixed(1)}px ${l.toFixed(1)}px round ${(cap.h / 2).toFixed(1)}px)`;
+      const t2 = cap.y - cap.h / 2, l2 = cap.x - cap.w / 2;
+      vue.style.clipPath = `inset(${t2.toFixed(1)}px ${(W - l2 - cap.w).toFixed(1)}px ${(H - t2 - cap.h).toFixed(1)}px ${l2.toFixed(1)}px round ${(cap.h / 2).toFixed(1)}px)`;
     }
     for (const el of [voile, paroi]) {
       el.style.width = `${cap.w.toFixed(1)}px`;
       el.style.height = `${cap.h.toFixed(1)}px`;
       el.style.transform = `translate(${(cap.x - cap.w / 2).toFixed(1)}px, ${(cap.y - cap.h / 2).toFixed(1)}px)`;
     }
-    // La matiere s'eclaircit une fois la camera tout contre elle : on
-    // voit a travers, puis on est dedans.
-    voile.style.opacity = (1 - smooth(0.16, 0.5, b)).toFixed(3);
     paroi.style.opacity = (smooth(0, 0.12, b) * (1 - smooth(0.7, 0.95, b))).toFixed(3);
     // Le monde est plus loin que la paroi : il grandit moins vite.
     monde.style.transform = c < 1 ? `scale(${lerp(0.72, 1, smooth(0, 1, b)).toFixed(4)})` : '';
@@ -443,7 +427,6 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     const P = g.P;
     const mire = W * 0.42;
     let vise = null, ecart = Infinity;
-    const visibles = [];
     for (const c of cartes) {
       // La carte est un panneau plat dont les DEUX bords touchent la
       // courbe — pas un panneau centre dessus. Centre sur l'arc, une
@@ -469,8 +452,6 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
       // dont on parle en bas.
       const e = P / (P - cz);
       c.sx = W / 2 + cx * e;
-      c.largeurEcran = Math.abs(xr === Infinity ? c.w * (P / (P - cz)) : xr - xl);
-      visibles.push(c);
       if (c.sx > 0 && c.sx < W) {
         const d = Math.abs(c.sx - mire);
         if (d < ecart) { ecart = d; vise = c; }
@@ -483,138 +464,38 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
         `translate3d(${(cx - c.w / 2).toFixed(2)}px, ${(-c.h / 2).toFixed(2)}px, ${cz.toFixed(2)}px) rotateY(${(-t).toFixed(4)}rad)`;
     }
     regarde(vise);
-    eclaire(visibles);
+    // Le mur derive a contresens du ruban : la piece a sa propre
+    // profondeur, et le travail ne glisse pas sur un decor colle.
+    const derive = (voyage ? (s - depart) / voyage : 0) * W * 0.06;
+    for (const m of murs) m.style.transform = `translate3d(${derive.toFixed(1)}px, 0, 0)`;
     remueMatiere(dt);
   }
 
-  /* ── Le menu : la matiere se divise ───────────────────────────
-   * La barre s'efface des qu'on est dedans. Au clic, la matiere sort de
-   * sa capsule en gouttes : elles montent le long du bord, se detachent
-   * comme un liquide — le fondu entre elles est un vrai effet de
-   * metaball — et chacune pose une option. Rien ne couvre l'ecran.
-   * On referme : elles redescendent et la capsule les ravale.
-   *
-   * Le script change la marque en bouton ; sans lui, la barre reste et
-   * la marque n'est qu'un dessin.                                    */
-  const OPTIONS = [
-    { texte: 'Accueil', href: '#hero' },
-    { texte: 'Réalisations', href: '#realisations' },
-    { texte: 'Démarrer un projet', href: 'mailto:kspynel@gmail.com' },
-    { theme: true },
-  ];
-  let menu = null, bouton = null, liste = null, gouttes = null, matiere = null, themeBtn = null;
+  /* ── La marque ───────────────────────────────────────────────
+   * La forme dans sa cage, comme dans le titre : elle derive, cogne ses
+   * parois, vient voir une main lente et fuit une main brusque. Elle ne
+   * porte plus le menu — c'est la barre qui revient, avec l'encre du
+   * monde ou l'on est.                                                */
+  let matiere = null;
   let cageW = 0, cageH = 0;
 
-  function nommeTheme() {
-    if (!themeBtn) return;
-    const nuit = (html.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
-    themeBtn.textContent = nuit ? 'Repasser au jour' : 'Passer à la nuit';
-  }
-
   function construitMenu() {
-    if (!marque || !goo || menu) return;
+    if (!goo || matiere) return;
     matiere = creeMatiere(goo);
-    menu = document.createElement('div');
-    menu.className = 'ruban__menu';
-    bouton = document.createElement('button');
-    bouton.type = 'button';
-    bouton.className = 'ruban__marque';
-    bouton.setAttribute('aria-expanded', 'false');
-    bouton.setAttribute('aria-controls', 'ruban-menu');
-    bouton.setAttribute('aria-label', 'Ouvrir le menu');
-    bouton.append(goo);
-    // Les gouttes : des formes pleines, fondues entre elles par un
-    // flou tres contraste. Elles n'ont pas de texte — les libelles
-    // vivent au-dessus, nets.
-    gouttes = document.createElement('div');
-    gouttes.className = 'ruban__gouttes';
-    gouttes.setAttribute('aria-hidden', 'true');
-    liste = document.createElement('ul');
-    liste.className = 'ruban__liste';
-    liste.id = 'ruban-menu';
-    OPTIONS.forEach((o, i) => {
-      const li = document.createElement('li');
-      li.style.setProperty('--i', i);
-      const el = document.createElement(o.theme ? 'button' : 'a');
-      if (o.theme) {
-        el.type = 'button';
-        themeBtn = el;
-        el.addEventListener('click', () => {
-          document.querySelector('.nav [data-theme-toggle]')?.click();
-          nommeTheme();
-          habille();
-        });
-      } else {
-        el.href = o.href;
-        el.textContent = o.texte;
-      }
-      li.append(el);
-      liste.append(li);
-      const g = document.createElement('span');
-      g.className = 'ruban__goutte';
-      g.style.setProperty('--i', i);
-      gouttes.append(g);
-    });
-    nommeTheme();
-    marque.replaceWith(menu);
-    menu.append(gouttes, liste, bouton);
-    bouton.addEventListener('click', () => ouvre(!ouvert));
   }
 
   /**
-   * Ou chaque goutte doit se poser : a hauteur de son option, contre le
-   * bord gauche de la capsule. On mesure la liste plutot que de deviner,
-   * pour que le rythme suive la taille reelle du texte.
-   */
-  function poseLesGouttes() {
-    const rb = bouton.getBoundingClientRect();
-    const items = [...liste.children];
-    items.forEach((li, i) => {
-      const g = gouttes.children[i];
-      if (!g) return;
-      const r = li.getBoundingClientRect();
-      // Les gouttes partent du bas de la capsule : c'est de la, et non
-      // de son centre, qu'il faut mesurer.
-      g.style.setProperty('--x', `${(r.left - rb.left - 15).toFixed(1)}px`);
-      g.style.setProperty('--y', `${(r.top + r.height / 2 - rb.bottom).toFixed(1)}px`);
-    });
-  }
-
-  function ouvre(v) {
-    if (!menu || v === ouvert) return;
-    ouvert = v;
-    menu.toggleAttribute('data-ouvert', v);
-    html.toggleAttribute('data-menu-ouvert', v);
-    bouton.setAttribute('aria-expanded', String(v));
-    bouton.setAttribute('aria-label', v ? 'Fermer le menu' : 'Ouvrir le menu');
-    // Le fondu entre les gouttes ne sert que pendant le trajet : une
-    // fois posees, on l'eteint — c'est le seul moment cher de la scene.
-    if (v) {
-      poseLesGouttes();
-      // Sans `preventScroll`, donner le focus fait remonter la page :
-      // le navigateur veut amener l'option a l'ecran, et le ruban est loin.
-      plusTard(() => liste.querySelector('a, button')?.focus({ preventScroll: true }), 380);
-    }
-    demande();
-  }
-
-  const auClavier = (e) => { if (e.key === 'Escape' && ouvert) { ouvre(false); bouton.focus(); } };
-  const auClicDehors = (e) => {
-    if (ouvert && menu && !menu.contains(e.target)) ouvre(false);
-  };
-
-  /**
-   * La matiere du menu. Elle vit en permanence, mais elle n'a pas besoin
-   * de soixante images par seconde pour deriver : loin de la main, on la
-   * remue trois fois moins souvent. Son filtre de fusion est ce qu'il y
-   * a de plus cher a redessiner dans la section.
+   * La matiere de la marque. Elle vit en permanence, mais elle n'a pas
+   * besoin de soixante images par seconde pour deriver : loin de la
+   * main, on la remue trois fois moins souvent. Son filtre de fusion est
+   * ce qu'il y a de plus cher a redessiner dans la section.
    */
   let matiereT = 0;
   function remueMatiere(dt) {
-    if (!matiere || !bouton) return;
-    const r = bouton.getBoundingClientRect();
+    if (!matiere || !marque) return;
+    const r = marque.getBoundingClientRect();
     if (!r.width) return;
-    const pres = ouvert || (mx > r.left - 240 && mx < r.right + 240 && my > r.top - 200 && my < r.bottom + 200);
+    const pres = mx > r.left - 240 && mx < r.right + 240 && my > r.top - 200 && my < r.bottom + 200;
     matiereT += dt || 0.016;
     if (!pres && matiereT < 0.055) return;
     const pas = matiereT; matiereT = 0;
@@ -674,8 +555,6 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     addEventListener('resize', auRedim);
     addEventListener('pointermove', auPointeur, { passive: true });
     document.addEventListener('visibilitychange', demande);
-    document.addEventListener('keydown', auClavier);
-    document.addEventListener('pointerdown', auClicDehors);
     construitMenu();
   }
 
@@ -687,15 +566,9 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     removeEventListener('resize', auRedim);
     removeEventListener('pointermove', auPointeur);
     document.removeEventListener('visibilitychange', demande);
-    document.removeEventListener('keydown', auClavier);
-    document.removeEventListener('pointerdown', auClicDehors);
     for (const t of minuteurs) clearTimeout(t);
     minuteurs.clear();
-    if (menu) {
-      menu.replaceWith(marque); marque.append(goo);
-      menu = null; bouton = null; liste = null; gouttes = null; matiere = null; themeBtn = null; ouvert = false;
-      html.removeAttribute('data-menu-ouvert');
-    }
+    matiere = null;
     delete root.dataset.scene;
     delete html.dataset.ruban;
     delete html.dataset.plongee;

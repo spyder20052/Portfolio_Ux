@@ -156,35 +156,27 @@ d'ecran, le temps d'etre avale. Trois temps, tous lies au defilement :
 2. **la camera plonge vers la pastille** : le hero grandit autour d'elle
    jusqu'a 4,2 fois, les mots s'ecartent en passant, rien n'est mange ; la
    matiere s'eclaircit et la pastille devient une fenetre sur le ruban ;
-3. **la capsule prend de l'avance** et couvre l'ecran pendant que le hero
-   s'efface. Sa paroi se voit un instant de l'interieur, un lisere chaud.
+3. **la matiere se perce** — un trou s'ouvre en son centre et decouvre le
+   ruban — puis la capsule prend de l'avance et couvre l'ecran pendant que le
+   hero s'efface. Sa paroi se voit un instant de l'interieur, un lisere chaud.
+   La matiere ne devient jamais translucide : a moitie transparente au-dessus
+   du mur clair, elle donnait une bouillie.
 
-**Le monde.** La recette du modele donne par Spynel : un sol clair, de grandes
-taches franches, un lavis neutre au centre pour garder la lecture, et du grain
-**sur le mur seulement** : pose sur les images, il les mouchetait et
-salissait le travail. Il est discret — on le voit de pres, il ne se remarque
-pas au premier coup d'oeil (34 % le jour, 26 % la nuit) ; c'est le reglage
-choisi par Spynel.
+**Le mur est le travail.** Le visuel qui passe au centre remplit tout le mur,
+enorme et flou : la couleur de la piece n'est plus une interpretation, c'est
+l'oeuvre elle-meme. On ne floute pas une grande image — on agrandit une
+minuscule (48 px de large, moins d'un kilooctet chacune :
+`design-demos/mur-cartes.py`, attribut `data-mur`), et l'agrandissement fait
+le flou. Deux calques se relaient en fondu, et le mur derive a contresens du
+ruban. Par-dessus, un lavis vertical garde le haut et le bas lisibles — le
+contraste du texte a ete mesure sur les seize murs possibles : 6,1 minimum le
+jour, 4,9 la nuit — et le grain fin, sur le mur seulement.
 
-Les taches ne sont pas posees au hasard : **trois lumieres suivent les travaux
-visibles** et prennent la teinte la plus coloree de chacun, eclaircie vers la
-lumiere du lieu ; une quatrieme derive seule, a la couleur du travail qu'on
-regarde. Elles respirent, en opacite et d'un souffle d'echelle. Les teintes
-sont extraites une fois pour toutes (`design-demos/palette-cartes.py`,
-attribut `data-teintes`).
-
-Le grain ne se fond pas avec ce qu'il y a dessous : c'est une texture a trous
-(mouchetures claires et sombres, reste transparent). Une fusion
-(`mix-blend-mode`) au-dessus d'une scene qui bouge oblige le navigateur a
-recomposer l'ecran entier a chaque image — mesure a l'appui : cent neuf images
-perdues sur trois cents, contre une sans elle.
-
-Trois choses ont ete essayees ici et retirees le 23/09/2026, parce qu'elles
-rendaient la section poussive ou parce qu'elles nuisaient a la lecture : **une
-nappe d'eau calculee** (sillage de la souris, courant au defilement,
-caustiques), **un fond entier qui prenait la couleur du visuel du centre**, et
-**un halo pose dans chaque carte** (la carte change de taille en permanence,
-son degrade etait donc redessine a chaque image).
+Quatre fonds ont ete essayes et ecartes avant celui-la : une nappe d'eau
+calculee (trop lourde), un fond entier qui prenait la couleur du visuel (le
+changement sautait aux yeux), un halo pose dans chaque carte (redessine a
+chaque image), et des formes de matiere floutees derivant dans le mur (« je
+n'aime pas »).
 
 **Le ruban.** Vu de dessus, il est plat et loin a gauche, tourne, puis file en
 diagonale vers la camera a droite :
@@ -225,18 +217,13 @@ travail en tres grand — il roule lettre a lettre quand la carte change — et 
 nature. Les legendes des cartes s'effacent dans la scene : l'information vit
 en bas. En haut a gauche, « Realisations », la phrase et les annees.
 
-**La matiere porte le menu, et elle se divise.** Plus de barre des qu'on est
-dedans. Au clic sur la capsule, la matiere en sort en gouttes qui montent le
-long du bord, chacune posant une option ; on referme et elles redescendent.
-Rien ne couvre l'ecran. Deux autres menus ont ete essayes et refuses : la
-capsule qui s'allonge de cote (« trop nul »), puis la matiere qui avale tout
-l'ecran (« ça prend trop de place, je n'aime pas l'effet de back »).
-
-La capsule se comporte comme celle du titre (`js/lib/matiere.js`) : elle
-derive, cogne ses parois, vient voir une main lente et fuit une main brusque.
-Loin de la main, elle est remuee trois fois moins souvent — son filtre de
-fusion est ce qu'il y a de plus cher a redessiner. Le menu ouvert, le nom du
-travail s'efface : ils occupent la meme place.
+**La barre reste, accordee au monde.** Elle prend l'encre du lieu — sombre sur
+le mur clair, claire la nuit — et garde son action et son theme. Trois menus
+portes par la matiere ont ete construits et refuses (la capsule qui s'allonge,
+la matiere qui avale l'ecran, les gouttes qui montent) : « remets la navbar
+comme avant, mieux adaptee a cette session ». La matiere reste en bas a
+gauche, vivante, comme signature (`js/lib/matiere.js`) : elle derive, cogne
+ses parois, vient voir une main lente et fuit une main brusque.
 
 En portrait, le texte du bas prend toute la largeur : le ruban mesure la bande
 libre et s'y loge, legendes comprises, au plus fort de son grossissement. Sur
