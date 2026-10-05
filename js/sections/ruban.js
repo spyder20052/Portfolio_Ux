@@ -40,6 +40,7 @@ const PLONGEE = 0.9;       // hauteurs d'ecran pour traverser la capsule
 const COURSE = 3;          // hauteurs d'ecran de ruban, une fois dedans
 const ZOOM = 4.2;          // de combien la camera s'approche du hero pendant la traversee
 const GONFLE = 3.2;        // de combien les noyaux de la matiere grossissent pour remplir la cage
+const REFLET = 0.38;       // hauteur du reflet d'une carte sur le sol, en hauteurs de carte (meme valeur dans la feuille de styles)
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const lerpLog = (a, b, t) => a * Math.pow(b / a, t);   // un zoom a vitesse constante
@@ -257,19 +258,19 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     // la bande libre entre l'en-tete et ce texte. On la mesure, comme le
     // hero mesure ses lignes. En paysage, le cote droit est libre : les
     // grandes cartes y passent sans rien couvrir.
-    g.cy = H / 2;
-    if (g.portrait) {
-      const [tete, pied] = textes;
-      const haut = tete.offsetTop + tete.offsetHeight + 14;
-      const bas = pied.offsetTop - 14;
-      const k = echelleMax(g);
-      const legende = (hc) => 3.6 * Math.max(11, hc * 0.04);   // deux lignes et leur marge
-      let hc = g.hc;
-      for (let i = 0; i < 4; i++) hc = Math.min(g.hc, (bas - haut) / k - legende(hc));
-      g.hc = Math.max(64, hc);
-      g.gap = g.hc * 0.075;
-      g.cy = haut + (g.hc * k) / 2 + Math.max(0, (bas - haut) - (g.hc + legende(g.hc)) * k) / 2;
-    }
+    // Le ruban est pose sur un sol : sous chaque carte, son reflet, haut
+    // comme REFLET fois la carte. Carte et reflet doivent tenir dans la
+    // bande libre entre l'en-tete et le nom — mesuree, comme le hero
+    // mesure ses lignes. En portrait, le nom prend toute la largeur : la
+    // bande se mesure au plus fort du grossissement ; en paysage, le nom
+    // est a gauche, la ou les cartes sont encore presque de face.
+    const [tete, pied] = textes;
+    const haut = tete.offsetTop + tete.offsetHeight + 14;
+    const bas = pied.offsetTop - 14;
+    const k = g.portrait ? echelleMax(g) : 1.15;
+    g.hc = Math.max(64, Math.min(g.hc, (bas - haut) / (k * (1 + REFLET))));
+    g.gap = g.hc * 0.075;
+    g.cy = haut + (g.hc * k) / 2 + Math.max(0, (bas - haut) - g.hc * (1 + REFLET) * k) / 2;
     piste.style.setProperty('--hc', `${g.hc.toFixed(1)}px`);
     // La perspective est portee par le monde, la hauteur du ruban par
     // les deux : on les pose sur la section, qui les transmet.
@@ -612,6 +613,23 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     // Dans la scene, les presentations se jouent d'elles-memes : sans
     // commandes. La planche les leur rend.
     for (const c of cartes) c.video?.removeAttribute('controls');
+    // Le sol : chaque carte se reflete dessous. Le reflet est une copie
+    // de l'image, retournee et estompee par la feuille de styles. Il vit
+    // dans la carte — meme couche, meme transformation — et n'est jamais
+    // la video : le reflet de l'affiche suffit.
+    for (const c of cartes) {
+      const img = c.el.querySelector('img');
+      if (!img || c.reflet) continue;
+      const r = document.createElement('img');
+      r.className = 'carte__reflet';
+      r.alt = '';
+      r.setAttribute('aria-hidden', 'true');
+      r.decoding = 'async';
+      r.loading = 'lazy';
+      r.src = img.getAttribute('src');
+      c.reflet = r;
+      img.parentElement.append(r);
+    }
   }
 
   function arrete() {
@@ -639,6 +657,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
       c.el.style.removeProperty('transform');
       c.el.style.removeProperty('visibility');
       if (c.video) { c.video.pause(); c.video.setAttribute('controls', ''); c.el.removeAttribute('data-joue'); }
+      if (c.reflet) { c.reflet.remove(); c.reflet = null; }
       c.el.style.removeProperty('will-change');
       c.vu = false;
     }

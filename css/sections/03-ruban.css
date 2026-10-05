@@ -352,6 +352,39 @@ html[data-plongee="dedans"] .hero__stage { visibility: hidden; }
   margin-top: 0.8em;
 }
 
+/* ── Le sol ────────────────────────────────────────────────────────
+ * Le ruban est pose sur un sol : chaque travail s'y reflete, retourne,
+ * estompe des le bord, un peu flou. Le reflet est une copie de l'image
+ * posee par le script dans la carte, donc dans sa couche : il suit sa
+ * transformation sans rien couter de plus a chaque image. Sa boite ne
+ * mesure que ce qu'il peint — 38 % de la carte, la meme valeur que
+ * REFLET dans le script — pour que la mise en page et la sonde sachent
+ * ou il s'arrete. Le masque est dessine avant le retournement, d'ou
+ * son sens. */
+.ruban[data-scene] .carte__reflet {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  width: 100%;
+  height: calc(var(--hc) * 0.38);
+  max-width: none;
+  margin-top: 3px;
+  border-radius: 2px;
+  object-fit: cover;
+  object-position: 50% 100%;
+  transform: scaleY(-1);
+  opacity: 0.42;
+  filter: blur(1.5px);
+  mask-image: linear-gradient(to top, #000, transparent);
+  -webkit-mask-image: linear-gradient(to top, #000, transparent);
+  pointer-events: none;
+}
+:root[data-theme="dark"] .ruban[data-scene] .carte__reflet { opacity: 0.3; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ruban[data-scene] .carte__reflet { opacity: 0.3; }
+}
+.ruban:not([data-scene]) .carte__reflet { display: none; }
+
 .ruban[data-scene] .ruban__tete,
 .ruban[data-scene] .ruban__pied {
   position: absolute;

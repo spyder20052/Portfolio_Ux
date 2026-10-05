@@ -43,7 +43,8 @@ SONDE = """()=>{
         const x = o.left + (o.width * i) / 8, y = o.top + (o.height * j) / 2;
         if (x < 0 || x > innerWidth || y < 0 || y > innerHeight) continue;
         const c = document.elementsFromPoint(x, y).find((n) => n.closest?.('[data-carte]'));
-        if (c) touches.push(c.closest('[data-carte]').querySelector('b').textContent);
+        if (!c) continue;
+        touches.push(c.closest('[data-carte]').querySelector('b').textContent);
       }
     }
   }
