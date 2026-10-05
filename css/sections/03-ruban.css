@@ -274,6 +274,37 @@ html[data-plongee="dedans"] .hero__stage { visibility: hidden; }
 }
 .ruban:not([data-scene]) .ruban__mur { display: none; }
 
+/* ── La couleur qui balaie ─────────────────────────────────────────
+ * Quand le travail vise change, sa couleur n'arrive plus seulement en
+ * fondu : une vague de sa teinte traverse le mur de droite a gauche,
+ * dans le sens ou le travail arrive, pendant que le fondu se fait
+ * dessous. La vague n'est qu'une translation : le composeur seul la
+ * deplace, rien n'est repeint. */
+.ruban__vague { display: none; }
+.ruban[data-scene] .ruban__vague {
+  --vague: 0.72;
+  display: block;
+  position: absolute;
+  top: -12%;
+  bottom: -12%;
+  left: 0;
+  width: 70vw;
+  background: linear-gradient(to left, transparent, var(--teinte, transparent) 45%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+/* Une couche composee seulement le temps de passer ; apres, plus rien. */
+.ruban[data-scene] .ruban__vague[data-passe] { animation: ruban-balaie 1.15s var(--e-out) both; will-change: transform, opacity; }
+@keyframes ruban-balaie {
+  0%   { transform: translateX(100vw); opacity: var(--vague); }
+  70%  { opacity: calc(var(--vague) * 0.5); }
+  100% { transform: translateX(-70vw); opacity: 0; }
+}
+:root[data-theme="dark"] .ruban[data-scene] .ruban__vague { --vague: 0.5; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ruban[data-scene] .ruban__vague { --vague: 0.5; }
+}
+
 /* Le lavis : la meme idee que la premiere tache du modele, celle qui
    remet le centre a la couleur du sol pour qu'on puisse lire. Il porte
    la premiere passe de grain, fondue dans son propre fond. */

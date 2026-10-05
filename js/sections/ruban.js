@@ -139,6 +139,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
   let murActif = 0;
   const piste = root.querySelector('[data-ruban-piste]');
   const paroi = root.querySelector('[data-ruban-paroi]');
+  const vague = root.querySelector('[data-ruban-vague]');
   const textes = [...root.querySelectorAll('[data-ruban-texte]')];
   const hero = document.querySelector('[data-hero]');
   const pill = document.querySelector('[data-pill]');
@@ -349,6 +350,14 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     murActif = 1 - murActif;
   }
 
+    // La couleur qui arrive balaie le mur depuis la droite, dans le sens
+    // du travail : l'animation est relancee a chaque changement.
+    if (vague && change) {
+      vague.style.setProperty('--teinte', c.lumiere);
+      vague.removeAttribute('data-passe');
+      void vague.offsetWidth;
+      vague.setAttribute('data-passe', '');
+    }
   /** Le mur suit le travail qu'on regarde. */
   function habille() { habilleLeMur(focus); }
 
@@ -701,6 +710,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     vue.removeAttribute('data-ferme');
     for (const c of cartes) {
       c.el.style.removeProperty('transform');
+    if (vague) { vague.removeAttribute('style'); vague.removeAttribute('data-passe'); }
       c.el.style.removeProperty('visibility');
       if (c.video) { c.video.pause(); c.video.setAttribute('controls', ''); c.el.removeAttribute('data-joue'); }
       if (c.reflet) { c.reflet.remove(); c.reflet = null; }
