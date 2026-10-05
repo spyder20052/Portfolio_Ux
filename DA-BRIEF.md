@@ -64,7 +64,7 @@ n'aime pas ». La lanterne reste gardee pour une autre occasion.)
 | 02 | Hero | **premier pic** | la matiere en cage, les chaines autour | **fait** — l'evasion est retiree pour le moment |
 | 03 | Le ruban | **second pic** : l'ampleur du travail, d'un coup | on plonge dans la pastille ; dix-huit travaux sur un ruban courbe, dans la matiere | **fait** |
 | 04 | Ce que je fais | relache utile : l'offre, en quatre portes | les quatre lumieres : la porte visee s'allume, le mur prend la couleur d'un vrai travail de ce genre, trois travaux derivent derriere | **fait** |
-| 05 | Curious., en entier | **troisieme pic** : la preuve | le projet se reconstruit sous le defilement, du post au site | **a faire** |
+| 05 | Curious., en entier | **troisieme pic** : la preuve | du post au site : cinq temps, chaque piece suit son chemin | **fait** |
 | 06 | Toi | le seul moment humain | le portrait | **a faire** |
 | 07 | Ecrire | **la fin, donc le souvenir** | la matiere se pose dans le bouton ; contact et footer ne font qu'une scene | **a faire** |
 
@@ -277,6 +277,16 @@ meme raison. Sans script ou en
 mouvement reduit, la planche montre la video avec ses commandes a la place de
 l'image, et le lien dans la legende.
 
+**Les films de Vintage Benin** (05/10/2026, `design-demos/films/vintage/`, montes
+en code par Spynel, 32 s, quatre formats, voix et musique) sont sur le ruban
+comme Curious et Koya, muets : le 16:9 sur la carte « Vintage » (web design),
+le 4:5 sur « Vintage Social » (son format exact), chacun avec le lien vers
+`vintage-benin.shop`. L'affiche de la carte est la premiere image du film, qui
+boucle sans couture. Les tailles encodees sont par carte (`data-tailles` :
+1280/720 pour le 16:9, 864/540 pour le 4:5) ; les sources restent dans
+`design-demos/films/vintage/out/livraison/`, non versionnees. La version avec
+son n'est pas servie : dans le ruban, c'est le site qui bouge, pas un lecteur.
+
 Dix-huit travaux reels, **tous a la meme hauteur**, chacun a son format — rien
 n'est rogne — et leur centre sur la meme ligne : le haut et le bas du ruban
 dessinent deux courbes continues. Un decalage vertical calcule par carte les
@@ -339,6 +349,38 @@ en tete de section par-dessus la reponse du ruban.
 Sans script ou en mouvement reduit : les quatre portes et leurs exemples, a
 plat, toutes allumees. Fichiers : `js/sections/faire.js`,
 `css/sections/04-faire.css`.
+
+## 05 — Curious., en entier
+
+**Du post au site** (scenario choisi le 05/10/2026 parmi trois : du post au
+site, la fiche, le sachet). La preuve, troisieme pic : une scene collee au
+cadre, 4,2 hauteurs d'ecran de course, cinq temps faits de vraies pieces du
+dossier Curious (`public/assets/projects/curious/dossier/`, 900 Ko en tout) :
+
+1. **Le post** — les six images de Sergio Laskin sur Instagram, en eventail ;
+2. **Ce qu'on en tire** — le post recule en bande ; les extraits reels (deux
+   sachets, le personnage, le logo, les etoiles, un citron, une part) montent
+   sur la table ;
+3. **Ce qui manque** — les acteurs generes d'apres ces etalons composent le
+   hero du site : « Tout devient dessert. », les deux sachets entiers, les
+   deux personnages, la branche, la part ;
+4. **Le site** — tout rentre dans le tourbillon de yaourt (le chargement du
+   site, 4 s de la capture) ;
+5. **En ligne** — la presentation filmee en grand, le credit (packaging,
+   illustrations et lettrage : Sergio Laskin ; adaptation web, textes et code :
+   Spynel Kouton), « Voir le site ».
+
+Chaque piece porte son chemin — place, taille, angle, opacite a chaque temps
+(`data-chemin`) — et le script l'interpole entre deux temps (`CLES`) : une
+translation, une echelle, une opacite par piece, rien d'autre. La taille de
+base est posee une fois (la plus grande atteinte), puis reduite par l'echelle.
+Une piece absente d'un temps garde la place du temps voisin, eteinte : elle
+arrive et repart sur place. Les videos ne chargent que quand elles se voient
+et reviennent au depart en pause. Le mur prend une couleur du projet par
+temps. En portrait, la composition se resserre vers le haut (pieces a 70 %)
+pour laisser le bas aux mots. Sans script ou en mouvement reduit : les cinq
+temps a plat, toutes les pieces en planche. Fichiers : `js/sections/preuve.js`,
+`css/sections/05-preuve.css`.
 
 ## 01 — La navigation, sans barre
 
