@@ -385,6 +385,42 @@ html[data-plongee="dedans"] .hero__stage { visibility: hidden; }
 }
 .ruban:not([data-scene]) .carte__reflet { display: none; }
 
+/* ── La lumiere sur le travail vise ───────────────────────────────
+ * Au defilement, jamais au survol : la carte nommee en bas est
+ * eclairee — sa couleur rayonne sur le mur derriere elle, son ombre
+ * se creuse — et les voisines reculent d'un voile de sol. On voit d'un
+ * coup d'oeil de quoi le grand nom parle. */
+.ruban[data-scene] .ruban__lueur {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 66vmin;
+  height: 66vmin;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--lueur, transparent) 64%, transparent), transparent);
+  opacity: 0.9;
+  will-change: transform, opacity;
+  pointer-events: none;
+  transition: transform 0.55s var(--e-out), opacity 0.4s linear;
+}
+.ruban[data-scene] .carte::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: var(--ruban-sol);
+  opacity: 0.12;
+  pointer-events: none;
+  transition: opacity 0.5s var(--e-out);
+}
+.ruban[data-scene] .carte[data-vise]::after { opacity: 0; }
+.ruban[data-scene] .carte img { transition: box-shadow 0.5s var(--e-out); }
+.ruban[data-scene] .carte[data-vise] img {
+  box-shadow:
+    0 2px 6px -2px color-mix(in srgb, #000 30%, transparent),
+    0 42px 72px -28px color-mix(in srgb, #000 58%, transparent);
+}
+
 .ruban[data-scene] .ruban__tete,
 .ruban[data-scene] .ruban__pied {
   position: absolute;

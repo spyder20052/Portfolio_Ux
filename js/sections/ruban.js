@@ -227,6 +227,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
   }
 
   let actif = false;
+  let lueur = null;   // la lumiere sur le travail vise, posee par la scene
   let g = null;
   let depart = 0, voyage = 0, plage = 1, plongee = 1, origine = 0;
   let ys = 0, raf = 0, avant = 0, focus = null;
@@ -362,6 +363,15 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
       est encore de face. */
   function regarde(c) {
     if (c === focus || !c) return;
+    // La lumiere : le travail vise est eclaire, les voisins reculent.
+    focus?.el.removeAttribute('data-vise');
+    c.el.setAttribute('data-vise', '');
+    if (lueur) {
+      // Sa couleur rayonne sur le mur derriere lui : elle s'eteint un
+      // instant pour changer de couleur, puis revient.
+      lueur.style.opacity = '0';
+      plusTard(() => { lueur.style.setProperty('--lueur', c.lumiere); lueur.style.opacity = ''; }, 160);
+    }
     focus = c;
     habille();
     if (projet) roule(projet, c.titre);
@@ -518,6 +528,9 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     }
     regarde(vise);
     anime();
+    // La lumiere suit le travail vise ; la feuille de styles lui donne
+    // un temps de retard, et elle glisse d'une carte a l'autre.
+    if (lueur && focus) lueur.style.transform = `translate3d(${focus.sx.toFixed(1)}px, ${g.cy.toFixed(1)}px, 0) translate(-50%, -50%)`;
     // Le mur derive a contresens du ruban : la piece a sa propre
     // profondeur, et le travail ne glisse pas sur un decor colle.
     const derive = (voyage ? (s - depart) / voyage : 0) * W * 0.06;
@@ -613,6 +626,13 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     // Dans la scene, les presentations se jouent d'elles-memes : sans
     // commandes. La planche les leur rend.
     for (const c of cartes) c.video?.removeAttribute('controls');
+    // La lumiere sur le travail vise, sous le ruban, au-dessus du mur.
+    if (!lueur) {
+      lueur = document.createElement('i');
+      lueur.className = 'ruban__lueur';
+      lueur.setAttribute('aria-hidden', 'true');
+      piste.before(lueur);
+    }
     // Le sol : chaque carte se reflete dessous. Le reflet est une copie
     // de l'image, retournee et estompee par la feuille de styles. Il vit
     // dans la carte — meme couche, meme transformation — et n'est jamais
@@ -643,6 +663,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     for (const t of minuteurs) clearTimeout(t);
     minuteurs.clear();
     matiere = null;
+    lueur?.remove(); lueur = null;
     delete root.dataset.scene;
     delete html.dataset.ruban;
     delete html.dataset.plongee;
@@ -658,6 +679,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
       c.el.style.removeProperty('visibility');
       if (c.video) { c.video.pause(); c.video.setAttribute('controls', ''); c.el.removeAttribute('data-joue'); }
       if (c.reflet) { c.reflet.remove(); c.reflet = null; }
+      c.el.removeAttribute('data-vise');
       c.el.style.removeProperty('will-change');
       c.vu = false;
     }
