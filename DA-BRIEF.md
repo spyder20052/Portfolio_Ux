@@ -190,6 +190,41 @@ changement sautait aux yeux), un halo pose dans chaque carte (redessine a
 chaque image), et des formes de matiere floutees derivant dans le mur (« je
 n'aime pas »).
 
+**Six mouvements, choisis le 05/10/2026** (« améliore beaucoup »), un commit
+chacun :
+
+1. **le nom en titre** — l'en-tete tient sur une ligne discrete en haut ; le
+   vrai titre est le nom du travail qui roule en bas ; les cartes prennent
+   37 % de l'ecran au lieu de 33 en paysage ;
+2. **un sol et un reflet** — chaque travail se reflete dessous, retourne,
+   estompe (38 % de sa hauteur, `REFLET`), sans flou (un filtre force a
+   re-tramer la carte a chaque changement d'echelle) ; la bande libre entre
+   l'en-tete et le nom est mesuree a toute taille, reflet compris ;
+3. **la lumiere sur le travail vise** — au defilement, jamais au survol : sa
+   couleur rayonne sur le mur derriere lui (une lueur lissee par le script,
+   pas par une transition), son ombre se creuse, les voisines reculent d'un
+   voile de sol a 12 % (sa propre couche, pour que le fondu se compose) ;
+4. **la regle des dix-huit** — en bas a droite, un trait par travail, large
+   comme sa carte, a sa couleur ; le courant haut et plein ; chacun un bouton
+   qui y mene par le moteur de defilement, au clavier aussi. Pour cela,
+   **chaque travail passe par le point de mire** : le premier a l'entree, le
+   dernier a la fin (avant, le ruban partait du bord gauche et finissait au
+   bord droit, et les trois premiers comme les deux derniers n'etaient jamais
+   nommes) ; pendant la traversee, on voit le premier arriver par la droite ;
+5. **le bord chaud** — le bord droit garde une lueur de la matiere traversee,
+   dans le lavis (une couche plein ecran de plus coutait trois millisecondes) ;
+6. **la couleur qui balaie** — quand le travail vise change, une vague de sa
+   teinte traverse le mur de droite a gauche pendant le fondu ; une simple
+   translation, composee seulement le temps de passer. Un masque anime sur
+   le mur flou aurait repeint tout l'ecran a chaque image : ecarte.
+
+Le prix, mesure (processeur ralenti quatre fois, defilement de 4 s, rendu
+logiciel) : 23 ms par image avec les six, 18 sans ; a vitesse normale, egal
+au bruit pres. Les vrais couts, corriges : une transition d'ombre large (la
+carte repeinte trente fois), une transition de position relancee a chaque
+image, un flou sur une carte qui change d'echelle, des calques plein ecran
+permanents.
+
 **Le ruban est plat a gauche et tourne vers la camera a droite.** Le travail
 entre par le bord droit, au plus pres et au plus incline, puis se redresse en
 glissant vers la gauche, s'aplatit et s'eloigne :
@@ -247,7 +282,9 @@ centree dessus, une carte large enfoncait ses bords derriere et ouvrait un
 trou entre elle et sa voisine : c'est ce qui rendait les ecarts inegaux.
 
 Le defilement fait glisser le ruban vers la gauche, en continu depuis le haut
-de la page ; on le suit avec 75 ms de retard. Tout se rejoue a l'envers.
+de la page ; on le suit avec 75 ms de retard. Tout se rejoue a l'envers. A
+l'entree, le premier travail est au point de mire (42 % de la largeur) ; a la
+fin, le dernier.
 
 **Aucun effet au survol** : il a ete essaye (la carte avancait, un reflet la
 balayait) et retire — « ça se marie tres mal avec l'ux de la session ».

@@ -219,6 +219,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
 
   let actif = false;
   let lueur = null;   // la lumiere sur le travail vise, posee par la scene
+  let lueurX = null;  // ou elle est, lissee par le script
   let uMire = 0;      // l'abscisse du ruban qui passe au point de mire
 
   /* ── La regle des dix-huit ────────────────────────────────────────
@@ -341,15 +342,14 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
   function habilleLeMur(c) {
     if (!murs.length || !c?.mur) return;
     const entrant = murs[1 - murActif], sortant = murs[murActif];
+    if (sortant.hasAttribute('data-vif') && sortant.querySelector('img').getAttribute('src') === c.mur) return;
     const img = entrant.querySelector('img');
-    if (img.getAttribute('src') === c.mur) return;
-    img.src = c.mur;
+    if (img.getAttribute('src') !== c.mur) img.src = c.mur;
     entrant.style.setProperty('--teinte', c.lumiere);
     entrant.setAttribute('data-vif', '');
+    const change = sortant.hasAttribute('data-vif');
     sortant.removeAttribute('data-vif');
     murActif = 1 - murActif;
-  }
-
     // La couleur qui arrive balaie le mur depuis la droite, dans le sens
     // du travail : l'animation est relancee a chaque changement.
     if (vague && change) {
@@ -358,6 +358,8 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
       void vague.offsetWidth;
       vague.setAttribute('data-passe', '');
     }
+  }
+
   /** Le mur suit le travail qu'on regarde. */
   function habille() { habilleLeMur(focus); }
 
@@ -561,9 +563,13 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     }
     regarde(vise);
     anime();
-    // La lumiere suit le travail vise ; la feuille de styles lui donne
-    // un temps de retard, et elle glisse d'une carte a l'autre.
-    if (lueur && focus) lueur.style.transform = `translate3d(${focus.sx.toFixed(1)}px, ${g.cy.toFixed(1)}px, 0) translate(-50%, -50%)`;
+    // La lumiere suit le travail vise avec un temps de retard : elle
+    // glisse d'une carte a l'autre. Lissee ici, pas par une transition —
+    // relancee a chaque image, une transition coutait plus que le mouvement.
+    if (lueur && focus) {
+      lueurX = lueurX === null ? focus.sx : lueurX + (focus.sx - lueurX) * ease(dt, 0.14);
+      lueur.style.transform = `translate3d(${lueurX.toFixed(1)}px, ${g.cy.toFixed(1)}px, 0) translate(-50%, -50%)`;
+    }
     // Le mur derive a contresens du ruban : la piece a sa propre
     // profondeur, et le travail ne glisse pas sur un decor colle.
     const derive = (voyage ? (s - depart) / voyage : 0) * W * 0.06;
@@ -697,20 +703,20 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     for (const t of minuteurs) clearTimeout(t);
     minuteurs.clear();
     matiere = null;
-    lueur?.remove(); lueur = null;
+    lueur?.remove(); lueur = null; lueurX = null;
     delete root.dataset.scene;
     delete html.dataset.ruban;
     delete html.dataset.plongee;
     html.style.removeProperty('--plongee');
     root.style.removeProperty('--ruban-course');
     for (const el of [vue, monde, fond, paroi, ...textes]) el.removeAttribute('style');
+    if (vague) { vague.removeAttribute('style'); vague.removeAttribute('data-passe'); }
     scene.style.removeProperty('transform'); scene.style.removeProperty('opacity'); scene.style.removeProperty('transform-origin'); zoome = false;
     if (gonflee) { noyaux.forEach((n, i) => n.setAttribute('r', rayons0[i])); gonflee = false; }
     vue.removeAttribute('data-fixe');
     vue.removeAttribute('data-ferme');
     for (const c of cartes) {
       c.el.style.removeProperty('transform');
-    if (vague) { vague.removeAttribute('style'); vague.removeAttribute('data-passe'); }
       c.el.style.removeProperty('visibility');
       if (c.video) { c.video.pause(); c.video.setAttribute('controls', ''); c.el.removeAttribute('data-joue'); }
       if (c.reflet) { c.reflet.remove(); c.reflet = null; }
