@@ -63,7 +63,7 @@ n'aime pas ». La lanterne reste gardee pour une autre occasion.)
 | 01 | Navigation | ne gene jamais | deux marques, l'encre suit le sol | **fait** |
 | 02 | Hero | **premier pic** | la matiere en cage, les chaines autour | **fait** — l'evasion est retiree pour le moment |
 | 03 | Le ruban | **second pic** : l'ampleur du travail, d'un coup | on plonge dans la pastille ; dix-huit travaux sur un ruban courbe, dans la matiere | **fait** |
-| 04 | Les deux mains | les competences : designer et developpeur, demontre sur ce site meme | un ecran coupe par une ligne que le defilement deplace : le meme morceau du site, dessine a gauche, ecrit a droite | **fait** — remplace « Ce que je fais » (quatre portes), juge « trop banal » le 05/10/2026 |
+| 04 | Les competences | ce qu'il sait faire | **a trouver** — deux essais refuses le 05/10/2026 : les quatre portes (« trop banal »), les deux mains (« je n'aime pas du tout ») | **a faire** |
 | 05 | Curious., en entier | **troisieme pic** : la preuve | du post au site : cinq temps, chaque piece suit son chemin | **fait** |
 | 06 | Toi | le seul moment humain | du pixel a la photo : le portrait se resout, trois lignes s'allument | **fait** |
 | 07 | Ecrire | **la fin, donc le souvenir** | la matiere descend, libre, et se pose dans la pastille du bouton ; contact et pied en une scene | **fait** |
@@ -350,32 +350,20 @@ plat, a leur format, avec leurs legendes, et la barre reste. Sonde :
 elle teste ce qui est vraiment peint sous chaque ligne de texte, pas les
 boites.
 
-## 04 — Les deux mains
+## 04 — Les competences : a trouver
 
-**Designer & developpeur**, les deux mots du CV pris au pied de la lettre
-(05/10/2026 ; remplace « Ce que je fais », les quatre portes, jugees « trop
-banal »). Les competences sans barre ni pourcentage : un bandeau clair porte
-l'en-tete et deux onglets ; dessous, le meme morceau du site des deux cotes —
-a gauche le titre du hero tel qu'il est dessine, sur une planche quadrillee,
-avec ses cotes (Instrument Serif 400, Switzer 300, `--forme-1` / `--forme-2`,
-la pastille 1,5em × 0,72em) ; a droite le meme titre tel qu'il est ecrit, ses
-vraies lignes tirees des fichiers par le generateur (le `h1` d'`index.html`,
-`.pill` de `02-hero.css`, `stir()` de `hero.js`), colorees a la main. La
-ligne de coupe suit le defilement : elle part de la droite, traverse jusqu'a
-la gauche (le dessin devient code), puis revient se poser au milieu — les
-deux sont entiers. Au bas de chaque main, ce qu'elle tient, du CV : Figma,
-Illustrator, Photoshop, Canva Pro, identites, affiches, interfaces, motion,
-images generees ; HTML, CSS, JavaScript, React, Tailwind, DaisyUI, GSAP,
-Node.js, MongoDB, C, C++, Python. Les listes vivent dans leur main : la coupe
-les decouvre avec elle, rien a calculer. En portrait, la coupe est
-horizontale, le dessin en haut, le code en bas. Sans script ou en mouvement
-reduit : les deux mains cote a cote. Le script n'ecrit qu'une variable, la
-position de la coupe (`clip-path` sur le code). Fichiers : `js/sections/mains.js`,
-`css/sections/04-mains.css`.
+Deux essais construits et refuses le 05/10/2026, en attente d'une direction
+de Spynel (une reference, ou ce qu'il veut y voir) :
 
-Piege rencontre : Chromium centre un bloc enfant d'un conteneur `display:
-block` qui porte `place-items: center` (le `justify-self` des blocs) — la
-planche a plat centre, la scene doit remettre `place-items: start`.
+- **les quatre portes** (identites, affiches, interfaces, sites ; la porte
+  visee s'allume, le mur prend la couleur d'un vrai travail de ce genre, trois
+  travaux derivent derriere) — « trop banal » ;
+- **les deux mains** (un ecran coupe par une ligne que le defilement deplace ;
+  le titre du hero dessine a gauche, ses vraies lignes de code a droite ; les
+  outils du CV au bas de chaque main) — « je n'aime pas du tout ».
+
+Les deux restent dans l'historique (`93d82df`, `78ef410`). En attendant, la
+page passe du ruban a Curious. en entier.
 ## 01 — La navigation, sans barre
 
 Une barre est une surface, et une surface repeint le fond. Sur la fin du hero,
