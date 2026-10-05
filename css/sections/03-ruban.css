@@ -97,7 +97,7 @@
 /* Un site en ligne : sur la planche, sa presentation filmee prend la
    place de l'image, avec ses commandes, et un lien y mene. Rien ne se
    charge tant qu'on n'appuie pas. */
-.carte video {
+.carte__video {
   display: block;
   height: var(--hc);
   width: calc(var(--hc) * var(--ar));
@@ -420,6 +420,15 @@ html[data-plongee="dedans"] .hero__stage { visibility: hidden; }
   -webkit-mask-image: linear-gradient(to top, #000, transparent);
   pointer-events: none;
 }
+/* Quand la carte joue, c'est la video qui se reflete : le reflet-video
+   prend la place du reflet-image, meme taille, meme masque. */
+.ruban[data-scene] .carte__reflet--video { opacity: 0; object-fit: cover; transition: opacity 0.6s var(--e-out); }
+.ruban[data-scene] .carte[data-joue] .carte__reflet--video { opacity: 0.4; }
+.ruban[data-scene] .carte[data-joue] img.carte__reflet { opacity: 0; }
+:root[data-theme="dark"] .ruban[data-scene] .carte[data-joue] .carte__reflet--video { opacity: 0.3; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ruban[data-scene] .carte[data-joue] .carte__reflet--video { opacity: 0.3; }
+}
 :root[data-theme="dark"] .ruban[data-scene] .carte__reflet { opacity: 0.3; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .ruban[data-scene] .carte__reflet { opacity: 0.3; }
@@ -494,7 +503,7 @@ html[data-plongee="dedans"] .hero__stage { visibility: hidden; }
    au meme format, et n'apparait qu'une fois qu'elle joue : jusque-la,
    c'est l'image qu'on voit. */
 .ruban[data-scene] .carte[data-video] img { display: block; }
-.ruban[data-scene] .carte video {
+.ruban[data-scene] .carte__video {
   position: absolute;
   left: 0;
   top: 0;
@@ -509,7 +518,7 @@ html[data-plongee="dedans"] .hero__stage { visibility: hidden; }
   transition: opacity 0.6s var(--e-out);
   pointer-events: none;
 }
-.ruban[data-scene] .carte[data-joue] video { opacity: 1; }
+.ruban[data-scene] .carte[data-joue] .carte__video { opacity: 1; }
 
 /* ── La regle des dix-huit ─────────────────────────────────────────
  * Dix-huit traits, un par travail, larges comme leur carte, a leur

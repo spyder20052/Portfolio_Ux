@@ -182,11 +182,18 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
   };
   for (const c of cartes) {
     if (!c.video) continue;
-    c.video.addEventListener('playing', () => c.el.setAttribute('data-joue', ''));
+    c.video.addEventListener('playing', () => {
+      c.el.setAttribute('data-joue', '');
+      // Le reflet sur le sol suit la video : un second element recoit le
+      // flux du premier — un seul decodage, pas une image de retard. Sans
+      // captureStream (Safari), le reflet garde l'affiche.
+      if (c.refletVideo && c.video.captureStream && !c.refletVideo.srcObject) c.refletVideo.srcObject = c.video.captureStream();
+      c.refletVideo?.play().catch(() => {});
+    });
     // En pause, elle revient au depart : sa premiere image est l'affiche
     // de la carte, et le fondu de l'une a l'autre ne se voit pas. Reprise
     // au milieu, l'image changeait d'un coup sous les yeux.
-    c.video.addEventListener('pause', () => { c.el.removeAttribute('data-joue'); if (c.video.currentTime > 0) c.video.currentTime = 0; });
+    c.video.addEventListener('pause', () => { c.el.removeAttribute('data-joue'); if (c.video.currentTime > 0) c.video.currentTime = 0; c.refletVideo?.pause(); });
   }
   function anime() {
     const dedans = html.dataset.plongee === 'dedans' && !document.hidden;
@@ -706,6 +713,14 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
       r.src = img.getAttribute('src');
       c.reflet = r;
       img.parentElement.append(r);
+      // Une carte qui joue : son reflet joue aussi (voir `playing`).
+      if (c.video && c.video.captureStream) {
+        const rv = document.createElement('video');
+        rv.className = 'carte__reflet carte__reflet--video';
+        rv.muted = true; rv.playsInline = true; rv.setAttribute('aria-hidden', 'true');
+        c.refletVideo = rv;
+        img.parentElement.append(rv);
+      }
     }
   }
 
@@ -737,6 +752,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
       c.el.style.removeProperty('visibility');
       if (c.video) { c.video.pause(); c.video.setAttribute('controls', ''); c.el.removeAttribute('data-joue'); }
       if (c.reflet) { c.reflet.remove(); c.reflet = null; }
+      if (c.refletVideo) { c.refletVideo.srcObject?.getTracks().forEach((t) => t.stop()); c.refletVideo.remove(); c.refletVideo = null; }
       c.el.removeAttribute('data-vise');
       c.trait?.removeAttribute('aria-current');
       c.el.style.removeProperty('will-change');

@@ -204,7 +204,11 @@ chacun :
 2. **un sol et un reflet** — chaque travail se reflete dessous, retourne,
    estompe (38 % de sa hauteur, `REFLET`), sans flou (un filtre force a
    re-tramer la carte a chaque changement d'echelle) ; la bande libre entre
-   l'en-tete et le nom est mesuree a toute taille, reflet compris ;
+   l'en-tete et le nom est mesuree a toute taille, reflet compris. Une carte
+   qui joue reflete sa video : un second element video recoit le flux du
+   premier (`captureStream`, un seul decodage, synchrone) ; sans capture
+   (Safari), le reflet garde l'affiche (05/10/2026, « le reflet des videos
+   doit aussi s'afficher dans le sol ») ;
 3. **la lumiere sur le travail vise** — au defilement, jamais au survol : sa
    couleur rayonne sur le mur derriere lui (une lueur lissee par le script,
    pas par une transition), son ombre se creuse, les voisines reculent d'un
