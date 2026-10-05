@@ -63,6 +63,7 @@ n'aime pas ». La lanterne reste gardee pour une autre occasion.)
 | 01 | Navigation | ne gene jamais | deux marques, l'encre suit le sol | **fait** |
 | 02 | Hero | **premier pic** | la matiere en cage, les chaines autour | **fait** — l'evasion est retiree pour le moment |
 | 03 | Le ruban | **second pic** : l'ampleur du travail, d'un coup | on plonge dans la pastille ; dix-huit travaux sur un ruban courbe, dans la matiere | **fait** |
+| 03b | Les fiches | la vue en details d'un travail, sans quitter le ruban | une phrase a pastilles : les faits colles sur les mots, les visuels glisses entre eux ; une boite a la teinte du travail | **fait** (06/10/2026) |
 | 04 | Les competences | ce qu'il sait faire | **a trouver** — deux essais refuses le 05/10/2026 : les quatre portes (« trop banal »), les deux mains (« je n'aime pas du tout ») | **a faire** |
 | 05 | Curious., en entier | **troisieme pic** : la preuve | du post au site : cinq temps, chaque piece suit son chemin | **fait** |
 | 06 | Toi | le seul moment humain | du pixel a la photo : le portrait se resout, trois lignes s'allument | **fait** |
@@ -73,7 +74,7 @@ portfolio soit vraiment complet » : les competences, la vue en details de
 chaque projet, le parcours), choix A parmi trois : **la fiche de chaque
 travail** (une couche ouverte depuis le ruban : nature, annee, role, outils,
 visuels, film ou prototype Figma, lien — dix-huit fiches, redigees
-factuellement puis completees par Spynel), **Les deux mains** a la place de
+factuellement puis completees par Spynel ; **faites le 06/10/2026**, voir « 03b »), **Les deux mains** a la place de
 « Ce que je fais », **Curious. en entier**, **Toi et le parcours** (le portrait
 plus la frise datee du CV), **Ecrire**. A construire dans cet ordre, en
 commencant par le bloc apres le ruban.
@@ -350,6 +351,51 @@ plat, a leur format, avec leurs legendes, et la barre reste. Sonde :
 elle teste ce qui est vraiment peint sous chaque ligne de texte, pas les
 boites.
 
+## 03b — Les fiches (06/10/2026)
+
+**Une fiche est une phrase.** Chaque travail a sa vue en details, ouverte
+depuis le ruban — un clic sur la carte visee, ou « La fiche + » a cote du nom —
+dans une boite qui prend tout l'ecran et garde le monde de la matiere : le
+sol, l'encre, et le mur a la teinte du travail (son lavis, sa vignette
+agrandie, sous un voile de sol). La fiche n'est pas un gabarit titre + liste
++ galerie : c'est **une seule phrase** dans la police d'affichage, et tout ce
+qu'on sait du travail vit dessus — les faits sont des **pastilles collees sur
+les mots** (la nature, l'annee, l'outil, le role ; la couleur du travail,
+chacune penche a sa facon), les **visuels sont glisses entre les mots**, en
+petit, droits, et menent a leur grande version dessous ; le lien du site ou
+du prototype est une pastille d'encre. Dessous, les visuels en grand, droits
+dans une grille, chacun avec sa legende en pastille collee sur son bord ; le
+film avec ses commandes (les deux films Vintage y ont **leur son**,
+`film-son-*.mp4`) ; pour Curious., la boucle du chargement (le coulis qui
+s'enroule) se joue d'elle-meme. A l'ouverture, la phrase monte et ses
+pastilles se collent une a une, dans l'ordre ou on les lit.
+
+Les references de Spynel (06/10/2026, « sois vraiment creatif pour chaque
+session, inspire-toi de la creativite de ces sessions ») : cinq images ou
+**les mots et les images vivent sur le meme plan** — des pastilles collees sur
+les phrases (« Who we are : we build *brands* that feel intentional »,
+« Design that makes people look twice » avec ses stickers UI/UX, Illustration,
+3D), des photos glissees dans une phrase (« Think. Shoot. Design. »), des
+cartes avec leur pastille en ronde autour d'un titre (« Together, we can »),
+des cartes qui gravitent autour d'un portrait (Mindly). La fiche en tire la
+phrase a pastilles ; le bloc competences en tirera le sien.
+
+Les faits viennent des visuels eux-memes, du CV et des sites (Curious.,
+Koya) ; rien d'invente. Les dix-huit textes sont a relire et completer par
+Spynel : `design-demos/fiches.py` les regenere depuis ses donnees (dossier,
+phrase, visuels, liens) et se relance sans doublon. Les annees de deux cartes
+contredisent leurs affiches (Chill Guy : « 29 mars 2025 » sur l'affiche, 2026
+sur la carte ; Design Lab : affiches datees fevrier-mars 2026, carte 2025) :
+a trancher par lui.
+
+Mecanique : `js/sections/fiches.js` (une `<dialog>` modale, `data-lenis-prevent`,
+Lenis arrete ; Echap et le bouton ferment avec un fondu ; la fiche retourne a
+sa place, ses films en pause, le focus revient d'ou il est parti), le ruban
+demande l'ouverture par `fiche:ouvrir` (`ruban.js`). Sans script : les fiches
+sont une annexe apres la planche, et chaque legende y mene (« La fiche »).
+Mouvement reduit : pas d'animation, la planche et ses liens. Sonde :
+`design-demos/verifie-fiches.py W H schema [reduit] [carte]`.
+
 ## 04 — Les competences : a trouver
 
 Deux essais construits et refuses le 05/10/2026, en attente d'une direction
@@ -364,6 +410,12 @@ de Spynel (une reference, ou ce qu'il veut y voir) :
 
 Les deux restent dans l'historique (`93d82df`, `78ef410`). En attendant, la
 page passe du ruban a Curious. en entier.
+
+**La reference est arrivee le 06/10/2026** (les cinq images decrites en 03b) :
+le bloc doit faire vivre les mots et les images sur le meme plan — des
+pastilles collees sur une phrase, des visuels glisses dedans, ou des cartes
+qui gravitent. A proposer a Spynel (deux ou trois directions, choisies avant
+de construire), pas a construire d'office.
 ## 01 — La navigation, sans barre
 
 Une barre est une surface, et une surface repeint le fond. Sur la fin du hero,

@@ -155,6 +155,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
   const marque = root.querySelector('[data-ruban-marque]');
   const goo = root.querySelector('[data-ruban-goo]');
   const lien = root.querySelector('[data-ruban-lien]');
+  const ficheBtn = root.querySelector('[data-ruban-fiche]');
   const cartes = [...piste.querySelectorAll('[data-carte]')].map((el) => ({
     el,
     ar: parseFloat(el.style.getPropertyValue('--ar')) || 1,
@@ -165,6 +166,8 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     lien: el.dataset.lien || '',
     video: el.querySelector('video'),
     film: el.dataset.video || '',
+    // Sa fiche : l'article qui en dit plus, ouvert depuis la scene.
+    fiche: el.querySelector('a[href^="#fiche-"]')?.getAttribute('href').slice(1) || '',
     c: 0, w: 0, h: 0, vu: false, sx: 0, largeurEcran: 0,
   }));
   /**
@@ -457,6 +460,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
       lien.hidden = !c.lien;
       if (c.lien) { lien.href = c.lien; lien.setAttribute('aria-label', `Voir le site ${c.titre}`); }
     }
+    if (ficheBtn) ficheBtn.setAttribute('aria-label', `La fiche de ${c.titre}`);
   }
 
   /* ── Une image ────────────────────────────────────────────────── */
@@ -694,6 +698,21 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     e.preventDefault();
     scrollTo(c.y);
   };
+  // La fiche du travail vise : un clic sur sa carte, ou sur « La fiche »
+  // a cote de son nom. C'est la section des fiches qui l'ouvre ; on lui
+  // dit laquelle, et d'ou — pour y rendre le focus en fermant. Pas avant
+  // d'etre dedans : pendant la traversee, c'est le hero qui a la main.
+  const ouvreFiche = (depuis) => {
+    if (!actif || !focus?.fiche || html.dataset.plongee !== 'dedans') return;
+    dispatchEvent(new CustomEvent('fiche:ouvrir', { detail: { id: focus.fiche, depuis }, cancelable: true }));
+  };
+  ficheBtn?.addEventListener('click', () => ouvreFiche(ficheBtn));
+  piste.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-carte]');
+    if (!el || !focus || el !== focus.el) return;
+    e.preventDefault();
+    ouvreFiche(ficheBtn || el);
+  });
   addEventListener('ruban:aller', auPointe);
 
   function demarre() {
