@@ -233,7 +233,23 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     }
   }
 
+  /**
+   * La mise en page se mesure sur la scene au repos. Pendant la
+   * traversee (section 03), la scene est agrandie jusqu'a 4,2 fois par
+   * la plongee : un redimensionnement, un changement d'onglet ou une
+   * police tardive declenchaient alors un trace sur cette geometrie, et
+   * au retour en haut les chaines etaient a 6 000 px, une carte coincee
+   * dans un coin. On retire le zoom le temps de mesurer, puis on le rend
+   * — dans la meme image, rien ne se voit.
+   */
   function layout() {
+    const zoom = stage.style.transform;
+    if (zoom) stage.style.transform = '';
+    try { layoutMesure(); }
+    finally { if (zoom) stage.style.transform = zoom; }
+  }
+
+  function layoutMesure() {
     const sr = stage.getBoundingClientRect();
     W = sr.width;
     H = sr.height;
