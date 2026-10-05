@@ -62,16 +62,21 @@ n'aime pas ». La lanterne reste gardee pour une autre occasion.)
 | 00 | Ouverture | il agit avant de lire | il trace le cercle | **fait** |
 | 01 | Navigation | ne gene jamais | deux marques, l'encre suit le sol | **fait** |
 | 02 | Hero | **premier pic** | la matiere en cage, les chaines autour | **fait** — l'evasion est retiree pour le moment |
-| 03 | Le ruban | l'ampleur du travail, d'un coup | on plonge dans la pastille ; le travail file sur un ruban courbe, sous l'eau | **fait** |
-| 04 | La planche | exploration, recompense variable | la matiere est sa loupe | **retire** — a refaire |
-| 05 | Un projet en entier | **second pic** : la preuve | le projet se reconstruit | **retire** — a refaire |
-| 06 | Toi | le seul moment humain | le portrait | **retire** — a refaire |
-| 07 | Ecrire | **la fin, donc le souvenir** | elle se pose, l'action c'est elle | **retire** — a refaire |
+| 03 | Le ruban | **second pic** : l'ampleur du travail, d'un coup | on plonge dans la pastille ; dix-huit travaux sur un ruban courbe, dans la matiere | **fait** |
+| 04 | Ce que je fais | relache utile : l'offre, en quatre portes | a valider (voir ci-dessous) | **a faire** |
+| 05 | Curious., en entier | **troisieme pic** : la preuve | le projet se reconstruit sous le defilement, du post au site | **a faire** |
+| 06 | Toi | le seul moment humain | le portrait | **a faire** |
+| 07 | Ecrire | **la fin, donc le souvenir** | la matiere se pose dans le bouton ; contact et footer ne font qu'une scene | **a faire** |
 
-Les blocs 03 a 07 ont ete construits puis **retires** a la demande de Spynel :
-la page ne garde que le chargement, l'ouverture, la barre et le hero. Ils
-restent lisibles dans l'historique (commits `0fdd17e` et `0debdf2`). La
-colonne et ses principes restent la base de ce qui sera refait.
+**L'ordre a ete valide le 05/10/2026** (choix A parmi trois) : ruban, ce que je
+fais, un projet en entier, toi, ecrire — pic, relache, pic, moment humain,
+fin. La planche (exploration a la loupe) est abandonnee : le ruban et sa
+regle couvrent l'exploration. Le projet reconstruit est **Curious.** (le plus
+recent, le plus complet, en ligne). Les blocs 04 a 07 d'avant ont ete
+construits puis retires le 22/09/2026 ; ils restent lisibles dans
+l'historique (commits `0fdd17e` et `0debdf2`) mais ne seront pas remontes
+tels quels : chaque bloc doit avoir son scenario (voir la regle de Spynel du
+19/09/2026 : « chaque session pensee pour avoir son experience unique »).
 
 Trois regles tirees de ce qu'on sait de la lecture d'une page :
 
