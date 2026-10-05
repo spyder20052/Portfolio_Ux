@@ -65,7 +65,7 @@ n'aime pas ». La lanterne reste gardee pour une autre occasion.)
 | 03 | Le ruban | **second pic** : l'ampleur du travail, d'un coup | on plonge dans la pastille ; dix-huit travaux sur un ruban courbe, dans la matiere | **fait** |
 | 04 | Ce que je fais | relache utile : l'offre, en quatre portes | les quatre lumieres : la porte visee s'allume, le mur prend la couleur d'un vrai travail de ce genre, trois travaux derivent derriere | **fait** |
 | 05 | Curious., en entier | **troisieme pic** : la preuve | du post au site : cinq temps, chaque piece suit son chemin | **fait** |
-| 06 | Toi | le seul moment humain | le portrait | **a faire** |
+| 06 | Toi | le seul moment humain | du pixel a la photo : le portrait se resout, trois lignes s'allument | **fait** |
 | 07 | Ecrire | **la fin, donc le souvenir** | la matiere se pose dans le bouton ; contact et footer ne font qu'une scene | **a faire** |
 
 **L'ordre a ete valide le 05/10/2026** (choix A parmi trois) : ruban, ce que je
@@ -381,6 +381,21 @@ temps. En portrait, la composition se resserre vers le haut (pieces a 70 %)
 pour laisser le bas aux mots. Sans script ou en mouvement reduit : les cinq
 temps a plat, toutes les pieces en planche. Fichiers : `js/sections/preuve.js`,
 `css/sections/05-preuve.css`.
+
+## 06 — Toi
+
+**Du pixel a la photo** (scenario choisi le 05/10/2026 parmi trois : du pixel a
+la photo, la lettre, la table de travail). Le seul moment humain, calme,
+apres la preuve : le portrait en pixels (`profil4.webp`, les portraits faits
+sur PixelLab sur un vieux Android) est la des le depart, et la photo
+(`profil.webp`, meme cadrage) se pose dessus entre le quart et les trois
+quarts d'une courte course (1,5 hauteur d'ecran) ; trois lignes s'allument
+l'une apres l'autre, dans la serif. Les faits viennent du CV et de ce que
+Spynel a raconte (premieres commandes en cinquieme, PixelLab ; formation
+design et UI/UX ; licence Epitech Benin ; CTO de Vintage a Cotonou). Les
+trois lignes sont une proposition de texte : a lui de les corriger. Sans
+script ou en mouvement reduit : la photo et les lignes, a plat. Fichiers :
+`js/sections/toi.js`, `css/sections/06-toi.css`.
 
 ## 01 — La navigation, sans barre
 
