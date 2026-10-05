@@ -227,7 +227,13 @@ ecrans courts. Rien ne charge avant que la carte soit a l'ecran (alors
 l'en-tete du fichier seulement), et le plus leger qui passe est choisi : VP9
 quand le navigateur le lit, sinon H.264 ; 720 px sous 900 px de large, 1280
 au-dessus — 1,6 a 4,6 Mo au lieu de 61 et 124 Mo pour les captures brutes
-(`design-demos/entrees/videos/`, hors de `public/`). Sans script ou en
+(`design-demos/entrees/videos/`, hors de `public/`). Chaque video est coupee
+pour **partir sur son hero pose** et son affiche est exactement sa premiere
+image : le fondu de l'affiche a la video ne se voit pas. Avant, Curious
+s'ouvrait sur un ecran creme vide et Koya sur une autre diapositive — a
+l'entree dans la section, la carte visee changeait d'image d'un coup : c'etait
+« le glitch quand je rentre ». En pause, la video revient au depart pour la
+meme raison. Sans script ou en
 mouvement reduit, la planche montre la video avec ses commandes a la place de
 l'image, et le lien dans la legende.
 

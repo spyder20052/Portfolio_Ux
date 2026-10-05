@@ -23,12 +23,20 @@ Les captures d'ecran brutes de Curious. (`curious.mov`, 124 Mo) et de Koya
 dans un build. Ce qui est publie est dans `public/assets/projects/<site>/` :
 `presentation-1280` et `presentation-720`, en `.webm` (VP9) et `.mp4`
 (H.264), 30 images par seconde, sans son (la piste de Koya etait muette),
-Koya recadre a sa page (la fenetre du navigateur et le bureau sont retires),
-plus l'affiche `cover-*.webp` tiree d'une image de la video. Pour refaire :
+chacune recadree a la page seule (Koya : la fenetre du navigateur et le
+bureau sont retires — la fenetre est mesuree au pixel sur plusieurs
+instants, car l'ecran est zoome entre 6 et 9 s ; Curious : le fin cadre
+sombre de la capture), et
+**coupee pour partir sur son hero pose** (Curious a 5,2 s, Koya a 2,8 s) :
+l'affiche `cover-*.webp` est exactement la premiere image de la video, pour
+que le fondu de l'une a l'autre ne se voie pas dans la carte. Pour refaire :
 
 ```bash
-ffmpeg -i design-demos/entrees/videos/koya.mp4 -vf "crop=1804:892:168:119,scale=1280:-2,fps=30" -an \
+# Koya (Curious : -ss 5.2 et crop=1922:1052:7:9 sur curious.mov)
+ffmpeg -ss 2.8 -i design-demos/entrees/videos/koya.mp4 -vf "crop=1742:850:168:114,scale=1280:-2,fps=30" -an \
   -c:v libvpx-vp9 -b:v 0 -crf 34 -row-mt 1 -deadline good -cpu-used 2 -g 150 public/assets/projects/koya/presentation-1280.webm
-ffmpeg -i design-demos/entrees/videos/koya.mp4 -vf "crop=1804:892:168:119,scale=1280:-2,fps=30" -an \
+ffmpeg -ss 2.8 -i design-demos/entrees/videos/koya.mp4 -vf "crop=1742:850:168:114,scale=1280:-2,fps=30" -an \
   -c:v libx264 -preset slow -crf 26 -pix_fmt yuv420p -movflags +faststart -g 150 public/assets/projects/koya/presentation-1280.mp4
+ffmpeg -ss 2.8 -i design-demos/entrees/videos/koya.mp4 -frames:v 1 -vf "crop=1742:850:168:114" affiche.png   # puis cover-small/medium/large
+python3 design-demos/palette-cartes.py && python3 design-demos/mur-cartes.py
 ```

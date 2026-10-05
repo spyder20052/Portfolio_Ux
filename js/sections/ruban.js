@@ -184,7 +184,10 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
   for (const c of cartes) {
     if (!c.video) continue;
     c.video.addEventListener('playing', () => c.el.setAttribute('data-joue', ''));
-    c.video.addEventListener('pause', () => c.el.removeAttribute('data-joue'));
+    // En pause, elle revient au depart : sa premiere image est l'affiche
+    // de la carte, et le fondu de l'une a l'autre ne se voit pas. Reprise
+    // au milieu, l'image changeait d'un coup sous les yeux.
+    c.video.addEventListener('pause', () => { c.el.removeAttribute('data-joue'); if (c.video.currentTime > 0) c.video.currentTime = 0; });
   }
   function anime() {
     const dedans = html.dataset.plongee === 'dedans' && !document.hidden;
