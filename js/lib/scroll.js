@@ -25,6 +25,9 @@ export async function initScroll() {
 
   // Les ancres passent par le moteur pour rester coherentes.
   document.addEventListener('click', (e) => {
+    // Une section qui a deja repondu au clic (le bloc « Ce que je fais »
+    // demande un travail au ruban) garde la main : on ne va pas a l'ancre.
+    if (e.defaultPrevented) return;
     const link = e.target.closest?.('a[href^="#"]');
     if (!link) return;
     const id = link.getAttribute('href');

@@ -1,0 +1,218 @@
+/* ══════════════════════════════════════════════════════════════════
+ * 04 — CE QUE JE FAIS
+ *
+ * La relache apres le ruban : l'offre, en quatre portes. On est
+ * toujours dans la matiere — meme sol, meme encre. Quand une porte
+ * passe au point de mire, le mur prend la couleur d'un vrai travail
+ * de ce genre et trois travaux de ce genre derivent derriere elle,
+ * petits et loin. Chaque porte mene au premier travail de son genre
+ * sur le ruban.
+ *
+ * Par defaut — sans script, ou en mouvement reduit — les quatre portes
+ * et leurs exemples, a plat, toutes allumees. La scene ne s'installe
+ * que si le script la demande (`data-scene`).
+ * ══════════════════════════════════════════════════════════════════ */
+
+.faire {
+  position: relative;
+  background: var(--ruban-sol);
+  color: var(--ruban-encre);
+  overflow: clip;
+}
+
+/* ── A plat (par defaut) ──────────────────────────────────────────*/
+.faire__fond { display: none; }
+.faire__corps {
+  position: relative;
+  padding: var(--section-y) var(--gutter);
+}
+.faire__tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35em 1.6em;
+  font-size: var(--step--1);
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.faire__nom { font-weight: var(--w-strong); }
+.faire__sous { color: var(--ruban-doux); text-transform: none; letter-spacing: 0.02em; }
+
+.faire__portes {
+  list-style: none;
+  margin: var(--sp-7) 0 0;
+  padding: 0;
+}
+.porte { padding: var(--sp-6) 0; border-top: 1px solid color-mix(in srgb, var(--ruban-encre) 12%, transparent); }
+.porte__lien {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.porte__nom {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: var(--w-display);
+  font-size: clamp(2.6rem, 1.4rem + 5.4vw, 7.6rem);
+  line-height: 0.95;
+  letter-spacing: var(--ls-display);
+}
+.porte__quoi {
+  display: block;
+  max-width: 38ch;
+  margin-top: 0.6em;
+  font-size: var(--step-0);
+  line-height: 1.4;
+  color: var(--ruban-doux);
+}
+.porte__exemples {
+  --he: clamp(5rem, 12vw, 9rem);
+  display: flex;
+  gap: var(--sp-4);
+  list-style: none;
+  margin: var(--sp-5) 0 0;
+  padding: 0;
+}
+.porte__exemples img {
+  display: block;
+  height: var(--he);
+  width: calc(var(--he) * var(--ar, 1));
+  max-width: none;
+  object-fit: contain;
+  border-radius: 2px;
+  outline: 1px solid color-mix(in srgb, var(--ruban-encre) 10%, transparent);
+  outline-offset: -1px;
+}
+
+/* ══ La scene ══════════════════════════════════════════════════════
+ * Le mur est colle au cadre ; les portes defilent par-dessus, une a la
+ * fois, et celle qui passe au point de mire s'allume.              */
+.faire[data-scene] .faire__fond {
+  display: block;
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  pointer-events: none;
+}
+.faire[data-scene] .faire__corps {
+  margin-top: -100svh;
+  padding-top: 18svh;
+  padding-bottom: 12svh;
+}
+
+/* Le mur est le travail : la meme fabrique que sur le ruban — une
+   vignette de 48 px agrandie, et la teinte la plus coloree du travail
+   sur toute la surface. Deux calques se relaient en fondu. */
+.faire[data-scene] .faire__mur {
+  position: absolute;
+  inset: -12% -14%;
+  opacity: 0;
+  transition: opacity 1.1s var(--e-out);
+}
+.faire[data-scene] .faire__mur i {
+  position: absolute;
+  inset: 0;
+  background: var(--teinte, transparent);
+  opacity: 0.82;
+}
+.faire[data-scene] .faire__mur img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(30px) saturate(1.25);
+  opacity: 0.5;
+}
+.faire[data-scene] .faire__mur[data-vif] { opacity: 0.8; }
+:root[data-theme="dark"] .faire[data-scene] .faire__mur[data-vif] { opacity: 0.62; }
+:root[data-theme="dark"] .faire[data-scene] .faire__mur i { opacity: 0.42; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .faire[data-scene] .faire__mur[data-vif] { opacity: 0.62; }
+  :root:not([data-theme="light"]) .faire[data-scene] .faire__mur i { opacity: 0.42; }
+}
+/* Le lavis garde le texte lisible, et porte la lueur de la matiere sur
+   le bord droit, comme le ruban : on est encore dedans. */
+.faire[data-scene] .faire__lavis {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to left,
+      color-mix(in srgb, var(--forme-1) 36%, transparent),
+      color-mix(in srgb, var(--forme-2) 12%, transparent) 15%,
+      transparent 40%),
+    linear-gradient(to bottom,
+      color-mix(in srgb, var(--ruban-sol) 40%, transparent) 0%,
+      color-mix(in srgb, var(--ruban-sol) 16%, transparent) 40%,
+      color-mix(in srgb, var(--ruban-sol) 30%, transparent) 100%);
+}
+
+.faire[data-scene] .faire__portes { margin: 0; }
+.faire[data-scene] .porte {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-6);
+  min-height: 62svh;
+  padding: 0;
+  border: 0;
+}
+/* La porte eteinte est loin : encre a 30 %. Celle qu'on vise, ou qu'on
+   touche, est entiere. */
+.faire[data-scene] .porte__nom,
+.faire[data-scene] .porte__quoi {
+  transition: color 0.5s var(--e-out);
+}
+.faire[data-scene] .porte__nom { color: color-mix(in srgb, var(--ruban-encre) 30%, transparent); }
+.faire[data-scene] .porte__quoi { color: color-mix(in srgb, var(--ruban-doux) 55%, transparent); }
+.faire[data-scene] .porte[data-vise] .porte__nom,
+.faire[data-scene] .porte__lien:hover .porte__nom,
+.faire[data-scene] .porte__lien:focus-visible .porte__nom { color: var(--ruban-encre); }
+.faire[data-scene] .porte[data-vise] .porte__quoi,
+.faire[data-scene] .porte__lien:hover .porte__quoi,
+.faire[data-scene] .porte__lien:focus-visible .porte__quoi { color: var(--ruban-doux); }
+.faire[data-scene] .porte__lien:focus-visible { outline-offset: 6px; }
+
+/* Derriere la porte, trois travaux de ce genre : petits et loin, ils
+   derivent lentement quand la porte est allumee, et s'effacent sinon.
+   Une translation seulement — le composeur, rien de repeint. */
+.faire[data-scene] .porte__exemples {
+  --he: clamp(6rem, 16vmin, 12rem);
+  position: relative;
+  height: calc(var(--he) * 1.9);
+  margin: 0;
+  gap: 0;
+  opacity: 0.22;
+  transition: opacity 0.7s var(--e-out);
+}
+.faire[data-scene] .porte[data-vise] .porte__exemples { opacity: 0.85; }
+.faire[data-scene] .porte__exemples li {
+  position: absolute;
+  animation: porte-derive 7s ease-in-out infinite alternate paused;
+  will-change: transform;
+}
+.faire[data-scene] .porte[data-vise] .porte__exemples li { animation-play-state: running; }
+.faire[data-scene] .porte__exemples li:nth-child(1) { left: 6%;  top: 8%;  animation-delay: -1s; }
+.faire[data-scene] .porte__exemples li:nth-child(2) { left: 38%; top: 36%; animation-delay: -4s; }
+.faire[data-scene] .porte__exemples li:nth-child(3) { left: 68%; top: 0;   animation-delay: -2.5s; --he: clamp(5rem, 13vmin, 10rem); }
+.faire[data-scene] .porte__exemples img {
+  box-shadow: 0 18px 40px -22px color-mix(in srgb, #000 45%, transparent);
+}
+@keyframes porte-derive {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(0, -16px, 0); }
+}
+
+@media (orientation: portrait) {
+  .faire[data-scene] .porte {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    min-height: 58svh;
+  }
+  .faire[data-scene] .porte__exemples { --he: clamp(4.4rem, 20vw, 8rem); height: calc(var(--he) * 1.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .faire .porte__exemples li { animation: none; }
+}

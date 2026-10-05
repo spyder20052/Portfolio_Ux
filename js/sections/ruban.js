@@ -649,6 +649,18 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     minuteur = setTimeout(() => { if (!actif) return; mesure(); dessine(ys, 0.016); }, 120);
   };
 
+  // Une autre section peut demander un travail par son nom : le bloc
+  // « Ce que je fais » mene au premier travail de chaque genre. On
+  // repond en annulant l'evenement ; sans scene, le lien suit son ancre.
+  const auPointe = (e) => {
+    if (!actif) return;
+    const c = cartes.find((x) => x.titre === e.detail?.titre);
+    if (!c) return;
+    e.preventDefault();
+    scrollTo(c.y);
+  };
+  addEventListener('ruban:aller', auPointe);
+
   function demarre() {
     if (actif || env.reduced || !pill || !scene) return;
     actif = true;

@@ -63,7 +63,7 @@ n'aime pas ». La lanterne reste gardee pour une autre occasion.)
 | 01 | Navigation | ne gene jamais | deux marques, l'encre suit le sol | **fait** |
 | 02 | Hero | **premier pic** | la matiere en cage, les chaines autour | **fait** — l'evasion est retiree pour le moment |
 | 03 | Le ruban | **second pic** : l'ampleur du travail, d'un coup | on plonge dans la pastille ; dix-huit travaux sur un ruban courbe, dans la matiere | **fait** |
-| 04 | Ce que je fais | relache utile : l'offre, en quatre portes | a valider (voir ci-dessous) | **a faire** |
+| 04 | Ce que je fais | relache utile : l'offre, en quatre portes | les quatre lumieres : la porte visee s'allume, le mur prend la couleur d'un vrai travail de ce genre, trois travaux derivent derriere | **fait** |
 | 05 | Curious., en entier | **troisieme pic** : la preuve | le projet se reconstruit sous le defilement, du post au site | **a faire** |
 | 06 | Toi | le seul moment humain | le portrait | **a faire** |
 | 07 | Ecrire | **la fin, donc le souvenir** | la matiere se pose dans le bouton ; contact et footer ne font qu'une scene | **a faire** |
@@ -317,6 +317,28 @@ plat, a leur format, avec leurs legendes, et la barre reste. Sonde :
 `python3 design-demos/verifie-ruban.py [sortie] [largeur hauteur] [schema]` —
 elle teste ce qui est vraiment peint sous chaque ligne de texte, pas les
 boites.
+
+## 04 — Ce que je fais
+
+**Les quatre lumieres** (scenario choisi le 05/10/2026 parmi trois : les
+quatre lumieres, le comptoir, quatre capsules). La relache apres le ruban,
+courte et calme, toujours dans la matiere : meme sol, meme encre, meme
+fabrique de mur. Quatre portes — Identites, Affiches, Interfaces, Sites —
+composees en tres grand dans la serif ; chacune dit en une ligne ce qu'elle
+contient, avec de vrais noms du ruban. Quand une porte passe au milieu du
+cadre, elle s'allume (encre entiere, les autres a 30 %), **le mur prend la
+couleur d'un vrai travail de ce genre** (Snaki, Halloween BDE, Arbitra, Koya)
+et **trois travaux de ce genre derivent derriere elle**, petits et loin, une
+simple translation composee. Chaque porte est un lien : elle **demande au
+ruban le premier travail de son genre** (`ruban:aller`, par son nom) et le
+ruban y mene par le moteur de defilement ; si le ruban ne repond pas, le
+lien suit son ancre vers la section. Le gestionnaire global des ancres cede
+la main a un clic deja traite (`defaultPrevented`) : sans cela il ramenait
+en tete de section par-dessus la reponse du ruban.
+
+Sans script ou en mouvement reduit : les quatre portes et leurs exemples, a
+plat, toutes allumees. Fichiers : `js/sections/faire.js`,
+`css/sections/04-faire.css`.
 
 ## 01 — La navigation, sans barre
 
