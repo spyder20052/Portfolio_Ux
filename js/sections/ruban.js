@@ -159,14 +159,46 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
   const detail = root.querySelector('[data-ruban-detail]');
   const marque = root.querySelector('[data-ruban-marque]');
   const goo = root.querySelector('[data-ruban-goo]');
+  const lien = root.querySelector('[data-ruban-lien]');
   const cartes = [...piste.querySelectorAll('[data-carte]')].map((el) => ({
     el,
     ar: parseFloat(el.style.getPropertyValue('--ar')) || 1,
     teintes: (el.dataset.teintes || '').split(',').filter(Boolean),
     titre: el.querySelector('b')?.textContent || '',
     detail: el.querySelector('figcaption span')?.textContent || '',
+    // Un site en ligne : son adresse, et sa presentation filmee.
+    lien: el.dataset.lien || '',
+    video: el.querySelector('video'),
+    film: el.dataset.video || '',
     c: 0, w: 0, h: 0, vu: false, sx: 0, largeurEcran: 0,
   }));
+  /**
+   * La presentation filmee d'un site. Elle ne charge rien tant que sa
+   * carte n'est pas a l'ecran, et ne se joue que quand on la regarde —
+   * muette, en boucle, sans commandes : c'est le site qui bouge, pas un
+   * lecteur. Le plus leger qui passe : VP9 quand le navigateur le lit,
+   * et la petite taille sur un ecran etroit.
+   */
+  const vp9 = !!document.createElement('video').canPlayType('video/webm; codecs="vp9"');
+  const source = (c) => `${c.film}-${env.desktop ? 1280 : 720}.${vp9 ? 'webm' : 'mp4'}`;
+  for (const c of cartes) {
+    if (!c.video) continue;
+    c.video.addEventListener('playing', () => c.el.setAttribute('data-joue', ''));
+    c.video.addEventListener('pause', () => c.el.removeAttribute('data-joue'));
+  }
+  function anime() {
+    const dedans = html.dataset.plongee === 'dedans' && !document.hidden;
+    for (const c of cartes) {
+      if (!c.video) continue;
+      const veut = dedans && c === focus && c.vu;
+      if (veut && c.video.paused) {
+        if (!c.video.getAttribute('src')) c.video.src = source(c);
+        c.video.play().catch(() => {});
+      } else if (!veut && !c.video.paused) {
+        c.video.pause();
+      }
+    }
+  }
   /** De ses trois teintes, celle qui a le plus de couleur : c'est elle
       qu'on retient d'une affiche vue de loin, pas la plus sombre. */
   const plusColoree = (cols) => {
@@ -329,6 +361,11 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     if (projet) roule(projet, c.titre);
     if (detail) detail.textContent = c.detail;
     if (compte) compte.innerHTML = `<b>${String(cartes.indexOf(c) + 1).padStart(2, '0')}</b>\u2009/\u2009${cartes.length}`;
+    // Un site en ligne se visite : le lien prend son adresse et son nom.
+    if (lien) {
+      lien.hidden = !c.lien;
+      if (c.lien) { lien.href = c.lien; lien.setAttribute('aria-label', `Voir le site ${c.titre}`); }
+    }
   }
 
   /* ── Une image ────────────────────────────────────────────────── */
@@ -347,6 +384,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
       if (zoome) { scene.style.removeProperty('transform'); scene.style.removeProperty('opacity'); zoome = false; }
       if (gonflee) { noyaux.forEach((n, i) => n.setAttribute('r', rayons0[i])); gonflee = false; }
       situePastille();   // elle a pu changer : l'ouverture la dessine, la main l'ouvre
+      anime();           // dehors, aucune presentation ne tourne
       return;
     }
 
@@ -424,7 +462,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     // main n'ont bouge : la scene est alors immobile, et la boucle ne
     // fait plus que respirer la matiere du menu.
     const s = depart + voyage * clamp(y / plage, 0, 1);
-    if (sRendu !== null && Math.abs(s - sRendu) < 0.02) { remueMatiere(dt); return; }
+    if (sRendu !== null && Math.abs(s - sRendu) < 0.02) { anime(); remueMatiere(dt); return; }
     sRendu = s;
 
     const P = g.P;
@@ -449,6 +487,12 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
         // Hors d'ecran, une carte ne merite pas sa propre couche.
         c.el.style.willChange = vu ? 'transform' : 'auto';
         c.vu = vu;
+        // A l'ecran, sa presentation prend de l'avance : l'en-tete du
+        // fichier seulement, pour partir sans attendre quand on la vise.
+        // La source d'abord, le preload ensuite : relever le preload sur un
+        // element qui n'a encore que ses <source> relance la premiere, la
+        // grande, avant qu'on ait choisi la petite.
+        if (vu && c.video && !c.video.getAttribute('src')) { c.video.src = source(c); c.video.preload = 'metadata'; }
       }
       if (!vu) continue;
       // La ou la carte se trouve a l'ecran : c'est ce qui designe celle
@@ -467,6 +511,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
         `translate3d(${(cx - c.w / 2).toFixed(2)}px, ${(-c.h / 2).toFixed(2)}px, ${cz.toFixed(2)}px) rotateY(${(-t).toFixed(4)}rad)`;
     }
     regarde(vise);
+    anime();
     // Le mur derive a contresens du ruban : la piece a sa propre
     // profondeur, et le travail ne glisse pas sur un decor colle.
     const derive = (voyage ? (s - depart) / voyage : 0) * W * 0.06;
@@ -559,6 +604,9 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     addEventListener('pointermove', auPointeur, { passive: true });
     document.addEventListener('visibilitychange', demande);
     construitMenu();
+    // Dans la scene, les presentations se jouent d'elles-memes : sans
+    // commandes. La planche les leur rend.
+    for (const c of cartes) c.video?.removeAttribute('controls');
   }
 
   function arrete() {
@@ -585,6 +633,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     for (const c of cartes) {
       c.el.style.removeProperty('transform');
       c.el.style.removeProperty('visibility');
+      if (c.video) { c.video.pause(); c.video.setAttribute('controls', ''); c.el.removeAttribute('data-joue'); }
       c.el.style.removeProperty('will-change');
       c.vu = false;
     }

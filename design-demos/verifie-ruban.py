@@ -19,9 +19,12 @@ REDUIT = len(sys.argv) > 5 and sys.argv[5] == "reduit"
 SONDE = """()=>{
   const r = (el) => el.getBoundingClientRect();
   const vue = document.querySelector('[data-ruban-vue]');
-  const textes = [...document.querySelectorAll('.ruban__nom, .ruban__date, .ruban__titre, .ruban__texte')];
+  const textes = [...document.querySelectorAll('.ruban__nom, .ruban__date, .ruban__titre, .ruban__texte, .ruban__projet, .ruban__detail, .ruban__lien:not([hidden])')];
+  // Le nom roule : la couche qui sort (invisible, translatee vers le
+  // haut) ne compte pas, seule la couche en place est du texte.
+  const corps = (el) => el.querySelector('.roule[data-dedans]:not([data-dehors])') || el;
   const lignes = [];
-  for (const el of textes) { const g = document.createRange(); g.selectNodeContents(el);
+  for (const el of textes) { const g = document.createRange(); g.selectNodeContents(corps(el));
     lignes.push(...[...g.getClientRects()].filter((x) => x.width > 1)); }
   const cartes = [...document.querySelectorAll('[data-carte]')].filter((c) => getComputedStyle(c).visibility === 'visible');
   // On teste ce qui est vraiment peint sous chaque ligne, pas la boite
@@ -34,7 +37,7 @@ SONDE = """()=>{
   const vis = (el) => +getComputedStyle(el.closest('[data-ruban-texte]')).opacity > 0.05;
   for (const el of textes) {
     if (!vis(el)) continue;
-    const g = document.createRange(); g.selectNodeContents(el);
+    const g = document.createRange(); g.selectNodeContents(corps(el));
     for (const o of [...g.getClientRects()].filter((x) => x.width > 1)) {
       for (let i = 0; i <= 8; i++) for (let j = 0; j <= 2; j++) {
         const x = o.left + (o.width * i) / 8, y = o.top + (o.height * j) / 2;

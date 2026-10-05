@@ -94,6 +94,26 @@
 }
 .carte figcaption > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .carte figcaption b { font-weight: var(--w-strong); color: var(--ruban-encre); }
+/* Un site en ligne : sur la planche, sa presentation filmee prend la
+   place de l'image, avec ses commandes, et un lien y mene. Rien ne se
+   charge tant qu'on n'appuie pas. */
+.carte video {
+  display: block;
+  height: var(--hc);
+  width: calc(var(--hc) * var(--ar));
+  max-width: 100%;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ruban-encre) 5%, transparent);
+}
+.carte[data-video] img { display: none; }
+.carte__lien {
+  justify-self: start;
+  color: var(--ruban-encre);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in srgb, var(--ruban-encre) 40%, transparent);
+}
+.carte__lien:hover, .carte__lien:focus-visible { text-decoration-color: currentColor; }
 
 .ruban__pied {
   display: grid;
@@ -128,7 +148,7 @@
   transition: width 0.62s var(--e-out), box-shadow var(--t-base) var(--e-out);
 }
 .ruban__goo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.ruban__vu { display: none; }
+.ruban__nomme { display: none; }
 
 @media (min-width: 900px) {
   .ruban__pied { grid-template-columns: auto auto minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 5rem); }
@@ -352,7 +372,51 @@ html[data-plongee="dedans"] .hero__stage { visibility: hidden; }
  * Les legendes des cartes s'effacent : l'information vit en bas.     */
 .ruban[data-scene] .carte figcaption { display: none; }
 .ruban[data-scene] .ruban__texte { display: none; }
-.ruban[data-scene] .ruban__vu { display: block; min-width: 0; }
+.ruban[data-scene] .ruban__nomme { display: block; min-width: 0; }
+
+/* Dans la scene, la presentation filmee se pose sur l'image de sa carte,
+   au meme format, et n'apparait qu'une fois qu'elle joue : jusque-la,
+   c'est l'image qu'on voit. */
+.ruban[data-scene] .carte[data-video] img { display: block; }
+.ruban[data-scene] .carte video {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  aspect-ratio: var(--ar);
+  object-fit: cover;
+  border-radius: 2px;
+  background: none;
+  opacity: 0;
+  transition: opacity 0.6s var(--e-out);
+  pointer-events: none;
+}
+.ruban[data-scene] .carte[data-joue] video { opacity: 1; }
+
+/* Le lien vers le site, a cote de la nature du travail. */
+.ruban[data-scene] .ruban__lien {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  pointer-events: auto;
+  color: var(--ruban-encre);
+  text-decoration: none;
+  padding-bottom: 2px;
+  border-bottom: 1px solid color-mix(in srgb, var(--ruban-encre) 40%, transparent);
+  transition: border-color var(--t-base) var(--e-out);
+}
+/* `hidden` doit gagner sur le display pose ici : sinon le lien du site
+   precedent restait affiche sous un travail qui n'en a pas. */
+.ruban[data-scene] .ruban__lien[hidden] { display: none; }
+.ruban[data-scene] .ruban__lien:hover,
+.ruban[data-scene] .ruban__lien:focus-visible { border-color: currentColor; }
+.ruban[data-scene] .ruban__lien:hover .ruban__fleche,
+.ruban[data-scene] .ruban__lien:focus-visible .ruban__fleche { transform: translate(0.1em, -0.1em); }
+.ruban__fleche { width: 0.85em; height: 0.85em; transition: transform var(--t-base) var(--e-out); }
+/* Pas avant d'etre dedans : pendant la traversee, c'est le hero qui a la main. */
+html:not([data-plongee="dedans"]) .ruban__lien { pointer-events: none; }
 
 .ruban[data-scene] .ruban__tete { max-width: min(26rem, 42vw); }
 .ruban[data-scene] .ruban__nom { font-size: clamp(2.2rem, 1.3rem + 3vw, 4rem); }
@@ -388,13 +452,18 @@ html[data-plongee="dedans"] .hero__stage { visibility: hidden; }
   line-height: 1;
   letter-spacing: -0.022em;
 }
-.ruban[data-scene] .ruban__detail {
+/* La nature du travail et le lien du site, sur une seule ligne. */
+.ruban[data-scene] .ruban__ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3em 1.4em;
   margin-top: 0.4em;
   font-size: var(--step--1);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--ruban-doux);
 }
+.ruban[data-scene] .ruban__detail { color: var(--ruban-doux); }
 
 /* Le nom roule : les lettres en place sortent par le haut, les suivantes
    arrivent par le bas, chacune un souffle apres sa voisine. */

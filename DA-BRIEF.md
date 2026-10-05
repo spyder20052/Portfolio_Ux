@@ -181,7 +181,7 @@ minuscule (48 px de large, moins d'un kilooctet chacune :
 le flou. Deux calques se relaient en fondu, et le mur derive a contresens du
 ruban — il deborde largement de l'ecran, sinon sa derive decouvre une
 bande de sol sur le bord. Par-dessus, un lavis vertical garde le haut et le bas lisibles — le
-contraste du texte a ete mesure sur les seize murs possibles : 6,1 minimum le
+contraste du texte a ete mesure sur les seize murs d'alors : 6,1 minimum le
 jour, 4,9 la nuit — et le grain fin, sur le mur seulement.
 
 Quatre fonds ont ete essayes et ecartes avant celui-la : une nappe d'eau
@@ -214,7 +214,24 @@ travaux marques) puis retire : « remets l'animation au scroll comme c'etait ».
 Le defilement est donc regulier ; un travail large reste a l'ecran plus
 longtemps qu'une affiche etroite, simplement parce qu'il est plus large.
 
-Seize travaux reels, **tous a la meme hauteur**, chacun a son format — rien
+**Deux sites en ligne, avec leur presentation filmee** (05/10/2026) : Curious.
+(landing page d'un mix pour yaourt, `curious-kspynel.vercel.app`) et Koya
+(site vitrine d'un restaurant de Cotonou, `koya-drab.vercel.app`). Ils sont en
+positions 3 et 4, pas 1 et 2 : le ruban avance deja pendant la traversee, et a
+l'entree le point de mire est sur la troisieme carte — les deux premieres ne
+sont jamais nommees. Quand leur carte est visee, sa presentation se joue
+dessus, muette, en boucle, sans commandes (`data-video`), et le lien « Voir le
+site » apparait sur la ligne de la nature du travail (`data-lien`) — pas sur
+une ligne de plus : elle faisait remonter le nom sous les grandes cartes des
+ecrans courts. Rien ne charge avant que la carte soit a l'ecran (alors
+l'en-tete du fichier seulement), et le plus leger qui passe est choisi : VP9
+quand le navigateur le lit, sinon H.264 ; 720 px sous 900 px de large, 1280
+au-dessus — 1,6 a 4,6 Mo au lieu de 61 et 124 Mo pour les captures brutes
+(`design-demos/entrees/videos/`, hors de `public/`). Sans script ou en
+mouvement reduit, la planche montre la video avec ses commandes a la place de
+l'image, et le lien dans la legende.
+
+Dix-huit travaux reels, **tous a la meme hauteur**, chacun a son format — rien
 n'est rogne — et leur centre sur la meme ligne : le haut et le bas du ruban
 dessinent deux courbes continues. Un decalage vertical calcule par carte les
 cassait en escalier, il a ete retire.
