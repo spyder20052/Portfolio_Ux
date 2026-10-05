@@ -163,10 +163,12 @@
   inset: 0 0 auto 0;
   width: 100%;
 }
+/* Fermee tant que la matiere du titre n'est pas ouverte : c'est elle
+   qu'on regarde gonfler, et il n'y a rien a voir du monde. */
 .ruban[data-scene] .ruban__vue[data-ferme] { visibility: hidden; }
-/* Pendant que la matiere remplit sa cage, on ne voit qu'elle. */
-.ruban[data-scene] .ruban__vue[data-remplit] { background: none; }
-.ruban[data-scene] .ruban__vue[data-remplit] :is(.ruban__monde, .ruban__paroi) { opacity: 0; }   /* pas visibility : les cartes ont la leur */
+/* Pas seulement cachee : les cartes portent leur propre visibilite, et
+   un jour de deux pixels laissait passer un point de carte. */
+.ruban[data-scene] .ruban__vue[data-ferme] .ruban__monde { opacity: 0; }
 
 /* Agrandi pendant la traversee, le hero ne doit pas elargir la page. */
 html[data-ruban] .hero { overflow: clip; }
@@ -426,10 +428,11 @@ html[data-plongee="dedans"] .nav__dot { color: var(--forme-1); }
    le titre. Elle ne porte plus le menu. */
 .ruban__menu { display: contents; }
 
-/* La traversee. La matiere remplit la capsule — meme degrade que dans
-   le titre — puis s'eclaircit a mesure qu'on passe au travers. */
-.ruban__voile, .ruban__paroi { display: none; }
-.ruban[data-scene] :is(.ruban__voile, .ruban__paroi) {
+/* La traversee. La matiere qui gonfle et s'ouvre est celle du titre,
+   dans le hero, sous la vue ; ici, seulement la paroi de la capsule,
+   vue de l'interieur : un lisere chaud quand le jour atteint les bords. */
+.ruban__paroi { display: none; }
+.ruban[data-scene] .ruban__paroi {
   display: block;
   position: absolute;
   left: 0;
@@ -438,11 +441,6 @@ html[data-plongee="dedans"] .nav__dot { color: var(--forme-1); }
   border-radius: var(--r-full);
   transform-origin: 0 0;
   will-change: transform, opacity;
-}
-.ruban[data-scene] .ruban__voile {
-  background: linear-gradient(162deg, var(--forme-1), var(--forme-2));
-}
-.ruban[data-scene] .ruban__paroi {
   box-shadow:
     inset 0 0 0 1.5px color-mix(in srgb, var(--forme-1) 70%, transparent),
     inset 0 0 3.5rem color-mix(in srgb, var(--forme-2) 55%, transparent);

@@ -149,18 +149,27 @@ l'integration est dans l'historique (commits `a8a4772`, `602c8cd`).
 ## 03 — Le ruban
 
 **La traversee.** Des qu'on descend, le hero reste en place une course de 90 %
-d'ecran, le temps d'etre avale. Trois temps, tous lies au defilement :
+d'ecran, le temps d'etre avale. Une seule matiere, un seul mouvement, lie au
+defilement des le premier pixel :
 
-1. la matiere **remplit sa cage** — le remplissage part du coeur de la matiere,
-   la ou elle est a cet instant, avec un bord flou : elle se repand ;
-2. **la camera plonge vers la pastille** : le hero grandit autour d'elle
-   jusqu'a 4,2 fois, les mots s'ecartent en passant, rien n'est mange ; la
-   matiere s'eclaircit et la pastille devient une fenetre sur le ruban ;
-3. **la matiere se perce** — un trou s'ouvre en son centre et decouvre le
-   ruban — puis la capsule prend de l'avance et couvre l'ecran pendant que le
-   hero s'efface. Sa paroi se voit un instant de l'interieur, un lisere chaud.
-   La matiere ne devient jamais translucide : a moitie transparente au-dessus
-   du mur clair, elle donnait une bouillie.
+1. la matiere **gonfle dans sa cage** : ce sont ses propres noyaux qui
+   grossissent (jusqu'a 4,2 fois leur rayon, `GONFLE`), fondus par son filtre,
+   coupes par la cage — c'est son bord a elle, pas un voile pose dessus. En
+   meme temps, **la camera avance deja** : le hero grandit autour de la
+   pastille jusqu'a 4,2 fois, les mots s'ecartent en passant, rien n'est mange ;
+2. **elle s'ouvre** : un jour a la forme de la cage grandit en son centre et
+   decouvre le ruban ; autour, la matiere vit toujours ; quand le jour atteint
+   les bords, la paroi se voit un instant de l'interieur, un lisere chaud ;
+3. **elle avale** : la capsule prend de l'avance et couvre l'ecran pendant que
+   le hero s'efface.
+
+La version d'avant (05/10/2026, « pas naturelle, pas belle ») posait un voile
+plat qui se repandait sous le noyau net avec un bord flou, puis le perforait :
+deux textures l'une sur l'autre, une tache, et 160 px de defilement ou rien ne
+bougeait. Le voile n'existe plus ; la matiere de la traversee est celle du
+titre. Un jour de deux pixels laissait passer un point de carte a travers la
+vue « cachee » (les cartes portent leur propre visibilite) : la vue fermee
+eteint aussi son monde.
 
 **Le mur est le travail.** La couleur du travail qui passe au centre tient
 **toute la section** — un lavis plein de sa teinte la plus coloree — et son

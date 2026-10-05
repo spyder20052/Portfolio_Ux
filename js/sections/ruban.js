@@ -39,6 +39,7 @@ const RETARD = 0.075;      // s, constante de temps du suivi
 const PLONGEE = 0.9;       // hauteurs d'ecran pour traverser la capsule
 const COURSE = 3;          // hauteurs d'ecran de ruban, une fois dedans
 const ZOOM = 4.2;          // de combien la camera s'approche du hero pendant la traversee
+const GONFLE = 3.2;        // de combien les noyaux de la matiere grossissent pour remplir la cage
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const lerpLog = (a, b, t) => a * Math.pow(b / a, t);   // un zoom a vitesse constante
@@ -144,13 +145,15 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
   const murs = [...root.querySelectorAll('[data-ruban-mur]')];
   let murActif = 0;
   const piste = root.querySelector('[data-ruban-piste]');
-  const voile = root.querySelector('[data-ruban-voile]');
   const paroi = root.querySelector('[data-ruban-paroi]');
   const textes = [...root.querySelectorAll('[data-ruban-texte]')];
   const hero = document.querySelector('[data-hero]');
   const pill = document.querySelector('[data-pill]');
   const scene = hero?.querySelector('[data-stage]');
   const noyaux = pill ? [...pill.querySelectorAll('[data-goo] circle')] : [];
+  // Leurs rayons au repos : la traversee les gonfle, puis les rend.
+  const rayons0 = noyaux.map((n) => n.getAttribute('r'));
+  let gonflee = false;
   const compte = root.querySelector('[data-ruban-compte]');
   const projet = root.querySelector('[data-ruban-projet]');
   const detail = root.querySelector('[data-ruban-detail]');
@@ -338,98 +341,82 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     vue.toggleAttribute('data-fixe', arrivee > 0);
 
     const d = clamp(y / plongee, 0, 1);
-    vue.toggleAttribute('data-ferme', d <= 0);
     if (d <= 0) {
+      vue.toggleAttribute('data-ferme', true);
       html.dataset.plongee = 'dehors';
       if (zoome) { scene.style.removeProperty('transform'); scene.style.removeProperty('opacity'); zoome = false; }
+      if (gonflee) { noyaux.forEach((n, i) => n.setAttribute('r', rayons0[i])); gonflee = false; }
       situePastille();   // elle a pu changer : l'ouverture la dessine, la main l'ouvre
       return;
     }
 
     /* La traversee ------------------------------------------------
-     * Trois temps :
-     *   a   la matiere remplit sa cage ;
-     *   z   la camera plonge vers la pastille : le hero grandit autour
-     *       d'elle, rien n'est mange, les mots s'ecartent en passant ;
-     *   c   la capsule prend de l'avance et couvre l'ecran, pendant que
-     *       le hero s'efface derriere.                                  */
+     * Une seule matiere, un seul mouvement, des le premier pixel :
+     *   elle gonfle   ses propres noyaux grossissent jusqu'a remplir la
+     *                 cage — c'est son bord a elle, celui du filtre de
+     *                 fusion, pas un voile pose dessus — pendant que la
+     *                 camera avance deja vers la pastille ;
+     *   elle s'ouvre  un jour s'ouvre en son centre, a la forme de la
+     *                 cage, et decouvre le monde ; autour, la matiere
+     *                 vit toujours ; la paroi se voit de l'interieur ;
+     *   elle avale    la capsule prend de l'avance et couvre l'ecran,
+     *                 pendant que le hero s'efface derriere.
+     * Avant : un voile plat se repandait sous le noyau net avec un bord
+     * flou, puis se perforait — deux textures, une tache, et 160 px de
+     * defilement ou rien ne bougeait.                                  */
     // Chaque plongee part de la pastille telle qu'elle est a cet instant :
     // les polices, l'ouverture et la main ont pu la deplacer depuis.
     if (!zoome) situePastille();
-    const a = smooth(0, 0.12, d);
-    const b = clamp((d - 0.12) / 0.88, 0, 1);
-    const z = lerpLog(1, ZOOM, smooth(0, 0.72, b));
-    const c = smooth(0.3, 1, b);
+    const gonfle = smooth(0, 0.24, d);
+    const z = lerpLog(1, ZOOM, smooth(0, 0.78, d));
+    const jour = smooth(0.2, 0.56, d);
+    const c = smooth(0.56, 1, d);
     const pr = pill0;
     const pcx = pr.left + pr.width / 2, pcy = pr.top + pr.height / 2;
     const Hf = H * 1.3, Wf = W + H * 1.3;
     const pw = pr.width * z, ph = pr.height * z;
+    // Le jour a la forme de la cage et grandit jusqu'a elle ; puis la
+    // capsule, elle, grandit jusqu'a l'ecran.
+    const jw = Math.max(2, pw * jour), jh = Math.max(1, ph * jour);
     const cap = {
       x: lerp(pcx, W / 2, c),
       y: lerp(pcy, H / 2, c),
-      w: lerpLog(pw, Math.max(pw, Wf), c),
-      h: lerpLog(ph, Math.max(ph, Hf), c),
+      w: lerpLog(jw, Math.max(jw, Wf), c),
+      h: lerpLog(jh, Math.max(jh, Hf), c),
     };
     const dedans = c >= 1 || couvre(cap, W, H);
     html.dataset.plongee = dedans ? 'dedans' : 'bord';
 
-    // Deux masques, deux moments, un seul calque :
-    //   avant   le remplissage part du coeur de la matiere, la ou elle
-    //           est a cet instant, et gagne la cage — elle se repand ;
-    //   apres   un trou s'ouvre au centre et decouvre le monde. La
-    //           matiere ne devient jamais transparente : elle se perce.
-    //           A moitie transparente au-dessus d'un mur clair, elle
-    //           donnait une bouillie.
-    const remplit = b <= 0;
-    vue.toggleAttribute('data-remplit', remplit);
-    if (remplit) {
-      cap.w = pr.width; cap.h = pr.height;
-      let mx2 = 0, my2 = 0;
-      for (const n of noyaux) { const r = n.getBoundingClientRect(); mx2 += r.left + r.width / 2; my2 += r.top + r.height / 2; }
-      mx2 = noyaux.length ? mx2 / noyaux.length - (pcx - pr.width / 2) : pr.width / 2;
-      my2 = noyaux.length ? my2 / noyaux.length - (pcy - pr.height / 2) : pr.height / 2;
-      const r1 = a * 170, r0 = Math.max(0, r1 - 50);
-      const m = `radial-gradient(ellipse farthest-side at ${(100 * clamp(mx2 / pr.width, 0, 1)).toFixed(1)}% ${(100 * clamp(my2 / pr.height, 0, 1)).toFixed(1)}%, #000 ${r0.toFixed(1)}%, transparent ${r1.toFixed(1)}%)`;
-      voile.style.maskImage = m;
-      voile.style.webkitMaskImage = m;
-      voile.style.opacity = '1';
-    } else {
-      const trou = smooth(0.14, 0.52, b);
-      if (trou >= 1) {
-        voile.style.opacity = '0';
-        if (voile.style.maskImage) { voile.style.maskImage = ''; voile.style.webkitMaskImage = ''; }
-      } else {
-        const r0 = trou * 132, r1 = r0 + 26;
-        const m = `radial-gradient(farthest-side at 50% 50%, transparent ${r0.toFixed(1)}%, #000 ${r1.toFixed(1)}%)`;
-        voile.style.maskImage = m;
-        voile.style.webkitMaskImage = m;
-        voile.style.opacity = '1';
-      }
-    }
+    // La matiere gonfle dans le repere de son dessin : ses noyaux
+    // grossissent, le filtre les fond, la cage les coupe.
+    for (let i = 0; i < noyaux.length; i++) noyaux[i].setAttribute('r', (rayons0[i] * (1 + gonfle * GONFLE)).toFixed(1));
+    gonflee = true;
+    // Tant qu'elle n'est pas ouverte, il n'y a rien a voir du monde.
+    vue.toggleAttribute('data-ferme', jour <= 0);
 
     // Le hero, vu de plus pres. L'origine est le centre de la pastille :
     // c'est vers elle qu'on avance.
     if (!zoome) { scene.style.transformOrigin = `${pcx.toFixed(1)}px ${pcy.toFixed(1)}px`; zoome = true; }
     scene.style.transform = `scale(${z.toFixed(4)})`;
-    scene.style.opacity = (1 - smooth(0.34, 0.8, b)).toFixed(3);
+    scene.style.opacity = (1 - smooth(0.6, 0.9, d)).toFixed(3);
 
-    // La capsule decoupe ce qu'on voit du monde : tant qu'elle n'a pas
-    // couvert l'ecran, on ne voit le ruban qu'a travers elle.
+    // Le jour, puis la capsule, decoupent ce qu'on voit du monde : tant
+    // qu'elle n'a pas couvert l'ecran, on ne voit le ruban qu'au travers.
     if (dedans) {
       vue.style.clipPath = 'none';
     } else {
       const t2 = cap.y - cap.h / 2, l2 = cap.x - cap.w / 2;
       vue.style.clipPath = `inset(${t2.toFixed(1)}px ${(W - l2 - cap.w).toFixed(1)}px ${(H - t2 - cap.h).toFixed(1)}px ${l2.toFixed(1)}px round ${(cap.h / 2).toFixed(1)}px)`;
     }
-    for (const el of [voile, paroi]) {
-      el.style.width = `${cap.w.toFixed(1)}px`;
-      el.style.height = `${cap.h.toFixed(1)}px`;
-      el.style.transform = `translate(${(cap.x - cap.w / 2).toFixed(1)}px, ${(cap.y - cap.h / 2).toFixed(1)}px)`;
-    }
-    paroi.style.opacity = (smooth(0, 0.12, b) * (1 - smooth(0.7, 0.95, b))).toFixed(3);
+    paroi.style.width = `${cap.w.toFixed(1)}px`;
+    paroi.style.height = `${cap.h.toFixed(1)}px`;
+    paroi.style.transform = `translate(${(cap.x - cap.w / 2).toFixed(1)}px, ${(cap.y - cap.h / 2).toFixed(1)}px)`;
+    // La paroi apparait quand le jour atteint les bords de la cage, et
+    // s'efface une fois l'ecran couvert.
+    paroi.style.opacity = (smooth(0.4, 0.58, d) * (1 - smooth(0.8, 0.97, d))).toFixed(3);
     // Le monde est plus loin que la paroi : il grandit moins vite.
-    monde.style.transform = c < 1 ? `scale(${lerp(0.72, 1, smooth(0, 1, b)).toFixed(4)})` : '';
-    const lu = smooth(0.62, 0.95, b);
+    monde.style.transform = c < 1 ? `scale(${lerp(0.72, 1, smooth(0.2, 1, d)).toFixed(4)})` : '';
+    const lu = smooth(0.7, 0.97, d);
     for (const el of textes) el.style.opacity = lu < 1 ? lu.toFixed(3) : '';
 
     /* Le ruban ----------------------------------------------------- */
@@ -590,11 +577,11 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     delete html.dataset.plongee;
     html.style.removeProperty('--plongee');
     root.style.removeProperty('--ruban-course');
-    for (const el of [vue, monde, fond, voile, paroi, ...textes]) el.removeAttribute('style');
+    for (const el of [vue, monde, fond, paroi, ...textes]) el.removeAttribute('style');
     scene.style.removeProperty('transform'); scene.style.removeProperty('opacity'); scene.style.removeProperty('transform-origin'); zoome = false;
+    if (gonflee) { noyaux.forEach((n, i) => n.setAttribute('r', rayons0[i])); gonflee = false; }
     vue.removeAttribute('data-fixe');
     vue.removeAttribute('data-ferme');
-    vue.removeAttribute('data-remplit');
     for (const c of cartes) {
       c.el.style.removeProperty('transform');
       c.el.style.removeProperty('visibility');
