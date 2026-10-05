@@ -166,6 +166,10 @@
 .ruban[data-scene] {
   margin-top: calc(-100svh - var(--plongee, 90svh));
   height: calc(100svh + var(--plongee, 90svh) + var(--ruban-course, 300svh));
+  /* La section couvre le hero : elle ne doit pas lui prendre la main.
+     Sans cela, le survol de la pastille du titre ne passait plus. Ce qui
+     se clique dans le ruban (le lien du site, la regle) reprend la sienne. */
+  pointer-events: none;
   /* Le sol n'appartient qu'a la vue : pendant la traversee, ce qui
      entoure la capsule doit rester la page. */
   background: none;
