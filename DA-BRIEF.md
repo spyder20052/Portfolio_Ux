@@ -154,7 +154,12 @@ l'integration est dans l'historique (commits `a8a4772`, `602c8cd`).
 ## 03 — Le ruban
 
 **La traversee.** Des qu'on descend, le hero reste en place une course de 90 %
-d'ecran, le temps d'etre avale. Une seule matiere, un seul mouvement, lie au
+d'ecran, le temps d'etre avale. La section du ruban commence en meme temps que
+le hero (elle remonte de toute sa hauteur mesuree) : sa vue est collee des le
+premier pixel, par-dessus le hero, decoupee a la forme de la capsule. Avant,
+elle etait fixee puis devenait collee a l'arrivee de la section — une bascule
+de position, donc une couche a refaire, a l'instant meme ou l'on arrive
+(05/10/2026, « un petit glitch desagreable quand je viens sur la section »). Une seule matiere, un seul mouvement, lie au
 defilement des le premier pixel :
 
 1. la matiere **gonfle dans sa cage** : ce sont ses propres noyaux qui
@@ -211,7 +216,9 @@ chacun :
    doit aussi s'afficher dans le sol ») ;
 3. **la lumiere sur le travail vise** — au defilement, jamais au survol : sa
    couleur rayonne sur le mur derriere lui (une lueur lissee par le script,
-   pas par une transition), son ombre se creuse, les voisines reculent d'un
+   pas par une transition ; sa couleur change en fondu entre deux calques,
+   elle ne s'eteint jamais — eteinte puis rallumee, elle clignotait quand les
+   cartes defilaient vite), son ombre se creuse, les voisines reculent d'un
    voile de sol a 12 % (sa propre couche, pour que le fondu se compose) ;
 4. **la regle des dix-huit** — en bas a droite, un trait par travail, large
    comme sa carte, a sa couleur ; le courant haut et plein ; chacun un bouton
@@ -224,7 +231,8 @@ chacun :
    dans le lavis (une couche plein ecran de plus coutait trois millisecondes) ;
 6. **la couleur qui balaie** — quand le travail vise change, une vague de sa
    teinte traverse le mur de droite a gauche pendant le fondu ; une simple
-   translation, composee seulement le temps de passer. Un masque anime sur
+   translation, composee seulement le temps de passer, et pas plus d'une par
+   demi-seconde. Un masque anime sur
    le mur flou aurait repeint tout l'ecran a chaque image : ecarte.
 
 Le prix, mesure (processeur ralenti quatre fois, defilement de 4 s, rendu

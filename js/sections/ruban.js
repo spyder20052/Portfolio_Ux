@@ -137,6 +137,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
   const fond = root.querySelector('[data-ruban-fond]');
   const murs = [...root.querySelectorAll('[data-ruban-mur]')];
   let murActif = 0;
+  let vagueT = 0;     // quand la derniere vague est partie
   const piste = root.querySelector('[data-ruban-piste]');
   const paroi = root.querySelector('[data-ruban-paroi]');
   const vague = root.querySelector('[data-ruban-vague]');
@@ -232,6 +233,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
   let actif = false;
   let lueur = null;   // la lumiere sur le travail vise, posee par la scene
   let lueurX = null;  // ou elle est, lissee par le script
+  let lueurActif = 0; // lequel de ses deux calques porte la couleur
   let uMire = 0;      // l'abscisse du ruban qui passe au point de mire
 
   /* ── La regle des dix-huit ────────────────────────────────────────
@@ -316,6 +318,13 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     plongee = H * PLONGEE;
     html.style.setProperty('--plongee', `${plongee.toFixed(0)}px`);
     root.style.setProperty('--ruban-course', `${(H * COURSE).toFixed(0)}px`);
+    // La section commence en meme temps que le hero — elle remonte de
+    // toute sa hauteur, mesuree (sur un petit ecran le hero est plus haut
+    // qu'un ecran) — et dure cette hauteur, un ecran et la course. Sa vue
+    // est ainsi collee des le premier pixel, sans bascule a l'arrivee.
+    const heroH = hero.offsetHeight;
+    root.style.marginTop = `-${heroH}px`;
+    root.style.height = `${(heroH + H + H * COURSE).toFixed(0)}px`;
     // Tout le defilement, du haut du hero a la fin de la section, fait
     // avancer le ruban : il bouge deja pendant qu'on y entre.
     origine = hero.getBoundingClientRect().top + scrollY;
@@ -364,7 +373,11 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     murActif = 1 - murActif;
     // La couleur qui arrive balaie le mur depuis la droite, dans le sens
     // du travail : l'animation est relancee a chaque changement.
-    if (vague && change) {
+    // Pas plus d'une vague par demi-seconde : quand les cartes defilent
+    // vite, les vagues se chevauchaient.
+    const now = performance.now();
+    if (vague && change && now - vagueT > 500) {
+      vagueT = now;
       vague.style.setProperty('--teinte', c.lumiere);
       vague.removeAttribute('data-passe');
       void vague.offsetWidth;
@@ -412,10 +425,15 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     focus?.el.removeAttribute('data-vise');
     c.el.setAttribute('data-vise', '');
     if (lueur) {
-      // Sa couleur rayonne sur le mur derriere lui : elle s'eteint un
-      // instant pour changer de couleur, puis revient.
-      lueur.style.opacity = '0';
-      plusTard(() => { lueur.style.setProperty('--lueur', c.lumiere); lueur.style.opacity = ''; }, 160);
+      // Sa couleur rayonne sur le mur derriere lui. Deux calques se
+      // relaient en fondu : la lueur ne s'eteint jamais entre deux
+      // travaux — eteinte puis rallumee, elle clignotait quand les
+      // cartes defilaient vite, a l'arrivee surtout.
+      const entrant = lueur.children[1 - lueurActif], sortant = lueur.children[lueurActif];
+      entrant.style.setProperty('--lueur', c.lumiere);
+      entrant.setAttribute('data-vif', '');
+      sortant.removeAttribute('data-vif');
+      lueurActif = 1 - lueurActif;
     }
     focus?.trait?.removeAttribute('aria-current');
     c.trait?.setAttribute('aria-current', 'true');
@@ -434,11 +452,6 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
   /* ── Une image ────────────────────────────────────────────────── */
   function dessine(y, dt) {
     const W = g.W, H = g.H;
-
-    // La vue : fixee pendant la traversee, collee ensuite. Les deux
-    // positions coincident a l'instant de la bascule.
-    const arrivee = root.getBoundingClientRect().top;
-    vue.toggleAttribute('data-fixe', arrivee > 0);
 
     const d = clamp(y / plongee, 0, 1);
     if (d <= 0) {
@@ -695,6 +708,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
       lueur = document.createElement('i');
       lueur.className = 'ruban__lueur';
       lueur.setAttribute('aria-hidden', 'true');
+      lueur.append(document.createElement('i'), document.createElement('i'));
       piste.before(lueur);
     }
     // Le sol : chaque carte se reflete dessous. Le reflet est une copie
@@ -735,17 +749,17 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     for (const t of minuteurs) clearTimeout(t);
     minuteurs.clear();
     matiere = null;
-    lueur?.remove(); lueur = null; lueurX = null;
+    lueur?.remove(); lueur = null; lueurX = null; lueurActif = 0;
     delete root.dataset.scene;
     delete html.dataset.ruban;
     delete html.dataset.plongee;
     html.style.removeProperty('--plongee');
     root.style.removeProperty('--ruban-course');
+    root.style.removeProperty('margin-top'); root.style.removeProperty('height');
     for (const el of [vue, monde, fond, paroi, ...textes]) el.removeAttribute('style');
     if (vague) { vague.removeAttribute('style'); vague.removeAttribute('data-passe'); }
     scene.style.removeProperty('transform'); scene.style.removeProperty('opacity'); scene.style.removeProperty('transform-origin'); zoome = false;
     if (gonflee) { noyaux.forEach((n, i) => n.setAttribute('r', rayons0[i])); gonflee = false; }
-    vue.removeAttribute('data-fixe');
     vue.removeAttribute('data-ferme');
     for (const c of cartes) {
       c.el.style.removeProperty('transform');

@@ -69,7 +69,8 @@ async def main():
         await page.wait_for_timeout(2600)
         passer = page.locator('[data-intro-passer]')
         if await passer.is_visible(): await passer.click(); await page.wait_for_timeout(1500)
-        max_ = await page.evaluate("document.documentElement.scrollHeight - innerHeight")
+        # la fin du ruban, pas celle de la page : d'autres sections suivent
+        max_ = await page.evaluate("(()=>{const r=document.querySelector('#realisations'); return r.getBoundingClientRect().top + scrollY + r.offsetHeight - innerHeight;})()")
         # instants : fractions de la traversee (hauteur d'ecran * 0.9), puis du reste
         plong = H * 0.9
         ys = [0, plong*0.06, plong*0.14, plong*0.3, plong*0.5, plong*0.7, plong, plong + H*0.5]

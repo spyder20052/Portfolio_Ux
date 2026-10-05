@@ -156,12 +156,16 @@
 }
 
 /* ══ La scene ══════════════════════════════════════════════════════
- * La section dure une hauteur d'ecran et la course du ruban. Sa vue
- * est collee en haut ; pendant la traversee, quand la section n'est
- * pas encore arrivee, elle est fixee par-dessus le hero et decoupee a
- * la forme de la capsule.                                          */
+ * La section commence en meme temps que le hero (elle remonte de toute
+ * sa hauteur) et dure la traversee, une hauteur d'ecran et la course du
+ * ruban. Sa vue est collee en haut des le premier pixel : pendant la
+ * traversee elle passe par-dessus le hero, decoupee a la forme de la
+ * capsule. Avant, elle etait fixee puis devenait collee a l'arrivee de
+ * la section : une bascule de position, donc une couche a refaire, a
+ * l'instant meme ou l'on arrive.                                     */
 .ruban[data-scene] {
-  height: calc(100svh + var(--ruban-course, 300svh));
+  margin-top: calc(-100svh - var(--plongee, 90svh));
+  height: calc(100svh + var(--plongee, 90svh) + var(--ruban-course, 300svh));
   /* Le sol n'appartient qu'a la vue : pendant la traversee, ce qui
      entoure la capsule doit rester la page. */
   background: none;
@@ -177,11 +181,6 @@
   background: var(--ruban-sol);
   pointer-events: none;    /* rien ici ne se clique ; le hero garde la main */
   contain: layout paint;
-}
-.ruban[data-scene] .ruban__vue[data-fixe] {
-  position: fixed;
-  inset: 0 0 auto 0;
-  width: 100%;
 }
 /* Fermee tant que la matiere du titre n'est pas ouverte : c'est elle
    qu'on regarde gonfler, et il n'y a rien a voir du monde. */
@@ -446,16 +445,22 @@ html[data-plongee="dedans"] .hero__stage { visibility: hidden; }
   top: 0;
   width: 66vmin;
   height: 66vmin;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--lueur, transparent) 64%, transparent), transparent);
-  opacity: 0.9;
-  will-change: transform, opacity;
+  will-change: transform;
   pointer-events: none;
   /* Elle glisse d'une carte a l'autre par le script, pas par une
      transition : relancee a chaque image, une transition coutait plus
-     que le mouvement lui-meme. */
-  transition: opacity 0.4s linear;
+     que le mouvement lui-meme. Sa couleur, elle, change en fondu entre
+     deux calques : elle ne s'eteint jamais. */
 }
+.ruban[data-scene] .ruban__lueur i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--lueur, transparent) 64%, transparent), transparent);
+  opacity: 0;
+  transition: opacity 0.6s var(--e-out);
+}
+.ruban[data-scene] .ruban__lueur i[data-vif] { opacity: 0.9; }
 .ruban[data-scene] .carte::after {
   content: "";
   position: absolute;
