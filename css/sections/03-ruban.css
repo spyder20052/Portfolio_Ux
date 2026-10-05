@@ -316,6 +316,22 @@ html[data-plongee="dedans"] .hero__stage { visibility: hidden; }
   .ruban[data-scene] :is(.ruban__halos i > span, .ruban__halos b) { animation: none; }
 }
 
+/* ── Le bord chaud ─────────────────────────────────────────────────
+ * Le bord droit, par ou les travaux entrent, garde une lueur de la
+ * matiere qu'on a traversee : on est dedans, le ruban en sort. Sur le
+ * mur seulement, sous les cartes — jamais sur les visuels. */
+.ruban__bord { display: none; }
+.ruban[data-scene] .ruban__bord {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to left,
+    color-mix(in srgb, var(--forme-1) 48%, transparent),
+    color-mix(in srgb, var(--forme-2) 16%, transparent) 15%,
+    transparent 38%);
+}
+
 /* La piste porte la perspective ; chaque carte y est posee en 3D par
    le script, a partir du centre de l'ecran. */
 .ruban[data-scene] .ruban__piste {
