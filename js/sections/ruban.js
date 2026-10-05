@@ -174,7 +174,12 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
    * et la petite taille sur un ecran etroit.
    */
   const vp9 = !!document.createElement('video').canPlayType('video/webm; codecs="vp9"');
-  const source = (c) => `${c.film}-${env.desktop ? 1280 : 720}.${vp9 ? 'webm' : 'mp4'}`;
+  // Les deux tailles encodees, grande puis petite ; 1280 et 720 par defaut,
+  // mais un film en portrait (4:5) n'a pas besoin d'etre si large.
+  const source = (c) => {
+    const tailles = (c.el.dataset.tailles || '1280,720').split(',');
+    return `${c.film}-${env.desktop ? tailles[0] : tailles[1]}.${vp9 ? 'webm' : 'mp4'}`;
+  };
   for (const c of cartes) {
     if (!c.video) continue;
     c.video.addEventListener('playing', () => c.el.setAttribute('data-joue', ''));
