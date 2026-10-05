@@ -57,11 +57,13 @@ const lerpLog = (a, b, t) => a * Math.pow(b / a, t);   // un zoom a vitesse cons
 function geometrie(W, H) {
   // Les valeurs du paysage sont ajustees sur la reference : a hauteur
   // egale au depart, une carte fait 1,05 fois sa taille a mi-ecran,
-  // 1,5 fois aux trois quarts, pres de 2 fois au bord droit.
+  // 1,5 fois aux trois quarts, pres de 2 fois au bord droit. Depuis que
+  // l'en-tete tient sur une ligne, les cartes prennent 37 % de l'ecran
+  // au lieu de 33.
   const portrait = W < H * 0.9;
   const g = portrait
     ? { hc: Math.min(H * 0.25, W * 0.5), P: W * 1.1, fb: 0.08, L: W * 0.95, tm: 0.95 }
-    : { hc: Math.min(H * 0.33, W * 0.26), P: W * 0.96, fb: 0.2, L: W * 0.68, tm: 1.01 };
+    : { hc: Math.min(H * 0.37, W * 0.28), P: W * 0.96, fb: 0.2, L: W * 0.68, tm: 1.01 };
   g.W = W; g.H = H; g.portrait = portrait;
   g.xb = (g.fb - 0.5) * W;
   g.gap = g.hc * 0.075;

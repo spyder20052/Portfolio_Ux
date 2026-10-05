@@ -217,9 +217,9 @@ longtemps qu'une affiche etroite, simplement parce qu'il est plus large.
 **Deux sites en ligne, avec leur presentation filmee** (05/10/2026) : Curious.
 (landing page d'un mix pour yaourt, `curious-kspynel.vercel.app`) et Koya
 (site vitrine d'un restaurant de Cotonou, `koya-drab.vercel.app`). Ils sont en
-positions 3 et 4, pas 1 et 2 : le ruban avance deja pendant la traversee, et a
-l'entree le point de mire est sur la troisieme carte — les deux premieres ne
-sont jamais nommees. Quand leur carte est visee, sa presentation se joue
+positions 4 et 5, pas 1 et 2 : le ruban avance deja pendant la traversee, et a
+l'entree le point de mire tombe sur la quatrieme carte (mesure avec leurs
+cartes larges) — les premieres ne sont jamais nommees. Quand leur carte est visee, sa presentation se joue
 dessus, muette, en boucle, sans commandes (`data-video`), et le lien « Voir le
 site » apparait sur la ligne de la nature du travail (`data-lien`) — pas sur
 une ligne de plus : elle faisait remonter le nom sous les grandes cartes des
