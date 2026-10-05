@@ -63,12 +63,22 @@ n'aime pas ». La lanterne reste gardee pour une autre occasion.)
 | 01 | Navigation | ne gene jamais | deux marques, l'encre suit le sol | **fait** |
 | 02 | Hero | **premier pic** | la matiere en cage, les chaines autour | **fait** — l'evasion est retiree pour le moment |
 | 03 | Le ruban | **second pic** : l'ampleur du travail, d'un coup | on plonge dans la pastille ; dix-huit travaux sur un ruban courbe, dans la matiere | **fait** |
-| 04 | Ce que je fais | relache utile : l'offre, en quatre portes | les quatre lumieres : la porte visee s'allume, le mur prend la couleur d'un vrai travail de ce genre, trois travaux derivent derriere | **fait** |
+| 04 | Les deux mains | les competences : designer et developpeur, demontre sur ce site meme | un ecran coupe par une ligne que le defilement deplace : le meme morceau du site, dessine a gauche, ecrit a droite | **fait** — remplace « Ce que je fais » (quatre portes), juge « trop banal » le 05/10/2026 |
 | 05 | Curious., en entier | **troisieme pic** : la preuve | du post au site : cinq temps, chaque piece suit son chemin | **fait** |
 | 06 | Toi | le seul moment humain | du pixel a la photo : le portrait se resout, trois lignes s'allument | **fait** |
 | 07 | Ecrire | **la fin, donc le souvenir** | la matiere descend, libre, et se pose dans la pastille du bouton ; contact et pied en une scene | **fait** |
 
-**L'ordre a ete valide le 05/10/2026** (choix A parmi trois) : ruban, ce que je
+**Structure revue le 05/10/2026** (« il manque beaucoup de choses pour que le
+portfolio soit vraiment complet » : les competences, la vue en details de
+chaque projet, le parcours), choix A parmi trois : **la fiche de chaque
+travail** (une couche ouverte depuis le ruban : nature, annee, role, outils,
+visuels, film ou prototype Figma, lien — dix-huit fiches, redigees
+factuellement puis completees par Spynel), **Les deux mains** a la place de
+« Ce que je fais », **Curious. en entier**, **Toi et le parcours** (le portrait
+plus la frise datee du CV), **Ecrire**. A construire dans cet ordre, en
+commencant par le bloc apres le ruban.
+
+**L'ordre precedent avait ete valide le 05/10/2026** (choix A parmi trois) : ruban, ce que je
 fais, un projet en entier, toi, ecrire — pic, relache, pic, moment humain,
 fin. La planche (exploration a la loupe) est abandonnee : le ruban et sa
 regle couvrent l'exploration. Le projet reconstruit est **Curious.** (le plus
@@ -340,100 +350,32 @@ plat, a leur format, avec leurs legendes, et la barre reste. Sonde :
 elle teste ce qui est vraiment peint sous chaque ligne de texte, pas les
 boites.
 
-## 04 — Ce que je fais
+## 04 — Les deux mains
 
-**Les quatre lumieres** (scenario choisi le 05/10/2026 parmi trois : les
-quatre lumieres, le comptoir, quatre capsules). La relache apres le ruban,
-courte et calme, toujours dans la matiere : meme sol, meme encre, meme
-fabrique de mur. Quatre portes — Identites, Affiches, Interfaces, Sites —
-composees en tres grand dans la serif ; chacune dit en une ligne ce qu'elle
-contient, avec de vrais noms du ruban. Quand une porte passe au milieu du
-cadre, elle s'allume (encre entiere, les autres a 30 %), **le mur prend la
-couleur d'un vrai travail de ce genre** (Snaki, Halloween BDE, Arbitra, Koya)
-et **trois travaux de ce genre derivent derriere elle**, petits et loin, une
-simple translation composee. Chaque porte est un lien : elle **demande au
-ruban le premier travail de son genre** (`ruban:aller`, par son nom) et le
-ruban y mene par le moteur de defilement ; si le ruban ne repond pas, le
-lien suit son ancre vers la section. Le gestionnaire global des ancres cede
-la main a un clic deja traite (`defaultPrevented`) : sans cela il ramenait
-en tete de section par-dessus la reponse du ruban.
+**Designer & developpeur**, les deux mots du CV pris au pied de la lettre
+(05/10/2026 ; remplace « Ce que je fais », les quatre portes, jugees « trop
+banal »). Les competences sans barre ni pourcentage : un bandeau clair porte
+l'en-tete et deux onglets ; dessous, le meme morceau du site des deux cotes —
+a gauche le titre du hero tel qu'il est dessine, sur une planche quadrillee,
+avec ses cotes (Instrument Serif 400, Switzer 300, `--forme-1` / `--forme-2`,
+la pastille 1,5em × 0,72em) ; a droite le meme titre tel qu'il est ecrit, ses
+vraies lignes tirees des fichiers par le generateur (le `h1` d'`index.html`,
+`.pill` de `02-hero.css`, `stir()` de `hero.js`), colorees a la main. La
+ligne de coupe suit le defilement : elle part de la droite, traverse jusqu'a
+la gauche (le dessin devient code), puis revient se poser au milieu — les
+deux sont entiers. Au bas de chaque main, ce qu'elle tient, du CV : Figma,
+Illustrator, Photoshop, Canva Pro, identites, affiches, interfaces, motion,
+images generees ; HTML, CSS, JavaScript, React, Tailwind, DaisyUI, GSAP,
+Node.js, MongoDB, C, C++, Python. Les listes vivent dans leur main : la coupe
+les decouvre avec elle, rien a calculer. En portrait, la coupe est
+horizontale, le dessin en haut, le code en bas. Sans script ou en mouvement
+reduit : les deux mains cote a cote. Le script n'ecrit qu'une variable, la
+position de la coupe (`clip-path` sur le code). Fichiers : `js/sections/mains.js`,
+`css/sections/04-mains.css`.
 
-Sans script ou en mouvement reduit : les quatre portes et leurs exemples, a
-plat, toutes allumees. Fichiers : `js/sections/faire.js`,
-`css/sections/04-faire.css`.
-
-## 05 — Curious., en entier
-
-**Du post au site** (scenario choisi le 05/10/2026 parmi trois : du post au
-site, la fiche, le sachet). La preuve, troisieme pic : une scene collee au
-cadre, 4,2 hauteurs d'ecran de course, cinq temps faits de vraies pieces du
-dossier Curious (`public/assets/projects/curious/dossier/`, 900 Ko en tout) :
-
-1. **Le post** — les six images de Sergio Laskin sur Instagram, en eventail ;
-2. **Ce qu'on en tire** — le post recule en bande ; les extraits reels (deux
-   sachets, le personnage, le logo, les etoiles, un citron, une part) montent
-   sur la table ;
-3. **Ce qui manque** — les acteurs generes d'apres ces etalons composent le
-   hero du site : « Tout devient dessert. », les deux sachets entiers, les
-   deux personnages, la branche, la part ;
-4. **Le site** — tout rentre dans le tourbillon de yaourt (le chargement du
-   site, 4 s de la capture) ;
-5. **En ligne** — la presentation filmee en grand, le credit (packaging,
-   illustrations et lettrage : Sergio Laskin ; adaptation web, textes et code :
-   Spynel Kouton), « Voir le site ».
-
-Chaque piece porte son chemin — place, taille, angle, opacite a chaque temps
-(`data-chemin`) — et le script l'interpole entre deux temps (`CLES`) : une
-translation, une echelle, une opacite par piece, rien d'autre. La taille de
-base est posee une fois (la plus grande atteinte), puis reduite par l'echelle.
-Une piece absente d'un temps garde la place du temps voisin, eteinte : elle
-arrive et repart sur place. Les videos ne chargent que quand elles se voient
-et reviennent au depart en pause. Le mur prend une couleur du projet par
-temps. En portrait, la composition se resserre vers le haut (pieces a 70 %)
-pour laisser le bas aux mots. Sans script ou en mouvement reduit : les cinq
-temps a plat, toutes les pieces en planche. Fichiers : `js/sections/preuve.js`,
-`css/sections/05-preuve.css`.
-
-## 06 — Toi
-
-**Du pixel a la photo** (scenario choisi le 05/10/2026 parmi trois : du pixel a
-la photo, la lettre, la table de travail). Le seul moment humain, calme,
-apres la preuve : le portrait en pixels (`profil4.webp`, les portraits faits
-sur PixelLab sur un vieux Android) est la des le depart, et la photo
-(`profil.webp`, meme cadrage) se pose dessus entre le quart et les trois
-quarts d'une courte course (1,5 hauteur d'ecran) ; trois lignes s'allument
-l'une apres l'autre, dans la serif. Les faits viennent du CV et de ce que
-Spynel a raconte (premieres commandes en cinquieme, PixelLab ; formation
-design et UI/UX ; licence Epitech Benin ; CTO de Vintage a Cotonou). Les
-trois lignes sont une proposition de texte : a lui de les corriger. Sans
-script ou en mouvement reduit : la photo et les lignes, a plat. Fichiers :
-`js/sections/toi.js`, `css/sections/06-toi.css`.
-
-## 07 — Ecrire
-
-**La matiere se pose** (scenario choisi le 05/10/2026 parmi trois : la matiere
-se pose, le site se referme comme il s'est ouvert, l'adresse en tres grand).
-La fin : la matiere — la meme que dans le titre et au pied du ruban,
-`js/lib/matiere.js` — arrive d'en haut, libre : sa cage est ouverte, large
-(2,2 fois la pastille) et peu haute, ses noyaux dessines plus petits que ceux
-de la simulation — elle s'allonge et montre ses bosses au lieu de gonfler en
-boule (quatre essais : une boule a chaque fois tant que la cage restait aux
-proportions de la pastille). Puis la pastille du bouton
-« Ecrire » (`mailto:kspynel@gmail.com`) se referme autour d'elle entre 0,45
-et 0,7 d'une course de 1,6 hauteur d'ecran : le mot apparait, puis les faits
-du CV (Cotonou, disponible en teletravail ; le telephone ; l'adresse), les
-reseaux (Instagram, TikTok) et la ligne de pied (kspynel., Spynel Kouton,
-Cotonou, 2026). Pas de footer a part : contact et pied ne font qu'une scene.
-Dans sa pastille, la matiere vit comme dans le titre — elle derive, cogne,
-vient voir une main lente et fuit une main brusque — et dort des que la
-section quitte l'ecran. Sans script ou en mouvement reduit : la pastille
-fermee, la matiere posee, tout a plat. Fichiers : `js/sections/ecrire.js`,
-`css/sections/07-ecrire.css`.
-
-**La page est complete** (05/10/2026) : chargement, ouverture, barre, hero, le
-ruban, ce que je fais, Curious. en entier, toi, ecrire. 16 200 px de haut a
-1440×900 ; sans script, 9 800 px et tout est la.
-
+Piege rencontre : Chromium centre un bloc enfant d'un conteneur `display:
+block` qui porte `place-items: center` (le `justify-self` des blocs) — la
+planche a plat centre, la scene doit remettre `place-items: start`.
 ## 01 — La navigation, sans barre
 
 Une barre est une surface, et une surface repeint le fond. Sur la fin du hero,
