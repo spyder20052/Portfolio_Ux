@@ -464,6 +464,50 @@ html[data-plongee="dedans"] .hero__stage { visibility: hidden; }
 }
 .ruban[data-scene] .carte[data-joue] video { opacity: 1; }
 
+/* ── La regle des dix-huit ─────────────────────────────────────────
+ * Dix-huit traits, un par travail, larges comme leur carte, a leur
+ * couleur : la carte du ruban — ou l'on est, ce qui vient. Le trait du
+ * travail vise est haut et plein. Chacun est un bouton : on y va. */
+.ruban__regle { display: none; }
+.ruban[data-scene] .ruban__regle {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  width: min(32vw, 380px);
+  margin: 0 0 0.55rem auto;
+  padding: 0;
+  list-style: none;
+  pointer-events: auto;
+}
+.ruban[data-scene] .ruban__regle li { flex: var(--l, 1) 1 0; min-width: 5px; }
+.ruban[data-scene] .ruban__regle button {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.ruban[data-scene] .ruban__regle button::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--c);
+  opacity: 0.62;
+  transition: height 0.35s var(--e-out), opacity 0.35s var(--e-out);
+}
+.ruban[data-scene] .ruban__regle button:hover::before,
+.ruban[data-scene] .ruban__regle button:focus-visible::before { opacity: 0.95; }
+.ruban[data-scene] .ruban__regle button[aria-current="true"]::before { height: 10px; opacity: 1; }
+.ruban[data-scene] .ruban__regle button:focus-visible { outline-offset: 0; border-radius: var(--r-sm); }
+html:not([data-plongee="dedans"]) .ruban__regle { pointer-events: none; }
+
 /* Le lien vers le site, a cote de la nature du travail. */
 .ruban[data-scene] .ruban__lien {
   display: inline-flex;
@@ -606,7 +650,10 @@ html[data-plongee="dedans"] .nav__dot { color: var(--forme-1); }
 }
 
 @media (orientation: portrait) {
-  .ruban[data-scene] .ruban__pied { grid-template-columns: auto minmax(0, 1fr); row-gap: var(--sp-3); }
+  /* Le pied se plie : la marque et le nom, puis la regle sur toute la
+     largeur en dessous. */
+  .ruban[data-scene] .ruban__pied { flex-wrap: wrap; row-gap: var(--sp-4); }
+  .ruban[data-scene] .ruban__regle { width: 100%; flex-basis: 100%; margin: 0; }
   .ruban[data-scene] .ruban__texte { grid-column: 1 / -1; font-size: var(--step-0); max-width: 30ch; }
 }
 /* Sur un telephone court, le ruban passe avant la phrase qui le

@@ -39,6 +39,12 @@ export async function initScroll() {
   return lenis;
 }
 
+/** Aller a une position de la page, par le moteur s'il est la. */
+export function scrollTo(y, duration = 1.1) {
+  if (lenis) lenis.scrollTo(y, { duration });
+  else window.scrollTo({ top: y, behavior: 'smooth' });
+}
+
 export function stopScroll() { lenis?.stop(); }
 export function startScroll() { lenis?.start(); }
 

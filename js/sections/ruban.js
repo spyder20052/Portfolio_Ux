@@ -34,12 +34,14 @@ import { defineSection } from '../lib/section.js';
 import { env, onEnvChange } from '../lib/env.js';
 import { clamp, smooth, ease } from '../lib/courbe.js';
 import { creeMatiere } from '../lib/matiere.js';
+import { scrollTo } from '../lib/scroll.js';
 
 const RETARD = 0.075;      // s, constante de temps du suivi
 const PLONGEE = 0.9;       // hauteurs d'ecran pour traverser la capsule
 const COURSE = 3;          // hauteurs d'ecran de ruban, une fois dedans
 const ZOOM = 4.2;          // de combien la camera s'approche du hero pendant la traversee
 const GONFLE = 3.2;        // de combien les noyaux de la matiere grossissent pour remplir la cage
+const MIRE = 0.42;         // ou l'on regarde : un peu a gauche du centre, la ou le ruban est encore de face
 const REFLET = 0.38;       // hauteur du reflet d'une carte sur le sol, en hauteurs de carte (meme valeur dans la feuille de styles)
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -101,18 +103,6 @@ function sur(g, u, out) {
   out.t = lerp(g.tt[i], g.tt[i + 1], f);
   out.k = u / g.n;
   return out;
-}
-
-/** Abscisse ou le ruban sort de l'ecran par la droite. */
-function sortie(g) {
-  const p = { x: 0, z: 0, t: 0, k: 0 };
-  const pa = { x: 0, z: 0, t: 0, k: 0 }, pb = { x: 0, z: 0, t: 0, k: 0 };   // les deux bords d'une carte
-  for (let u = -g.W; u < g.n + 4 * g.W; u += 2) {
-    sur(g, u, p);
-    const sx = g.W / 2 + p.x * g.P / (g.P - p.z);
-    if (sx >= g.W || p.z > g.P * 0.9) return u;
-  }
-  return g.n;
 }
 
 /** Le plus fort grossissement que le ruban atteint a l'ecran. */
@@ -228,6 +218,27 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
 
   let actif = false;
   let lueur = null;   // la lumiere sur le travail vise, posee par la scene
+  let uMire = 0;      // l'abscisse du ruban qui passe au point de mire
+
+  /* ── La regle des dix-huit ────────────────────────────────────────
+   * Un trait par travail, large comme sa carte, a sa couleur : la carte
+   * du ruban. Chaque trait est un bouton qui y mene, au defilement
+   * natif. Construite une fois ; la planche ne la montre pas.          */
+  const regle = root.querySelector('[data-ruban-regle]');
+  if (regle && !regle.children.length) {
+    cartes.forEach((c, i) => {
+      const li = document.createElement('li');
+      li.style.setProperty('--l', c.ar.toFixed(3));
+      li.style.setProperty('--c', c.lumiere);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', `Aller à ${c.titre}, ${i + 1} sur ${cartes.length}`);
+      b.addEventListener('click', () => { if (actif) scrollTo(c.y); });
+      c.trait = b;
+      li.append(b);
+      regle.append(li);
+    });
+  }
   let g = null;
   let depart = 0, voyage = 0, plage = 1, plongee = 1, origine = 0;
   let ys = 0, raf = 0, avant = 0, focus = null;
@@ -288,26 +299,37 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
       c.c = u + c.w / 2;
       u += c.w + g.gap;
     }
-    // Au depart, la premiere carte touche le bord gauche ; a la fin, la
-    // derniere vient d'entrer tout a fait par la droite.
-    const gauche = -g.fb * g.W + g.W * 0.035;
-    const droite = sortie(g);
-    const dern = cartes[cartes.length - 1];
-    depart = cartes[0].c - cartes[0].w / 2 - gauche;
-    voyage = Math.max(0, dern.c + dern.w / 2 - depart - droite + g.gap);
-
-    situePastille();
-
-    habille();
-
     plongee = H * PLONGEE;
     html.style.setProperty('--plongee', `${plongee.toFixed(0)}px`);
     root.style.setProperty('--ruban-course', `${(H * COURSE).toFixed(0)}px`);
     // Tout le defilement, du haut du hero a la fin de la section, fait
     // avancer le ruban : il bouge deja pendant qu'on y entre.
     origine = hero.getBoundingClientRect().top + scrollY;
-    const fin = root.getBoundingClientRect().top + scrollY + root.offsetHeight - H;
-    plage = Math.max(1, fin - origine);
+    const finPage = root.getBoundingClientRect().top + scrollY + root.offsetHeight - H;
+    plage = Math.max(1, finPage - origine);
+
+    // L'abscisse du ruban qui se projette au point de mire : c'est la
+    // qu'une carte est nommee, eclairee, et la que la regle amene.
+    uMire = 0;
+    for (let u = -g.W; u < g.n + 4 * g.W; u += 2) {
+      sur(g, u, p);
+      if (g.W / 2 + p.x * g.P / (g.P - p.z) >= g.W * MIRE) { uMire = u; break; }
+    }
+    // A l'entree, le premier travail est au point de mire ; a la fin, le
+    // dernier. Chaque travail y passe donc. Avant, le ruban partait du
+    // bord gauche et finissait au bord droit : les trois premiers comme
+    // les deux derniers n'etaient jamais nommes. Pendant la traversee,
+    // le ruban avance deja — le premier travail arrive par la droite.
+    const dern = cartes[cartes.length - 1];
+    const entree = cartes[0].c - uMire, fin = dern.c - uMire;
+    voyage = Math.max(0, (fin - entree) * plage / Math.max(1, plage - plongee));
+    depart = entree - voyage * plongee / plage;
+    // Ou la page doit etre pour que chaque carte soit au point de mire.
+    for (const c of cartes) c.y = origine + clamp(voyage ? plage * (c.c - uMire - depart) / voyage : plage, plongee, plage);
+
+    situePastille();
+
+    habille();
   }
 
   /**
@@ -372,6 +394,8 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
       lueur.style.opacity = '0';
       plusTard(() => { lueur.style.setProperty('--lueur', c.lumiere); lueur.style.opacity = ''; }, 160);
     }
+    focus?.trait?.removeAttribute('aria-current');
+    c.trait?.setAttribute('aria-current', 'true');
     focus = c;
     habille();
     if (projet) roule(projet, c.titre);
@@ -482,7 +506,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     sRendu = s;
 
     const P = g.P;
-    const mire = W * 0.42;
+    const mire = W * MIRE;
     let vise = null, ecart = Infinity;
     for (const c of cartes) {
       // La carte est un panneau plat dont les DEUX bords touchent la
@@ -616,6 +640,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     root.dataset.scene = '';
     html.dataset.ruban = '';
     mesure();
+    regarde(cartes[0]);   // avant qu'une carte soit au point de mire : la premiere
     ys = scrollY - origine;
     dessine(ys, 0.016);
     addEventListener('scroll', demande, { passive: true });
@@ -680,6 +705,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
       if (c.video) { c.video.pause(); c.video.setAttribute('controls', ''); c.el.removeAttribute('data-joue'); }
       if (c.reflet) { c.reflet.remove(); c.reflet = null; }
       c.el.removeAttribute('data-vise');
+      c.trait?.removeAttribute('aria-current');
       c.el.style.removeProperty('will-change');
       c.vu = false;
     }
