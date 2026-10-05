@@ -174,15 +174,25 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
    * lecteur. Le plus leger qui passe : VP9 quand le navigateur le lit,
    * et la petite taille sur un ecran etroit.
    */
-  const vp9 = !!document.createElement('video').canPlayType('video/webm; codecs="vp9"');
+  // VP9 seulement si le navigateur dit « probablement » : un « peut-etre »
+  // (Safari sur certains Mac, iPhone) finit en lecture qui ne part pas.
+  const vp9 = document.createElement('video').canPlayType('video/webm; codecs="vp9"') === 'probably';
   // Les deux tailles encodees, grande puis petite ; 1280 et 720 par defaut,
   // mais un film en portrait (4:5) n'a pas besoin d'etre si large.
-  const source = (c) => {
+  const source = (c, format = vp9 ? 'webm' : 'mp4') => {
     const tailles = (c.el.dataset.tailles || '1280,720').split(',');
-    return `${c.film}-${env.desktop ? tailles[0] : tailles[1]}.${vp9 ? 'webm' : 'mp4'}`;
+    return `${c.film}-${env.desktop ? tailles[0] : tailles[1]}.${format}`;
+  };
+  /** Le WebM ne passe pas : on repasse en H.264, et on reprend si la carte est visee. */
+  const secours = (c) => {
+    if (!c.video.getAttribute('src')?.endsWith('.webm')) return;
+    c.video.src = source(c, 'mp4');
+    c.video.load();
+    if (c === focus) c.video.play().catch(() => {});
   };
   for (const c of cartes) {
     if (!c.video) continue;
+    c.video.addEventListener('error', () => secours(c));
     c.video.addEventListener('playing', () => {
       c.el.setAttribute('data-joue', '');
       // Le reflet sur le sol suit la video : un second element recoit le
@@ -203,7 +213,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
       const veut = dedans && c === focus && c.vu;
       if (veut && c.video.paused) {
         if (!c.video.getAttribute('src')) c.video.src = source(c);
-        c.video.play().catch(() => {});
+        c.video.play().catch((e) => { if (e?.name === 'NotSupportedError') secours(c); });
       } else if (!veut && !c.video.paused) {
         c.video.pause();
       }

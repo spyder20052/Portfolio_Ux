@@ -43,7 +43,7 @@ export default defineSection('preuve', '[data-preuve]', (root) => {
 
   let actif = false, raf = 0, avant = 0, ys = 0, murActif = 0, vise = -1;
   let W = 0, H = 0, haut = 0, plage = 1;
-  const vp9 = !!document.createElement('video').canPlayType('video/webm; codecs="vp9"');
+  const vp9 = document.createElement('video').canPlayType('video/webm; codecs="vp9"') === 'probably';
 
   /* ── Mise en page ─────────────────────────────────────────────── */
   function mesure() {
@@ -94,11 +94,13 @@ export default defineSection('preuve', '[data-preuve]', (root) => {
     if (!p.video) return;
     const veut = o > 0.08 && !document.hidden;
     if (veut && p.video.paused) {
+      const src = (format) => (p.film.endsWith('presentation') ? `${p.film}-${env.desktop ? 1280 : 720}.${format}` : `${p.film}.${format}`);
       if (!p.video.getAttribute('src')) {
-        const grand = p.film.endsWith('presentation');
-        p.video.src = grand ? `${p.film}-${env.desktop ? 1280 : 720}.${vp9 ? 'webm' : 'mp4'}` : `${p.film}.${vp9 ? 'webm' : 'mp4'}`;
+        p.video.src = src(vp9 ? 'webm' : 'mp4');
+        // Le WebM ne passe pas : on repasse en H.264.
+        p.video.addEventListener('error', () => { if (p.video.getAttribute('src')?.endsWith('.webm')) { p.video.src = src('mp4'); p.video.load(); p.video.play().catch(() => {}); } });
       }
-      p.video.play().catch(() => {});
+      p.video.play().catch((e) => { if (e?.name === 'NotSupportedError' && p.video.getAttribute('src')?.endsWith('.webm')) { p.video.src = src('mp4'); p.video.load(); p.video.play().catch(() => {}); } });
     } else if (!veut && !p.video.paused) {
       p.video.pause();
       if (p.video.currentTime > 0) p.video.currentTime = 0;
