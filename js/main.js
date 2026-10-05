@@ -20,11 +20,12 @@ import ruban from './sections/ruban.js';
 import faire from './sections/faire.js';
 import preuve from './sections/preuve.js';
 import toi from './sections/toi.js';
+import ecrire from './sections/ecrire.js';
 
 /** Les sections, dans l'ordre d'apparition a l'ecran. */
 // nav avant hero : le hero lit l'etat du bouton de la barre pour tracer ses courbes.
 // intro en premier : le hero attend qu'elle ait fini pour poser sa phrase.
-const SECTIONS = [theme, intro, nav, decor, hero, ruban, faire, preuve, toi];
+const SECTIONS = [theme, intro, nav, decor, hero, ruban, faire, preuve, toi, ecrire];
 
 /**
  * Le chargement s'efface quand les polices sont pretes — c'est d'elles

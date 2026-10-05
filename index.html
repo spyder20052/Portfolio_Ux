@@ -571,6 +571,50 @@
       </div>
     </section>
 
+    <!-- ══ 07 — Ecrire ══════════════════════════════════════════════════
+         La fin : la matiere descend, libre, et se pose dans la pastille du
+         bouton « Ecrire », qui se referme autour d'elle. Contact et pied de
+         page ne font qu'une scene. Sans script : tout est la, a plat. -->
+    <section class="ecrire" id="ecrire" aria-labelledby="ecrire-nom" data-ecrire>
+      <div class="ecrire__vue" data-ecrire-vue>
+        <header class="ecrire__tete">
+          <h2 class="ecrire__nom" id="ecrire-nom">Écrire</h2>
+          <p class="ecrire__sous">Un courrier suffit pour commencer.</p>
+        </header>
+        <div class="ecrire__scene">
+          <a class="ecrire__bouton" href="mailto:kspynel@gmail.com" data-ecrire-bouton>
+            <span class="ecrire__matiere" data-ecrire-matiere aria-hidden="true">
+              <svg class="ecrire__goo" data-ecrire-goo viewBox="0 0 120 60" aria-hidden="true">
+                <defs>
+                  <filter id="ecrire-goo" x="-35%" y="-45%" width="170%" height="190%">
+                    <feGaussianBlur stdDeviation="5" result="f"/>
+                    <feColorMatrix in="f" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -12"/>
+                  </filter>
+                  <linearGradient id="ecrire-deg" x1="0" y1="0" x2="0.35" y2="1">
+                    <stop offset="0" stop-color="var(--forme-1)"/><stop offset="1" stop-color="var(--forme-2)"/>
+                  </linearGradient>
+                </defs>
+                <g filter="url(#ecrire-goo)" fill="url(#ecrire-deg)">
+                  <circle r="20" cx="52" cy="29"/><circle r="18" cx="68" cy="32"/><circle r="16" cx="60" cy="24"/><circle r="15" cx="64" cy="36"/>
+                </g>
+              </svg>
+            </span>
+            <span class="ecrire__mot">Écrire</span>
+          </a>
+        </div>
+        <ul class="ecrire__faits">
+          <li>Cotonou, disponible en télétravail</li>
+          <li><a href="tel:+2290143202239">+229 01 43 20 22 39</a></li>
+          <li><a href="mailto:kspynel@gmail.com">kspynel@gmail.com</a></li>
+        </ul>
+        <ul class="ecrire__reseaux">
+          <li><a href="https://www.instagram.com/__ktn_spynel__/" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.tiktok.com/@kspynel__" target="_blank" rel="noopener">TikTok</a></li>
+        </ul>
+        <p class="ecrire__pied"><span class="ecrire__marque">kspynel.</span> <span>Spynel Kouton, Cotonou, 2026</span></p>
+      </div>
+    </section>
+
   </main>
   <script type="module" src="/js/main.js"></script>
   <!-- Mesure d'audience : une visite par session, sans cookie ni donnée personnelle (api/visit.mjs, lecture : npm run stats) -->

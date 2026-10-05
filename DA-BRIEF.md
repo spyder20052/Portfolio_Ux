@@ -66,7 +66,7 @@ n'aime pas ». La lanterne reste gardee pour une autre occasion.)
 | 04 | Ce que je fais | relache utile : l'offre, en quatre portes | les quatre lumieres : la porte visee s'allume, le mur prend la couleur d'un vrai travail de ce genre, trois travaux derivent derriere | **fait** |
 | 05 | Curious., en entier | **troisieme pic** : la preuve | du post au site : cinq temps, chaque piece suit son chemin | **fait** |
 | 06 | Toi | le seul moment humain | du pixel a la photo : le portrait se resout, trois lignes s'allument | **fait** |
-| 07 | Ecrire | **la fin, donc le souvenir** | la matiere se pose dans le bouton ; contact et footer ne font qu'une scene | **a faire** |
+| 07 | Ecrire | **la fin, donc le souvenir** | la matiere descend, libre, et se pose dans la pastille du bouton ; contact et pied en une scene | **fait** |
 
 **L'ordre a ete valide le 05/10/2026** (choix A parmi trois) : ruban, ce que je
 fais, un projet en entier, toi, ecrire — pic, relache, pic, moment humain,
@@ -396,6 +396,31 @@ design et UI/UX ; licence Epitech Benin ; CTO de Vintage a Cotonou). Les
 trois lignes sont une proposition de texte : a lui de les corriger. Sans
 script ou en mouvement reduit : la photo et les lignes, a plat. Fichiers :
 `js/sections/toi.js`, `css/sections/06-toi.css`.
+
+## 07 — Ecrire
+
+**La matiere se pose** (scenario choisi le 05/10/2026 parmi trois : la matiere
+se pose, le site se referme comme il s'est ouvert, l'adresse en tres grand).
+La fin : la matiere — la meme que dans le titre et au pied du ruban,
+`js/lib/matiere.js` — arrive d'en haut, libre : sa cage est ouverte, large
+(2,2 fois la pastille) et peu haute, ses noyaux dessines plus petits que ceux
+de la simulation — elle s'allonge et montre ses bosses au lieu de gonfler en
+boule (quatre essais : une boule a chaque fois tant que la cage restait aux
+proportions de la pastille). Puis la pastille du bouton
+« Ecrire » (`mailto:kspynel@gmail.com`) se referme autour d'elle entre 0,45
+et 0,7 d'une course de 1,6 hauteur d'ecran : le mot apparait, puis les faits
+du CV (Cotonou, disponible en teletravail ; le telephone ; l'adresse), les
+reseaux (Instagram, TikTok) et la ligne de pied (kspynel., Spynel Kouton,
+Cotonou, 2026). Pas de footer a part : contact et pied ne font qu'une scene.
+Dans sa pastille, la matiere vit comme dans le titre — elle derive, cogne,
+vient voir une main lente et fuit une main brusque — et dort des que la
+section quitte l'ecran. Sans script ou en mouvement reduit : la pastille
+fermee, la matiere posee, tout a plat. Fichiers : `js/sections/ecrire.js`,
+`css/sections/07-ecrire.css`.
+
+**La page est complete** (05/10/2026) : chargement, ouverture, barre, hero, le
+ruban, ce que je fais, Curious. en entier, toi, ecrire. 16 200 px de haut a
+1440×900 ; sans script, 9 800 px et tout est la.
 
 ## 01 — La navigation, sans barre
 
