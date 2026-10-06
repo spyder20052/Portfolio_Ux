@@ -64,7 +64,7 @@ n'aime pas ». La lanterne reste gardee pour une autre occasion.)
 | 02 | Hero | **premier pic** | la matiere en cage, les chaines autour | **fait** — l'evasion est retiree pour le moment |
 | 03 | Le ruban | **second pic** : l'ampleur du travail, d'un coup | on plonge dans la pastille ; dix-huit travaux sur un ruban courbe, dans la matiere | **fait** |
 | 03b | Les fiches | la vue en details d'un travail, sans quitter le ruban | une phrase a pastilles : les faits colles sur les mots, les visuels glisses entre eux ; une boite a la teinte du travail | **fait** (06/10/2026) |
-| 04 | Les competences | ce qu'il sait faire | **a trouver** — deux essais refuses le 05/10/2026 : les quatre portes (« trop banal »), les deux mains (« je n'aime pas du tout ») | **a faire** |
+| 04 | La ronde | ce qu'il sait faire, dit par l'idee du site : la phrase au centre, le travail qui circule autour | huit vraies pieces en ronde 3D autour de « Tout, de la marque au code. », une par competence ; le defilement la fait tourner, la piece de devant grossit et sa pastille s'ouvre sur les outils ; un clic ouvre sa fiche | **fait** (06/10/2026, choisi parmi trois) — deux essais refuses avant : les quatre portes, les deux mains |
 | 05 | Curious., en entier | **troisieme pic** : la preuve | du post au site : cinq temps, chaque piece suit son chemin | **fait** |
 | 06 | Toi | le seul moment humain | du pixel a la photo : le portrait se resout, trois lignes s'allument | **fait** |
 | 07 | Ecrire | **la fin, donc le souvenir** | la matiere descend, libre, et se pose dans la pastille du bouton ; contact et pied en une scene | **fait** |
@@ -396,7 +396,7 @@ sont une annexe apres la planche, et chaque legende y mene (« La fiche »).
 Mouvement reduit : pas d'animation, la planche et ses liens. Sonde :
 `design-demos/verifie-fiches.py W H schema [reduit] [carte]`.
 
-## 04 — Les competences : a trouver
+## 04 — La ronde (06/10/2026)
 
 Deux essais construits et refuses le 05/10/2026, en attente d'une direction
 de Spynel (une reference, ou ce qu'il veut y voir) :
@@ -412,10 +412,34 @@ Les deux restent dans l'historique (`93d82df`, `78ef410`). En attendant, la
 page passe du ruban a Curious. en entier.
 
 **La reference est arrivee le 06/10/2026** (les cinq images decrites en 03b) :
-le bloc doit faire vivre les mots et les images sur le meme plan — des
-pastilles collees sur une phrase, des visuels glisses dedans, ou des cartes
-qui gravitent. A proposer a Spynel (deux ou trois directions, choisies avant
-de construire), pas a construire d'office.
+le bloc doit faire vivre les mots et les images sur le meme plan. Trois
+directions proposees, chacune avec un geste distinct de la fiche — la ronde
+(« Together, we can »), les stickers sur le titre (« Design that makes people
+look twice »), les cartes en orbite autour de la matiere (Mindly) — et
+**la ronde choisie** (recommandee).
+
+**La ronde.** C'est l'idee meme du site, prise au mot : une phrase au centre
+— « Tout, de la marque au code. » — et le travail qui circule autour. Huit
+vraies pieces du ruban, une par competence, dans l'ordre de la phrase :
+identite (Snaki), affiche (the ants), interface (Arbitra), site (Koya),
+application (Vintage), film (Vintage 4:5), images generees (In Haircare),
+WebGL (le coulis de Curious.). Elles font la ronde sur une ellipse vue un
+peu d'en haut : devant, en bas, la plus proche et la plus grande ; derriere,
+petite, derriere la phrase. Le defilement la fait tourner d'un tour sur la
+hauteur du bloc (1,6 ecran), chaque piece passe devant a son tour, et quand
+on ne defile pas elle derive lentement — une ronde ne s'arrete pas tout a
+fait. Chaque piece porte sa pastille (la competence, a la couleur de la
+piece, penchee) ; la pastille de la piece de devant s'ouvre sur **les outils
+que le CV donne a ce domaine** (Illustrator et Photoshop, Photoshop et Canva
+Pro, Figma et prototypage, HTML CSS JavaScript, React Tailwind Node.js,
+motion design, prompt engineering, JavaScript natif). Un clic sur une piece
+ouvre sa fiche (ancre `#fiche-N`, prise par le script des fiches). En
+portrait, la phrase monte en haut de l'ecran et la ronde tourne dessous,
+plus petite : autour de la phrase, elle ne tenait pas.
+
+Sans script ou en mouvement reduit : la phrase, puis les huit pieces a plat,
+pastille et outils lisibles. `js/sections/ronde.js`, `css/sections/04-ronde.css`,
+generateur `design-demos/ronde.py`, sonde `design-demos/verifie-ronde.py`.
 ## 01 — La navigation, sans barre
 
 Une barre est une surface, et une surface repeint le fond. Sur la fin du hero,
