@@ -214,7 +214,11 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
   position: sticky;
   top: var(--haut, 14svh);
   max-height: none;
-  overflow: hidden;
+  /* `clip`, pas `hidden` : `hidden` fait un conteneur de defilement, et
+     le `overscroll-behavior: contain` du cadre a la main (ci-dessus)
+     bloquait alors la molette au-dessus du cadre colle. */
+  overflow: clip;
+  overscroll-behavior: auto;
 }
 .fiche__images > li[data-longue][data-epingle] img {
   transform: translate3d(0, calc(var(--d, 0) * -1px), 0);
