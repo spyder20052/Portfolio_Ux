@@ -719,19 +719,23 @@ html[data-plongee="dedans"] .nav__dot { color: var(--forme-1); }
 }
 
 @media (orientation: portrait) {
-  /* Le pied se plie : la marque et le nom, puis la regle sur toute la
-     largeur en dessous. */
-  .ruban[data-scene] .ruban__pied { flex-wrap: wrap; row-gap: var(--sp-4); }
-  .ruban[data-scene] .ruban__regle { width: 100%; flex-basis: 100%; margin: 0; }
-  .ruban[data-scene] .ruban__texte { grid-column: 1 / -1; font-size: var(--step-0); max-width: 30ch; }
-}
-/* Sur un telephone court, le ruban passe avant la phrase qui le
-   decrit : elle reste lue par les lecteurs d'ecran. */
-@media (orientation: portrait) and (max-height: 700px) {
-  .ruban[data-scene] .ruban__texte {
-    position: absolute; width: 1px; height: 1px; overflow: hidden;
-    clip-path: inset(50%); white-space: nowrap;
+  /* L'en-tete tient sur une ligne : le nom de la section et les annees ;
+     la phrase attend le paysage. */
+  .ruban[data-scene] .ruban__titre { display: none; }
+  /* Le pied se plie : le nom et sa ligne sur toute la largeur ; dessous,
+     la marque et la regle cote a cote. */
+  .ruban[data-scene] .ruban__pied {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "nomme nomme" "marque regle";
+    align-items: center;
+    gap: var(--sp-4) var(--sp-5);
   }
+  .ruban[data-scene] .ruban__marque { grid-area: marque; width: 4rem; }
+  .ruban[data-scene] .ruban__nomme { grid-area: nomme; }
+  .ruban[data-scene] .ruban__regle { grid-area: regle; width: 100%; margin: 0; }
+  .ruban[data-scene] .ruban__projet { font-size: clamp(2rem, 1rem + 4.4vw, 2.8rem); }
+  .ruban[data-scene] .ruban__ligne { gap: 0.3em 1em; }
 }
 
 @media (prefers-reduced-motion: reduce) {

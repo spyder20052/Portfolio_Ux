@@ -64,9 +64,13 @@ function geometrie(W, H) {
   // 1,5 fois aux trois quarts, pres de 2 fois au bord droit. Depuis que
   // l'en-tete tient sur une ligne, les cartes prennent 37 % de l'ecran
   // au lieu de 33.
+  // En portrait, la camera recule et le virage s'adoucit : sur un ecran
+  // etroit, une carte qui doublait de taille au bord droit mangeait tout
+  // l'ecran, et celles du milieu restaient minuscules. Les cartes sont
+  // plus hautes, et leur taille varie moins.
   const portrait = W < H * 0.9;
   const g = portrait
-    ? { hc: Math.min(H * 0.25, W * 0.5), P: W * 1.1, fb: 0.08, L: W * 0.95, tm: 0.95 }
+    ? { hc: Math.min(H * 0.34, W * 0.66), P: W * 1.6, fb: 0.06, L: W * 1.05, tm: 0.82 }
     : { hc: Math.min(H * 0.37, W * 0.28), P: W * 0.96, fb: 0.2, L: W * 0.68, tm: 1.01 };
   g.W = W; g.H = H; g.portrait = portrait;
   g.xb = (g.fb - 0.5) * W;
