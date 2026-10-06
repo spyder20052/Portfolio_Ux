@@ -351,7 +351,36 @@ plat, a leur format, avec leurs legendes, et la barre reste. Sonde :
 elle teste ce qui est vraiment peint sous chaque ligne de texte, pas les
 boites.
 
-## 03b — Les fiches (06/10/2026, refaites le soir)
+## 03b — Les fiches (06/10/2026, refaites le soir, puis l'immersion)
+
+**Troisieme passe, le 06/10/2026 tard** (« ameliore l'immersion des fiches,
+et pour les dispositions sois encore plus creatif ») :
+
+- **le mur est present** : le lavis de sol est plus leger (58 a 78 % au lieu
+  de 80 a 90 %), la vignette du travail, enorme et floue, est a 78 % et
+  **bouge avec le defilement** (`--par`, 7 % de la course, posee par le
+  script) ; le film prend toute la largeur ;
+- **la matiere suit dans la boite** : la meme que dans le titre et au pied
+  du ruban, en bas a gauche, **a la couleur du travail** (`--forme-a/b`
+  tirees de `--teinte`), vivante (`creeMatiere`, reveillee a l'ouverture,
+  endormie a la fermeture) ;
+- **trois dispositions, selon la nature du travail** (`DISPOSITION` dans
+  `design-demos/fiches.py`) : **au sol** pour les ecrans (NextGen, Curious.,
+  Koya, Crispy, Vintage, Arbitra) — chaque image debout avec **son reflet**
+  dessous, comme les cartes du ruban (`.fiche__sol`) ; **au mur** pour les
+  affiches et les photos (BDE, Halloween, Vintage Social, Design Lab, Scan
+  360, In Haircare) — epinglees, chacune penchee a sa facon (`--pente`),
+  serrees, l'une sur l'autre, avec de l'ombre ; **la planche** pour les
+  identites (Snaki, Zitawi, ArbitraChain, Ilot Foncier) — la premiere image
+  en grand sur toute la rangee, les autres dessous ;
+- **le deballage, revu** : les premieres rangees (jusqu'a 0,7 ecran sous le
+  film) sortent du film ; les suivantes montent du sol, d'un peu plus bas que
+  leur place ; une image est posee des que son haut atteint les deux tiers
+  de l'ecran (`PORTEE` 0,3) — avant, elles volaient trop longtemps et
+  passaient par-dessus les rangees du dessus ;
+- une legende qui ne tient pas sur son image (une affiche en bout de rangee
+  sur un telephone) s'efface (`@container (max-width: 150px)`).
+
 
 **La critique de Spynel sur la premiere version** (phrase a gauche, grille
 d'images a droite) : « trop generique, ca manque d'UX, la maniere dont les
@@ -434,7 +463,36 @@ sont une annexe apres la planche, et chaque legende y mene (« La fiche »).
 Mouvement reduit : pas d'animation, la planche et ses liens. Sonde :
 `design-demos/verifie-fiches.py W H schema [reduit] [carte]`.
 
-## 04 — La ronde (06/10/2026, revue le soir)
+## 04 — La ronde (06/10/2026, revue le soir, puis la jonction refaite)
+
+**Troisieme passe, le 06/10/2026 tard** (« c'est vilain, la transition n'est
+pas fluide et naturelle » : la ronde se formait pendant que le nom et la
+regle du ruban etaient encore la, et la preuve s'ouvrait sur l'image) :
+
+- **la jonction est une continuite, pas une superposition** : a la fin de
+  sa course, **le ruban continue de filer** vers la gauche (sa course
+  s'etend sur la pause `QUEUE`) et **ses textes s'effacent les premiers**
+  (sur 40 % de la pause) ; **les pieces de la ronde arrivent par la droite
+  sur la ligne du ruban** (`--ruban-cy`, le centre de ses cartes), a la
+  file, comme ses dernieres cartes ; elles **glissent d'abord sur cette
+  ligne** (x avec `ee`), puis seulement **descendent prendre leur place**
+  dans la ronde (y et echelle avec `smooth(0.4, 1)`) ; le sol monte entre
+  15 et 78 % de la pause, la phrase se leve a partir de 60 %, l'etiquette
+  « Competences » parait a 80 % ; la section ne prend la main qu'une fois
+  en place (`pointer-events: none` sur la section, `auto` sur la vue hors
+  entree) ;
+- **la preuve est un carton a cote de la piece**, jamais dessus : a droite
+  de la piece de devant, ou a gauche si elle est dans la moitie droite de
+  l'ecran (`data-droite`) ; en portrait, sous la piece, centre ; cachee tant
+  que la ronde arrive ;
+- la phrase tient en quatre lignes (3,6 rem au plus, 24 ch) et l'ellipse
+  est un peu plus haute (0,265 H) pour que la piece de devant passe
+  dessous.
+
+Piege : mesurer la boite des pieces par `getBoundingClientRect` a
+l'initialisation (page en haut) donnait un depart a 4 500 px au-dessus ;
+`offsetTop`/`offsetHeight` par rapport a la vue collee, pas le rectangle.
+
 
 **Revue le soir** (« peut encore etre mieux en termes d'UX, trop generique
 sans reel sens, et ce n'est pas ca qu'on appelle soft skill ») : ce qui

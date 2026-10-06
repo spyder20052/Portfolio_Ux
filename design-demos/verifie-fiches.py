@@ -57,7 +57,7 @@ async def main():
         await page.mouse.move(W / 2, H / 2)
         for _ in range(3):
             await page.mouse.wheel(0, 500); await page.wait_for_timeout(350)
-        await page.wait_for_timeout(500)
+        await page.wait_for_timeout(1400)
         e = await page.evaluate(ETAT); print("apres defilement:", {k: e[k] for k in ('scrollTop', 'scrollY', 'posees', 'images', 'debordX')})
         await page.screenshot(path=f"{S}{PREF}-2-images.png")
         # Vers la fiche suivante : la touche droite, capture au milieu de la vague.

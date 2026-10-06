@@ -22,6 +22,13 @@ FIGMA = {
     'arbitra': 'https://www.figma.com/proto/b8TkVP7lMw4LAY9gOsnQi2/ArbitraChain?node-id=31-2&t=fgSWQafFTUAIM2VK-0&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=31%3A2',
 }
 NATIF = 'HTML, CSS, JS natifs'
+# La disposition des images, selon la nature du travail : les ecrans
+# debout sur le sol avec leur reflet (`sol`), les affiches et les photos
+# epinglees au mur, penchees, qui se chevauchent (`mur`), les identites
+# avec leur premiere image en grand (`planche`).
+DISPOSITION = {'nextgen': 'sol', 'curious': 'sol', 'koya': 'sol', 'crispy': 'sol', 'visual-1': 'sol', 'arbitra': 'sol',
+               'visual-3': 'mur', 'experiments-1': 'mur', 'visual-2': 'mur', 'lab': 'mur', 'scan360': 'mur', 'shooting-1': 'mur',
+               'snaki': 'planche', 'zitawi': 'planche', 'branding-1': 'planche', 'branding-2': 'planche'}
 
 # Une image : (cle, legende ou None). La cle est le nom du fichier sans
 # `-medium.webp` ; `longue` pour une page entiere, a faire defiler.
@@ -198,7 +205,9 @@ def rend(i, f, teintes, mur, nature):
                      f'<figcaption><span class="fiche__etiquette">{typo(fl["cap"])}</span></figcaption></figure>')
     # Toutes les images, a leur format.
     lis = []
+    dispo = DISPOSITION[f['d']]
     for k, v in enumerate(f['images']):
+        pente = ((k * 7) % 5 - 2) * 1.3   # au mur, chaque image penche un peu, a sa facon
         if v['type'] == 'img':
             ar = v['w'] / v['h']
             if v['longue']:
@@ -209,19 +218,22 @@ def rend(i, f, teintes, mur, nature):
                 corps = (f'<img src="{v["petite"]}" srcset="{v["petite"]} 600w, {v["moyenne"]} 1200w" sizes="(min-width: 900px) {min(60, max(14, round(ar * 18)))}vw, {min(100, max(30, round(ar * 45)))}vw" '
                          f'width="{v["w"]}" height="{v["h"]}" alt="{typo(v["cap"] or f["nom"])}" loading="lazy" decoding="async">')
             attrs = ' data-longue' if v['longue'] else ''
+            # Debout sur le sol : son reflet, retourne par la feuille de styles.
+            if dispo == 'sol' and not v['longue']:
+                corps += f'<img class="fiche__sol" src="{v["petite"]}" width="{v["w"]}" height="{v["h"]}" alt="" aria-hidden="true" loading="lazy" decoding="async">'
         else:
             ar = v['w'] / v['h']
             corps = (f'<video muted loop playsinline preload="none" poster="{v["poster"]}" width="{v["w"]}" height="{v["h"]}" data-film="{v["src"]}" data-boucle aria-label="{typo(v["alt"])}">'
                      f'<source src="{v["src"]}.mp4" type="video/mp4"></video>')
             attrs = ''
         legende = f'<figcaption><span class="fiche__etiquette">{typo(v["cap"])}</span></figcaption>' if v['cap'] else ''
-        lis.append(f'          <li id="{v["id"]}" style="--ar:{ar:.4f};--i:{k}"{attrs}><figure>{corps}{legende}</figure></li>')
+        lis.append(f'          <li id="{v["id"]}" style="--ar:{ar:.4f};--i:{k};--pente:{pente:.1f}"{attrs}><figure>{corps}{legende}</figure></li>')
     lis.append('          <li class="fiche__cale" aria-hidden="true"></li>')
     lien_attr = f' data-lien="{f["site"] or f["proto"]}"' if (f['site'] or f['proto']) else ''
     return f'''      <article class="fiche" id="{ident}" style="--teinte:{teinte}" data-mur="{mur}" data-titre="{f["nom"]}" data-nature="{typo(nature)}"{lien_attr}>
         <p class="fiche__compte"><b>{n:02d}</b> / 18</p>{film_html}
         <div class="fiche__phrase"><h3 class="fiche__nom" id="{ident}-nom">{f["nom"]}</h3> {phrase_html}</div>
-        <ul class="fiche__images" data-fiche-images>
+        <ul class="fiche__images" data-fiche-images data-disposition="{dispo}">
 {chr(10).join(lis)}
         </ul>
       </article>'''
@@ -254,6 +266,24 @@ SECTION = f'''
         <p class="fiche-boite__compte"><span class="fiche-boite__roule" data-fiche-compte aria-hidden="true"></span> / 18</p>
         <button class="fiche-boite__fermer" type="button" data-fiche-fermer>Fermer<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
       </header>
+      <!-- La matiere suit dans la fiche, a la couleur du travail : la meme
+           que dans le titre et au pied du ruban. Le script la fait vivre. -->
+      <span class="fiche-boite__marque" data-fiche-marque aria-hidden="true">
+        <svg class="fiche-boite__goo" data-fiche-goo viewBox="0 0 120 60" aria-hidden="true">
+          <defs>
+            <filter id="fiche-goo" x="-35%" y="-45%" width="170%" height="190%">
+              <feGaussianBlur stdDeviation="5" result="f"/>
+              <feColorMatrix in="f" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -12"/>
+            </filter>
+            <linearGradient id="fiche-deg" x1="0" y1="0" x2="0.35" y2="1">
+              <stop offset="0" stop-color="var(--forme-a)"/><stop offset="1" stop-color="var(--forme-b)"/>
+            </linearGradient>
+          </defs>
+          <g filter="url(#fiche-goo)" fill="url(#fiche-deg)">
+            <circle r="12" cx="54" cy="28"/><circle r="11" cx="66" cy="32"/><circle r="10" cx="60" cy="24"/><circle r="9" cx="64" cy="35"/>
+          </g>
+        </svg>
+      </span>
       <nav class="fiche-boite__pied" aria-label="D’une fiche à l’autre">
         <button class="fiche-boite__fleche" type="button" data-fiche-prec aria-label="Fiche précédente">{GAUCHE}</button>
         <p class="fiche-boite__ligne"><span class="fiche-boite__nature" data-fiche-nature></span><a class="fiche-boite__lien" data-fiche-lien href="#" target="_blank" rel="noopener" hidden>Voir le site{FLECHE.replace('fiche__fleche', 'fiche-boite__fleche-lien')}</a></p>

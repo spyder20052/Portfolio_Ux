@@ -54,7 +54,6 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
 .fiche__film {
   position: relative;
   display: grid;
-  max-width: 1100px;
   margin: var(--sp-5) auto 0;
 }
 .fiche__video {
@@ -186,7 +185,39 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
   flex: calc(var(--ar, 1) * 100) 1 calc(var(--ar, 1) * var(--h0));
   min-width: 0;
   transform-origin: 50% 50%;
+  container-type: inline-size;
 }
+/* Une image trop etroite pour sa legende (une affiche en bout de rangee
+   sur un telephone) : la legende s'efface, le texte alternatif reste. */
+@container (max-width: 150px) { .fiche__images figcaption { display: none; } }
+/* Debout sur le sol (les ecrans) : chaque image a son reflet dessous,
+   comme les cartes du ruban. */
+.fiche__sol {
+  aspect-ratio: calc(var(--ar, 1) / 0.36);
+  object-fit: cover;
+  object-position: bottom;
+  margin-top: 5px;
+  transform: scaleY(-1);
+  opacity: 0.3;
+  box-shadow: none !important;
+  outline: 0 !important;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to top, color-mix(in srgb, #000 85%, transparent), transparent);
+  mask-image: linear-gradient(to top, color-mix(in srgb, #000 85%, transparent), transparent);
+}
+.fiche__images[data-disposition="sol"] { gap: var(--sp-5) var(--sp-5); }
+.fiche__images[data-disposition="sol"] figcaption { bottom: auto; top: calc(100% / (1 + 0.36) - 0.75em); }
+/* Epinglees au mur (les affiches, les photos) : penchees, serrees,
+   l'une sur l'autre, avec de l'ombre. */
+.fiche__images[data-disposition="mur"] { gap: var(--sp-5) var(--sp-2); padding: 0.5rem; }
+.fiche__images[data-disposition="mur"] > li { rotate: calc(var(--pente, 0) * 1deg); margin: -0.4rem -0.3rem; }
+.fiche__images[data-disposition="mur"] > li:nth-child(3n) { z-index: 1; }
+.fiche__images[data-disposition="mur"] > li:hover { z-index: 2; }
+.fiche__images[data-disposition="mur"] img { box-shadow: 0 16px 36px color-mix(in srgb, #000 24%, transparent); }
+/* La planche (les identites) : la premiere image en grand, les autres
+   en rangees. */
+.fiche__images[data-disposition="planche"] > li:first-child { flex: 0 0 100%; }
+.fiche__images[data-disposition="planche"] > li:first-child figure { max-width: 900px; margin: 0 auto; position: relative; }
 .fiche__cale { flex: 100000 1 0 !important; height: 0; }
 .fiche__images figure { margin: 0; }
 .fiche__images img,
@@ -220,6 +251,7 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
 
 @media (max-width: 899px) {
   .fiche__images { --h0: 150px; gap: var(--sp-5) var(--sp-3); }
+  .fiche-boite__pied { padding-left: calc(var(--gutter) + 74px); }
 }
 
 /* ══ La boite ══════════════════════════════════════════════════════
@@ -249,9 +281,11 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
   position: absolute;
   inset: 0;
   background: var(--teinte, transparent);
-  opacity: 0.55;
+  opacity: 0.6;
   transition: background-color 0.6s var(--e-out);
 }
+/* La vignette du travail, enorme et floue, qui bouge un peu avec le
+   defilement (`--par`, posee par le script). */
 .fiche-boite__mur img {
   position: absolute;
   inset: 0;
@@ -259,8 +293,9 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
   height: 100%;
   max-width: none;
   object-fit: cover;
-  filter: blur(36px) saturate(1.2);
-  opacity: 0.5;
+  filter: blur(30px) saturate(1.3);
+  opacity: 0.78;
+  transform: translate3d(0, var(--par, 0px), 0);
 }
 .fiche-boite__mur img:not([src]) { display: none; }
 .fiche-boite__lavis {
@@ -268,9 +303,9 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
   inset: 0;
   pointer-events: none;
   background: linear-gradient(to bottom,
-    color-mix(in srgb, var(--ruban-sol) 80%, transparent) 0%,
-    color-mix(in srgb, var(--ruban-sol) 70%, transparent) 45%,
-    color-mix(in srgb, var(--ruban-sol) 90%, transparent) 100%);
+    color-mix(in srgb, var(--ruban-sol) 58%, transparent) 0%,
+    color-mix(in srgb, var(--ruban-sol) 46%, transparent) 40%,
+    color-mix(in srgb, var(--ruban-sol) 78%, transparent) 100%);
 }
 .fiche-boite__corps {
   position: relative;
@@ -340,6 +375,26 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
 .fiche-boite__fermer:hover, .fiche-boite__fermer:focus-visible,
 .fiche-boite__fleche:hover, .fiche-boite__fleche:focus-visible { translate: 0 -2px; }
 
+/* La matiere, en bas a gauche, a la couleur du travail : la meme que
+   dans le titre et au pied du ruban, vivante (le script). */
+.fiche-boite__marque {
+  --forme-a: var(--teinte, var(--ruban-doux));
+  --forme-b: color-mix(in srgb, var(--teinte, var(--ruban-doux)) 62%, #000);
+  position: absolute;
+  z-index: 4;
+  left: var(--gutter);
+  bottom: 1.05rem;
+  width: 92px;
+  height: 46px;
+  border-radius: var(--r-full);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ruban-encre) 5%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ruban-encre) 22%, transparent);
+  pointer-events: none;
+}
+.fiche-boite__goo { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; display: block; }
+@media (max-width: 699px) { .fiche-boite__marque { width: 64px; height: 32px; } }
+
 /* En bas : la nature, le lien, et les fleches. Le contenu passe dessous
    et s'efface dans le sol. */
 .fiche-boite__pied {
@@ -352,7 +407,7 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 2.2rem var(--gutter) 1.1rem;
+  padding: 2.2rem var(--gutter) 1.1rem calc(var(--gutter) + 104px);
   background: linear-gradient(to top, var(--ruban-sol) 45%, transparent);
   pointer-events: none;
 }

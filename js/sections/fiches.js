@@ -22,11 +22,13 @@ import { defineSection } from '../lib/section.js';
 import { env } from '../lib/env.js';
 import { clamp } from '../lib/courbe.js';
 import { stopScroll, startScroll } from '../lib/scroll.js';
+import { creeMatiere } from '../lib/matiere.js';
 
 const SORTIE = 180;    // ms, le fondu de fermeture
 const VAGUE = 900;     // ms, la vague d'une fiche a l'autre
 const BASCULE = 430;   // ms, quand la vague couvre tout : on change la fiche
-const PORTEE = 0.45;   // hauteurs d'ecran : la distance sur laquelle une image vole a sa place
+const PORTEE = 0.3;    // hauteurs d'ecran : la distance sur laquelle une image vole a sa place
+const DU_FILM = 0.7;   // hauteurs d'ecran sous le film : jusque-la les images en sortent ; plus bas, elles montent du sol
 const PENTES = [-7, 5, -4, 8, -6, 3, -8, 6];   // degres : l'inclinaison de depart des images, dans le tas
 
 export default defineSection('fiches', '[data-fiches]', (root) => {
@@ -43,6 +45,8 @@ export default defineSection('fiches', '[data-fiches]', (root) => {
   const prec = boite.querySelector('[data-fiche-prec]');
   const suiv = boite.querySelector('[data-fiche-suiv]');
   const annonce = boite.querySelector('[data-fiche-annonce]');
+  const marque = boite.querySelector('[data-fiche-marque]');
+  const goo = boite.querySelector('[data-fiche-goo]');
   const vp9 = document.createElement('video').canPlayType('video/webm; codecs="vp9"') === 'probably';
   let ouverte = null;    // la fiche dans la boite
   let place = null;      // la marque laissee a sa place dans l'annexe
@@ -73,6 +77,42 @@ export default defineSection('fiches', '[data-fiches]', (root) => {
     if (vieux) { vieux.dataset.dehors = ''; plusTard(() => vieux.remove(), 700); }
   }
 
+  /* ── La matiere, vivante dans la boite ─────────────────────────── */
+  let matiere = null, rafVie = 0, avant = 0, cageW = 0, cageH = 0, matiereT = 0;
+  let mx = 0, my = 0, mt = 0, vMain = 0;
+  function vie(now) {
+    rafVie = 0;
+    if (!boite.open || env.reduced || !matiere || !marque) { avant = 0; return; }
+    const dt = avant ? Math.min(0.05, (now - avant) / 1000) : 0.016;
+    avant = now;
+    const r = marque.getBoundingClientRect();
+    if (r.width) {
+      const pres = mx > r.left - 240 && mx < r.right + 240 && my > r.top - 200 && my < r.bottom + 200;
+      matiereT += dt;
+      // Loin de la main, trois fois moins souvent : le filtre de fusion est
+      // ce qu'il y a de plus cher a redessiner.
+      if (pres || matiereT >= 0.055) {
+        const pas = matiereT; matiereT = 0;
+        if (Math.abs(r.width - cageW) > 0.5 || Math.abs(r.height - cageH) > 0.5) { cageW = r.width; cageH = r.height; matiere.cage(cageW, cageH); }
+        const dedans = mx > r.left - 120 && mx < r.right + 120 && my > r.top - 90 && my < r.bottom + 90;
+        matiere.pas(pas, { x: mx - r.left, y: my - r.top, v: vMain, dedans: dedans && mt > 0 });
+      }
+    }
+    if (!document.hidden) rafVie = requestAnimationFrame(vie);
+  }
+  const auPointeur = (e) => {
+    const now = performance.now();
+    const dt = mt ? Math.min(0.1, (now - mt) / 1000) : 0.016;
+    vMain += (Math.hypot(e.clientX - mx, e.clientY - my) / dt - vMain) * 0.4;
+    mx = e.clientX; my = e.clientY; mt = now;
+  };
+  function reveille() {
+    if (env.reduced || !goo) return;
+    if (!matiere) matiere = creeMatiere(goo);
+    if (!rafVie) rafVie = requestAnimationFrame(vie);
+  }
+  function endort() { cancelAnimationFrame(rafVie); rafVie = 0; avant = 0; }
+
   /* ── Le deballage : les images sortent du film ─────────────────── */
   let images = [];   // { el, dx, dy, r, haut, h, fini }
   let origine = null, rafDeal = 0;
@@ -86,11 +126,18 @@ export default defineSection('fiches', '[data-fiches]', (root) => {
     const f = foyer.getBoundingClientRect();
     origine = { x: f.left - base.left + f.width / 2, y: f.top - base.top + sy + f.height / 2 };
     const lis = [...ouverte.querySelectorAll('.fiche__images > li:not(.fiche__cale)')];
+    const H = corps.clientHeight;
+    const basFoyer = f.bottom - base.top + sy;
     lis.forEach((li, i) => {
       li.style.transform = ''; li.style.opacity = '';
       const r = li.getBoundingClientRect();
       const haut = r.top - base.top + sy;
-      images.push({ el: li, dx: origine.x - (r.left - base.left + r.width / 2), dy: origine.y - (haut + r.height / 2), r: PENTES[i % PENTES.length], haut, h: r.height, fini: false });
+      // Les premieres rangees sortent du film ; les suivantes, trop loin,
+      // montent du sol — d'un peu plus bas que leur place.
+      const duFilm = haut < basFoyer + H * DU_FILM;
+      const dx = duFilm ? origine.x - (r.left - base.left + r.width / 2) : 0;
+      const dy = duFilm ? origine.y - (haut + r.height / 2) : H * 0.22;
+      images.push({ el: li, dx, dy, k0: duFilm ? 0.3 : 0.86, r: PENTES[i % PENTES.length] * (duFilm ? 1 : 0.4), haut, h: r.height, fini: false });
       li.style.willChange = 'transform, opacity';
     });
     deballe();
@@ -102,21 +149,24 @@ export default defineSection('fiches', '[data-fiches]', (root) => {
     let reste = 0;
     for (const im of images) {
       if (im.fini) continue;
-      // L'image vole quand sa rangee approche du bas de l'ecran, et se
-      // pose avant d'arriver a mi-hauteur.
-      const p = clamp((bas - im.haut - im.h * 0.15) / (H * PORTEE), 0, 1);
+      // L'image vole des que sa rangee entre par le bas de l'ecran, et
+      // est posee quand son haut atteint les deux tiers de la hauteur.
+      const p = clamp((bas - im.haut) / (H * PORTEE), 0, 1);
       const e = 1 - Math.pow(1 - p, 3);
       if (p >= 1) {
         im.fini = true; im.el.style.transform = ''; im.el.style.opacity = ''; im.el.style.willChange = '';
         continue;
       }
       reste++;
-      im.el.style.transform = `translate(${(im.dx * (1 - e)).toFixed(1)}px, ${(im.dy * (1 - e)).toFixed(1)}px) scale(${(0.3 + 0.7 * e).toFixed(4)}) rotate(${(im.r * (1 - e)).toFixed(2)}deg)`;
+      im.el.style.transform = `translate(${(im.dx * (1 - e)).toFixed(1)}px, ${(im.dy * (1 - e)).toFixed(1)}px) scale(${(im.k0 + (1 - im.k0) * e).toFixed(4)}) rotate(${(im.r * (1 - e)).toFixed(2)}deg)`;
       im.el.style.opacity = Math.min(1, e * 1.6).toFixed(3);
     }
     if (!reste) images = [];
   }
-  const auDefile = () => { if (!rafDeal && images.length) rafDeal = requestAnimationFrame(deballe); };
+  const auDefile = () => {
+    if (murImg) murImg.style.setProperty('--par', `${(corps.scrollTop * -0.07).toFixed(1)}px`);
+    if (!rafDeal && images.length) rafDeal = requestAnimationFrame(deballe);
+  };
   let minuteurRedim = 0;
   const auRedim = () => { clearTimeout(minuteurRedim); minuteurRedim = setTimeout(() => { if (boite.open) prepareDeballage(); }, 150); };
 
@@ -160,6 +210,7 @@ export default defineSection('fiches', '[data-fiches]', (root) => {
     fiche.before(place);
     corps.append(fiche);
     corps.scrollTop = 0;
+    if (murImg) murImg.style.setProperty('--par', '0px');
     const i = fiches.indexOf(fiche);
     boite.style.setProperty('--teinte', fiche.style.getPropertyValue('--teinte'));
     boite.setAttribute('aria-labelledby', `${fiche.id}-nom`);
@@ -203,6 +254,7 @@ export default defineSection('fiches', '[data-fiches]', (root) => {
     depuis = origineFocus || null;
     stopScroll();
     boite.showModal();
+    reveille();
     return true;
   }
 
@@ -249,6 +301,7 @@ export default defineSection('fiches', '[data-fiches]', (root) => {
     vague?.removeAttribute('data-passe');
     enCours = false;
     const lue = ouverte ? fiches.indexOf(ouverte) : -1;
+    endort();
     range();
     startScroll();
     const d = depuis; depuis = null;
@@ -301,6 +354,7 @@ export default defineSection('fiches', '[data-fiches]', (root) => {
   corps.addEventListener('scroll', auDefile, { passive: true });
   corps.addEventListener('pointerdown', auDoigtBas, { passive: true });
   corps.addEventListener('pointerup', auDoigtHaut, { passive: true });
+  boite.addEventListener('pointermove', auPointeur, { passive: true });
   addEventListener('resize', auRedim);
   addEventListener('fiche:ouvrir', auDemande);
   document.addEventListener('click', auClicPage, true);
@@ -314,7 +368,9 @@ export default defineSection('fiches', '[data-fiches]', (root) => {
     corps.removeEventListener('scroll', auDefile);
     corps.removeEventListener('pointerdown', auDoigtBas);
     corps.removeEventListener('pointerup', auDoigtHaut);
+    boite.removeEventListener('pointermove', auPointeur);
     removeEventListener('resize', auRedim);
+    endort();
     removeEventListener('fiche:ouvrir', auDemande);
     document.removeEventListener('click', auClicPage, true);
     for (const t of minuteurs) clearTimeout(t);
