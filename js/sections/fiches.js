@@ -22,6 +22,8 @@ import { stopScroll, startScroll } from '../lib/scroll.js';
 const SORTIE = 180;    // ms, le fondu de fermeture
 const BASCULE = 230;   // ms, le contenu qui s'efface avant la fiche suivante
 const RETOUR = 450;    // ms, le contenu qui revient
+const H0 = { large: 300, etroit: 170 };   // px, la hauteur de rangee visee par la mosaique
+const RANGEE = { min: 0.5, max: 2.3 };    // ... et ce qu'une rangee peut s'en ecarter
 
 export default defineSection('fiches', '[data-fiches]', (root) => {
   const boite = document.querySelector('[data-fiche-boite]');
@@ -82,6 +84,80 @@ export default defineSection('fiches', '[data-fiches]', (root) => {
     }
   }
 
+  /* ── La mosaique : des rangees qui remplissent exactement la largeur ──
+   * Chaque image pese son format. On choisit ou couper les rangees pour
+   * que chacune, mise a la largeur, ait une hauteur proche de la cible
+   * (programmation dynamique sur les coupes, cout quadratique) ; la
+   * derniere rangee est une rangee comme les autres : elle remplit
+   * aussi. Les pages entieres (`data-longue`) prennent leur rangee.   */
+  function dispose(fiche) {
+    const ul = fiche.querySelector('.fiche__images');
+    if (!ul) return;
+    // La largeur reelle, entiere par defaut : un pixel de trop et la
+    // derniere image de chaque rangee passe a la suivante, en cascade.
+    const W = Math.floor(ul.getBoundingClientRect().width) - 1;
+    if (W <= 0) return;
+    const ecart = parseFloat(getComputedStyle(ul).getPropertyValue('--ecart')) || 10;
+    const h0 = W < 700 ? H0.etroit : H0.large;
+    const lis = [...ul.children].filter((li) => !li.classList.contains('fiche__cale') && !li.hasAttribute('data-longue'));
+    const r = lis.map((li) => parseFloat(li.style.getPropertyValue('--ar')) || 1);
+    const n = r.length;
+    const parRangee = W < 700 ? 3 : 7;
+    const hauteur = (i, j) => { let sr = 0; for (let k = i; k < j; k++) sr += r[k]; return (W - ecart * (j - i - 1)) / sr; };
+    // best[j] : le meilleur cout pour placer les j premieres images.
+    const best = new Array(n + 1).fill(Infinity), coupe = new Array(n + 1).fill(-1);
+    best[0] = 0;
+    for (let j = 1; j <= n; j++) {
+      for (let i = Math.max(0, j - parRangee); i < j; i++) {
+        if (best[i] === Infinity) continue;
+        const h = hauteur(i, j);
+        if (h < h0 * RANGEE.min || h > h0 * RANGEE.max) continue;
+        const c = best[i] + Math.pow((h - h0) / h0, 2);
+        if (c < best[j]) { best[j] = c; coupe[j] = i; }
+      }
+    }
+    // Les rangees, de la fin au debut ; si aucune coupe ne convient (une
+    // image hors norme), on prend ce qu'on peut.
+    const rangees = [];
+    if (best[n] < Infinity) {
+      for (let j = n; j > 0; j = coupe[j]) rangees.unshift([coupe[j], j]);
+    } else {
+      for (let i = 0; i < n; i += parRangee) rangees.push([i, Math.min(n, i + parRangee)]);
+    }
+    for (const [i, j] of rangees) {
+      const h = Math.min(hauteur(i, j), h0 * RANGEE.max);
+      let reste = W - ecart * (j - i - 1);
+      for (let k = i; k < j; k++) {
+        const w = k === j - 1 ? Math.max(1, Math.floor(reste)) : Math.floor(r[k] * h);
+        reste -= w;
+        lis[k].style.width = `${w}px`;
+        const m = lis[k].querySelector('img, video');
+        if (m) m.style.height = `${Math.round(h)}px`;
+      }
+    }
+    ul.setAttribute('data-dispose', '');
+  }
+  const deDispose = (fiche) => {
+    const ul = fiche.querySelector('.fiche__images');
+    if (!ul) return;
+    ul.removeAttribute('data-dispose');
+    for (const li of ul.children) { li.style.width = ''; const m = li.querySelector('img, video'); if (m) m.style.height = ''; }
+  };
+  let minuteurRedim = 0;
+  const auRedim = () => { clearTimeout(minuteurRedim); minuteurRedim = setTimeout(() => { if (ouverte) dispose(ouverte); }, 120); };
+
+  /* ── Le visuel en haut recule a mesure qu'on descend ───────────── */
+  let rafP = 0;
+  function recule() {
+    rafP = 0;
+    if (!ouverte) return;
+    const hero = ouverte.querySelector('[data-fiche-hero]');
+    if (!hero) return;
+    const p = Math.min(1, Math.max(0, corps.scrollTop / Math.max(1, hero.offsetHeight)));
+    hero.style.setProperty('--p', p.toFixed(3));
+  }
+  const auDefile = () => { if (!rafP) rafP = requestAnimationFrame(recule); };
+
   /* ── Poser une fiche dans la boite ──────────────────────────────── */
   function pose(fiche) {
     place = document.createComment(` ${fiche.id} `);
@@ -105,12 +181,17 @@ export default defineSection('fiches', '[data-fiches]', (root) => {
     if (annonce) annonce.textContent = `Fiche ${i + 1} sur ${fiches.length} : ${fiche.dataset.titre || ''}`;
     lanceFilms(fiche);
     ouverte = fiche;
+    fiche.querySelector('[data-fiche-hero]')?.style.setProperty('--p', '0');
+    // La mosaique attend que la mise en page soit faite.
+    requestAnimationFrame(() => { if (ouverte === fiche) dispose(fiche); });
   }
 
   /** La fiche retourne a sa place, ses films a l'arret. */
   function range() {
     if (!ouverte) return;
     for (const v of ouverte.querySelectorAll('video')) v.pause();
+    deDispose(ouverte);
+    ouverte.querySelector('[data-fiche-hero]')?.style.removeProperty('--p');
     if (place) place.replaceWith(ouverte);
     ouverte = null; place = null;
   }
@@ -136,7 +217,7 @@ export default defineSection('fiches', '[data-fiches]', (root) => {
     if (!ouverte || enCours) return;
     const i = fiches.indexOf(ouverte);
     const suivante = fiches[(i + sens + fiches.length) % fiches.length];
-    if (env.reduced) { range(); pose(suivante); return; }
+    if (env.reduced) { range(); pose(suivante); corps.focus({ preventScroll: true }); return; }
     enCours = true;
     corps.setAttribute('data-sort', '');
     plusTard(() => {
@@ -144,6 +225,7 @@ export default defineSection('fiches', '[data-fiches]', (root) => {
       corps.removeAttribute('data-sort');
       pose(suivante);
       corps.setAttribute('data-entre', '');
+      corps.focus({ preventScroll: true });   // le focus etait dans la fiche partie : il reste dans la boite
     }, BASCULE);
     plusTard(() => { corps.removeAttribute('data-entre'); enCours = false; }, BASCULE + RETOUR);
   }
@@ -215,6 +297,8 @@ export default defineSection('fiches', '[data-fiches]', (root) => {
   corps.addEventListener('click', auClicCorps);
   corps.addEventListener('pointerdown', auDoigtBas, { passive: true });
   corps.addEventListener('pointerup', auDoigtHaut, { passive: true });
+  corps.addEventListener('scroll', auDefile, { passive: true });
+  addEventListener('resize', auRedim);
   addEventListener('fiche:ouvrir', auDemande);
   document.addEventListener('click', auClicPage, true);
 
@@ -226,6 +310,9 @@ export default defineSection('fiches', '[data-fiches]', (root) => {
     corps.removeEventListener('click', auClicCorps);
     corps.removeEventListener('pointerdown', auDoigtBas);
     corps.removeEventListener('pointerup', auDoigtHaut);
+    corps.removeEventListener('scroll', auDefile);
+    removeEventListener('resize', auRedim);
+    cancelAnimationFrame(rafP);
     removeEventListener('fiche:ouvrir', auDemande);
     document.removeEventListener('click', auClicPage, true);
     annule();

@@ -97,7 +97,7 @@ FICHES = [
 
 # ── Les cartes du ruban : teintes, mur, nature, dans l'ordre ──────
 html = (RACINE / 'index.html').read_text(encoding='utf-8')
-cartes = re.findall(r'<li class="carte" data-mur="([^"]+)" data-teintes="([^"]+)"', html)
+cartes = re.findall(r'<li class="carte" data-mur="([^"]+)" data-teintes="([^"]+)".*?<img src="([^"]+)"', html, re.S)
 natures = re.findall(r'<figcaption><b>[^<]+</b> <span>([^<]+)</span>', html)[:18]
 assert len(cartes) == 18 == len(FICHES) == len(natures), (len(cartes), len(FICHES), len(natures))
 
@@ -132,7 +132,7 @@ def fichiers(d, cle):
     assert (RACINE / 'public' / seul.lstrip('/')).exists(), (d, cle)
     return seul, seul
 
-def rend(i, f, teintes, mur, nature):
+def rend(i, f, teintes, mur, image, nature):
     n = i + 1
     ident = f'fiche-{n}'
     teinte = plus_coloree(teintes.split(','))
@@ -158,7 +158,7 @@ def rend(i, f, teintes, mur, nature):
     def oeil(m):
         cle = m.group(1)
         if cle == 'film':
-            fl = f['film']; src = fl['poster']; w, h = taille(src); cible = f'{ident}-film'; cap = fl['cap']
+            fl = f['film']; src = fl['poster']; w, h = taille(src); cible = f'{ident}-hero'; cap = fl['cap']
         else:
             v = par_cle[cle]
             if v['type'] == 'img': src, w, h, cible, cap = v['petite'], v['w'], v['h'], v['id'], v['cap'] or f['nom']
@@ -183,15 +183,24 @@ def rend(i, f, teintes, mur, nature):
     # balise fermante seulement).
     phrase_html = re.sub(r'(<(a|span) class="fiche__(?:oeil|pastille|lien)")([^>]*>(?:(?!</\2>).)*</\2>)( ?[,.;:!?…»])',
                          lambda m: f'<span class="fiche__lie">{m.group(1)} data-suite{m.group(3)}{m.group(4)}</span>', phrase_html)
-    # Le film : la presentation, en grand, muette, sans commandes.
-    film_html = ''
+    # Le visuel en haut : le film, muet et sans commandes, ou l'image de la
+    # carte. Derriere, la meme image, floue, remplit l'ecran.
     if f['film']:
         fl = f['film']; base = fl['src']
         src_mp4 = f'{base}.mp4' if fl['webm'] else base
         attrs = f' data-film="{base}"' if fl['webm'] else ''
-        film_html = (f'\n        <figure class="fiche__film" id="{ident}-film" style="--arf:{fl["w"]/fl["h"]:.4f}">'
-                     f'<video class="fiche__video" muted loop playsinline preload="none" poster="{fl["poster"]}" width="{fl["w"]}" height="{fl["h"]}"{attrs} aria-label="{typo(fl["alt"])}">'
-                     f'<source src="{src_mp4}" type="video/mp4"></video></figure>')
+        media = (f'<video class="fiche__video" muted loop playsinline preload="none" poster="{fl["poster"]}" width="{fl["w"]}" height="{fl["h"]}"{attrs} aria-label="{typo(fl["alt"])}">'
+                 f'<source src="{src_mp4}" type="video/mp4"></video>')
+        fond = fl['poster']; arh = fl['w'] / fl['h']
+    else:
+        moy = image.replace('-small.webp', '-medium.webp')
+        gr = image.replace('-small.webp', '-large.webp')
+        w, h = taille(moy); arh = w / h
+        srcset = f'{image} 600w, {moy} 1200w' + (f', {gr} 1600w' if (RACINE / 'public' / gr.lstrip('/')).exists() else '')
+        media = f'<img class="fiche__image" src="{moy}" srcset="{srcset}" sizes="100vw" width="{w}" height="{h}" alt="{f["nom"]}" decoding="async">'
+        fond = image
+    film_html = (f'\n        <figure class="fiche__hero" id="{ident}-hero" data-fiche-hero style="--arh:{arh:.4f}">'
+                 f'<img class="fiche__fond" src="{fond}" alt="" aria-hidden="true" decoding="async">{media}</figure>')
     # Toutes les images, a leur format.
     lis = []
     for k, v in enumerate(f['images']):
@@ -216,13 +225,15 @@ def rend(i, f, teintes, mur, nature):
     lien_attr = f' data-lien="{f["site"] or f["proto"]}"' if (f['site'] or f['proto']) else ''
     return f'''      <article class="fiche" id="{ident}" style="--teinte:{teinte}" data-titre="{f["nom"]}" data-nature="{typo(nature)}"{lien_attr}>
         <p class="fiche__compte"><b>{n:02d}</b> / 18</p>{film_html}
+        <div class="fiche__suite">
         <div class="fiche__phrase"><h3 class="fiche__nom" id="{ident}-nom">{f["nom"]}</h3> {phrase_html}</div>
         <ul class="fiche__images" data-fiche-images>
 {chr(10).join(lis)}
         </ul>
+        </div>
       </article>'''
 
-articles = '\n'.join(rend(i, f, t, m, nat) for i, (f, (m, t), nat) in enumerate(zip(FICHES, cartes, natures)))
+articles = '\n'.join(rend(i, f, t, m, im, nat) for i, (f, (m, t, im), nat) in enumerate(zip(FICHES, cartes, natures)))
 
 PLUS = '<svg class="ruban__plus" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v8M2 6h8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>'
 GAUCHE = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5 4 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'

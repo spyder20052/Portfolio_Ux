@@ -63,7 +63,7 @@ n'aime pas ». La lanterne reste gardee pour une autre occasion.)
 | 01 | Navigation | ne gene jamais | deux marques, l'encre suit le sol | **fait** |
 | 02 | Hero | **premier pic** | la matiere en cage, les chaines autour | **fait** — l'evasion est retiree pour le moment |
 | 03 | Le ruban | **second pic** : l'ampleur du travail, d'un coup | on plonge dans la pastille ; dix-huit travaux sur un ruban courbe, dans la matiere | **fait** |
-| 03b | Les fiches | la vue en details d'un travail, sans quitter la page | **legere** : une boite au sol a peine teinte, le film en grand muet et sans commandes, la phrase a pastilles, toutes les images a plat ; d'une fiche a l'autre, un fondu | **fait** (06/10/2026, cinquieme version) |
+| 03b | Les fiches | la vue en details d'un travail, sans quitter la page | **legere et immersive** : le visuel du travail plein ecran (film ou image, sa version floue remplit), la suite qui glisse par-dessus, la phrase a pastilles centree, la mosaique justifiee sans trou ; d'une fiche a l'autre, un fondu | **fait** (06/10/2026, cinquieme version, puis le visuel et la mosaique) |
 | 04 | La ronde | ce qu'il sait faire, dit par l'idee du site : la phrase au centre, le travail qui circule autour | huit competences, dures et humaines, chacune prouvee par un fait du CV et portee par une vraie piece, en ronde 3D autour de « Seul ou en equipe, du brief a la mise en ligne. » ; la ronde se forme par-dessus la fin du ruban | **fait** (06/10/2026, choisi parmi trois, puis revu : « trop generique, sans reel sens ») — deux essais refuses avant : les quatre portes, les deux mains |
 | 05 | Curious., en entier | **troisieme pic** : la preuve | du post au site : cinq temps, chaque piece suit son chemin | **fait** |
 | 06 | Toi | le seul moment humain | du pixel a la photo : le portrait se resout, trois lignes s'allument | **fait** |
@@ -316,6 +316,15 @@ code par Spynel d'apres sa maquette Figma, 30 s, 16:9, muet) est sur la carte
 sur le logo (recette dans `design-demos/entrees/LISEZ-MOI.md`), et en
 presentation dans sa fiche.
 
+**Le ruban sur telephone, revu** (06/10/2026, « je n'aime pas du tout la
+responsive de la section realisations ») : la camera recule et le virage
+s'adoucit en portrait (`P` 1,6 W au lieu de 1,1, `tm` 0,82 au lieu de
+0,95) — une carte qui doublait de taille au bord droit mangeait l'ecran et
+celles du milieu restaient minuscules (195 px) ; elles font 257 px sur 390.
+L'en-tete tient sur une ligne (la phrase « Chaque marque, sa propre forme »
+attend le paysage) ; le pied se plie en grille : le nom et sa ligne sur
+toute la largeur, la marque et la regle cote a cote dessous.
+
 **Toutes les presentations a l'ecran jouent ensemble** (06/10/2026, « je
 veux que toutes les videos visibles sur l'ecran tournent ensemble ») : avant,
 seule la carte visee jouait. Curious, Koya et Crispy se suivent sur le ruban
@@ -365,7 +374,35 @@ plat, a leur format, avec leurs legendes, et la barre reste. Sonde :
 elle teste ce qui est vraiment peint sous chaque ligne de texte, pas les
 boites.
 
-## 03b — Les fiches, legeres (06/10/2026, cinquieme version)
+## 03b — Les fiches, legeres (06/10/2026, cinquieme version, puis le visuel et la mosaique)
+
+**Retouches du 06/10/2026 tard** (« justifie toujours le texte au centre ;
+chaque projet toujours represente par un visuel en haut, meme sans film ;
+pas de zones vides, tout l'espace optimise ; le visuel du haut doit occuper
+l'espace, plus immersif, avec une transition fluide vers la description ») :
+
+- **le visuel en haut, plein ecran** : le film, ou sinon l'image de la carte
+  du ruban (`fiches.py` la lit sur la carte) ; **entier, centre, jamais
+  rogne**, et derriere, **la meme image floue qui remplit l'ecran**
+  (`.fiche__fond`) — un portrait sur un ecran large n'a plus de vide a ses
+  cotes. En haut, un voile de sol garde le compteur lisible ; en bas, le
+  visuel fond dans la couleur de la suite ;
+- **la transition vers la description** : le visuel est colle en haut
+  (`sticky`) ; la suite — la phrase, la mosaique — **glisse par-dessus**
+  sur le fond, coins arrondis, et a mesure qu'on descend le visuel
+  **recule** : il descend un peu, retrecit, s'efface (`--p`, pose par le
+  script sur le defilement de la boite) ;
+- **la phrase est centree** ;
+- **la mosaique justifiee** (`dispose` dans `fiches.js`) : des rangees qui
+  remplissent exactement la largeur, de hauteur variable — on choisit les
+  coupes par programmation dynamique pour que chaque rangee, mise a la
+  largeur, soit proche d'une hauteur cible (300 px, 170 sur telephone, de
+  0,5 a 2,3 fois) ; la derniere rangee remplit aussi ; les pages entieres
+  gardent leur rangee ; sans script, les rangees a hauteur egale du flex.
+  Une legende ne s'affiche pas sous une tuile de moins de 160 px. Mesure :
+  toutes les rangees des 18 fiches font la largeur a 2 px pres, a 390,
+  1280 et 1440.
+
 
 **La quatrieme version (la carte qui s'ouvre) a ete refusee** : « je
 preferais l'ancienne fiche encore, celle-ci est trop encombree, je veux

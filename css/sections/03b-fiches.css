@@ -34,6 +34,7 @@
 }
 .fiches .fiche:first-of-type { margin-top: var(--sp-6); }
 html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans la boite */
+.fiches .fiche__suite { padding-top: var(--sp-7); }
 
 /* ── La fiche ───────────────────────────────────────────────────── */
 .fiche__compte {
@@ -44,28 +45,51 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
 }
 .fiche__compte b { font-weight: var(--w-strong); color: var(--ruban-encre); }
 
-/* Le film, en grand. Il garde son format ; un portrait ne prend pas
-   toute la largeur. */
-.fiche__film {
-  margin: var(--sp-5) auto 0;
-  width: min(100%, calc(var(--arf, 1.7778) * 640px));
-  aspect-ratio: var(--arf, 1.7778);
+/* Le visuel en haut : le film ou l'image de la carte, entier, centre, et
+   derriere, la meme image floue qui remplit tout l'ecran — rien n'est
+   rogne, rien n'est vide. Un voile de sol en haut garde le compteur
+   lisible ; en bas, le visuel fond dans la couleur de la suite. */
+.fiche__hero {
+  position: relative;
+  margin: var(--sp-5) 0 0;
+  height: 70svh;
+  overflow: hidden;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ruban-encre) 8%, transparent);
 }
-.fiche__video {
-  display: block;
+.fiche__fond {
+  position: absolute;
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  max-width: none;
+  object-fit: cover;
+  filter: blur(26px) saturate(1.2);
+  opacity: 0.9;
+}
+.fiche__video, .fiche__image {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--ruban-encre) 6%, transparent);
-  box-shadow: 0 2px 6px -2px color-mix(in srgb, #000 24%, transparent), 0 30px 60px -30px color-mix(in srgb, #000 40%, transparent);
+  object-fit: contain;
+  filter: drop-shadow(0 24px 40px color-mix(in srgb, #000 28%, transparent));
+}
+.fiche__hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 22%;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--fond, var(--ruban-sol)));
 }
 
 /* La phrase. Assez d'interligne pour que les pastilles et les petits
    visuels y tiennent sans toucher la ligne d'au-dessus. */
 .fiche__phrase {
-  margin: var(--sp-7) auto 0;
-  max-width: 34ch;
+  margin: 0 auto;
+  max-width: 40ch;
+  text-align: center;
   font-family: var(--font-display);
   font-weight: var(--w-display);
   font-size: clamp(1.6rem, 0.9rem + 2.2vw, 2.9rem);
@@ -143,16 +167,26 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
 /* Toutes les images, a plat, en rangees a hauteur egale : chaque image
    pese son format, la rangee remplit la largeur, la cale garde la
    derniere rangee a sa hauteur. Une legende discrete dessous. */
+/* La mosaique : des rangees qui remplissent exactement la largeur, de
+   hauteur variable selon ce qu'elles contiennent — le script choisit
+   les coupes (`dispose`) ; sans lui, les rangees a hauteur egale du
+   flex. Tout l'espace est pris, aucun trou. */
 .fiche__images {
   --h0: 240px;
+  --ecart: 10px;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: var(--sp-6) var(--sp-4);
+  gap: var(--sp-5) var(--ecart);
   margin: var(--sp-8) 0 0;
   padding: 0;
   list-style: none;
 }
+.fiche__images[data-dispose] > li { flex: none; container-type: inline-size; }
+/* Une tuile trop etroite pour sa legende : la legende s'efface, le texte
+   alternatif reste. */
+@container (max-width: 160px) { .fiche__images figcaption { display: none; } }
+.fiche__images[data-dispose] img, .fiche__images[data-dispose] video { object-fit: cover; }
 .fiche__images > li {
   flex: calc(var(--ar, 1) * 100) 1 calc(var(--ar, 1) * var(--h0));
   min-width: 0;
@@ -170,7 +204,7 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
 }
 /* Une page entiere, capturee de haut en bas : dans son cadre, a faire
    defiler. Rien n'est coupe, tout se lit. */
-.fiche__images > li[data-longue] { flex: 0 0 100%; max-width: 1000px; margin: 0 auto; }
+.fiche__images > li[data-longue] { flex: 0 0 100% !important; width: 100% !important; }
 .fiche__images > li[data-longue] figure {
   max-height: 72svh;
   overflow-y: auto;
@@ -188,7 +222,8 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
 }
 .fiche__images > li[data-longue] figcaption { margin: 0 0 0.55em; }
 @media (max-width: 899px) {
-  .fiche__images { --h0: 150px; gap: var(--sp-5) var(--sp-3); }
+  .fiche__images { --h0: 150px; --ecart: 6px; gap: var(--sp-4) var(--ecart); }
+  .fiche__hero { height: 62svh; }
 }
 
 /* ══ La boite ══════════════════════════════════════════════════════
@@ -206,7 +241,8 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
   margin: 0;
   padding: 0;
   border: 0;
-  background: color-mix(in srgb, var(--teinte, var(--ruban-sol)) 12%, var(--ruban-sol));
+  --fond: color-mix(in srgb, var(--teinte, var(--ruban-sol)) 12%, var(--ruban-sol));
+  background: var(--fond);
   color: var(--ruban-encre);
   overflow: hidden;
   transition: background-color 0.5s var(--e-out);
@@ -221,10 +257,53 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
-  padding: 4.6rem var(--gutter) 7rem;
+  padding: 0 0 7rem;
   box-sizing: border-box;
 }
-.fiche-boite .fiche { padding: 0; border: 0; max-width: 1200px; margin: 0 auto; }
+.fiche-boite .fiche { padding: 0; border: 0; }
+/* Le visuel prend tout l'ecran, colle en haut ; la suite — la phrase, la
+   mosaique — vient glisser par-dessus, sur le fond, les coins arrondis.
+   Le script fait reculer le visuel a mesure (`--p`, de 0 a 1 sur sa
+   hauteur) : il descend un peu, se retire, s'efface. */
+.fiche-boite .fiche__hero {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  margin: 0;
+  height: 100svh;
+  border-radius: 0;
+}
+.fiche-boite .fiche__hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 7rem;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--fond) 72%, transparent), transparent);
+}
+.fiche-boite .fiche__hero::after { height: 30%; }
+.fiche-boite .fiche__video, .fiche-boite .fiche__image {
+  inset: 6svh 0 10svh;
+  height: auto;
+  transform: translate3d(0, calc(var(--p, 0) * 12svh), 0) scale(calc(1 - var(--p, 0) * 0.08));
+  opacity: calc(1 - var(--p, 0) * 0.6);
+  will-change: transform, opacity;
+}
+.fiche-boite .fiche__fond { transform: translate3d(0, calc(var(--p, 0) * 6svh), 0); will-change: transform; }
+.fiche-boite .fiche__suite {
+  position: relative;
+  z-index: 1;
+  margin-top: -14svh;
+  padding: var(--sp-8) var(--gutter) 0;
+  border-radius: 28px 28px 0 0;
+  background: var(--fond);
+  transition: background-color 0.5s var(--e-out);
+}
+@media (max-width: 899px) {
+  .fiche-boite .fiche__hero { height: 88svh; }
+  .fiche-boite .fiche__suite { margin-top: -10svh; border-radius: 20px 20px 0 0; }
+}
 .fiche-boite .fiche__compte { display: none; }   /* la boite a le sien, qui roule */
 
 /* En haut : le compteur qui roule, et fermer. */
@@ -285,7 +364,7 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
   justify-content: space-between;
   gap: 1rem;
   padding: 2.4rem var(--gutter) 1.2rem;
-  background: linear-gradient(to top, color-mix(in srgb, var(--teinte, var(--ruban-sol)) 12%, var(--ruban-sol)) 45%, transparent);
+  background: linear-gradient(to top, var(--fond) 45%, transparent);
   pointer-events: none;
 }
 .fiche-boite__pied > * { pointer-events: auto; }
@@ -339,8 +418,9 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
    est un fondu court. */
 .fiche-boite[open] { animation: fiche-parait 0.3s var(--e-out) both; }
 .fiche-boite[data-sort] { animation: fiche-disparait 0.18s ease-in both; }
-.fiche-boite[open] .fiche__film,
-.fiche-boite[open] .fiche__phrase { animation: fiche-monte 0.55s var(--e-out) both; }
+.fiche-boite[open] .fiche__hero .fiche__video,
+.fiche-boite[open] .fiche__hero .fiche__image { animation: fiche-arrive 0.7s var(--e-out) both; }
+.fiche-boite[open] .fiche__phrase { animation: fiche-monte 0.55s var(--e-out) both; animation-delay: 0.1s; }
 .fiche-boite[open] .fiche__pastille,
 .fiche-boite[open] .fiche__lien,
 .fiche-boite[open] .fiche__oeil {
@@ -353,6 +433,7 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
 @keyframes fiche-parait { from { opacity: 0; } }
 @keyframes fiche-disparait { to { opacity: 0; } }
 @keyframes fiche-monte { from { opacity: 0; translate: 0 16px; } }
+@keyframes fiche-arrive { from { opacity: 0; scale: 0.94; } }
 @keyframes fiche-colle { from { opacity: 0; scale: 0.5; rotate: 0deg; } }
 @keyframes fiche-revient { from { opacity: 0; translate: 0 14px; } }
 @media (prefers-reduced-motion: reduce) {
