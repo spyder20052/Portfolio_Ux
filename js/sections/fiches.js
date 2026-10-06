@@ -1,113 +1,290 @@
 /**
  * Les fiches.
  *
- * La vue en details d'un travail : une phrase, ou les faits sont des
- * pastilles collees et les visuels glisses entre les mots ; dessous, les
- * visuels en grand, le film, le lien. Elle s'ouvre depuis le ruban — qui
- * demande « fiche:ouvrir » avec l'identifiant de la fiche et l'element
- * d'ou l'on vient — dans une boite modale qui garde le monde de la
- * matiere, a la teinte du travail. On la referme par Echap ou le bouton :
- * la fiche retourne a sa place, le defilement reprend, le focus revient
- * d'ou il etait parti. Le ruban n'a pas bouge.
+ * La vue en details d'un travail, dans le monde du ruban : le mur a la
+ * teinte du travail, le film en grand dessus avec son reflet sur le sol
+ * — la presentation —, la phrase a pastilles, puis **toutes** les images
+ * du travail, a leur format, en rangees. Elles sortent du film au
+ * defilement, comme on deballe un dossier : chacune part du centre du
+ * film et vole a sa place quand sa rangee approche.
  *
- * Sans script : les fiches sont une annexe apres la planche, et chaque
- * legende y mene par son ancre. Avec le script, ces ancres ouvrent la
- * boite aussi (la planche reste quand le mouvement est reduit).
+ * On passe d'une fiche a l'autre sans fermer : les fleches, les touches
+ * gauche et droite, un balayage au doigt. La couleur du travail suivant
+ * balaie l'ecran en vague — celle du ruban —, le compteur roule, et la
+ * fiche suivante arrive derriere la vague. A la fermeture, le ruban
+ * rejoint le travail qu'on lisait.
+ *
+ * Le ruban demande l'ouverture par « fiche:ouvrir » (l'identifiant, et
+ * l'element d'ou l'on vient : le focus y revient). Sans script : les
+ * fiches sont une annexe apres la planche, et chaque legende y mene.
  */
 import { defineSection } from '../lib/section.js';
 import { env } from '../lib/env.js';
+import { clamp } from '../lib/courbe.js';
 import { stopScroll, startScroll } from '../lib/scroll.js';
 
-const SORTIE = 180;   // ms, le fondu de fermeture
+const SORTIE = 180;    // ms, le fondu de fermeture
+const VAGUE = 900;     // ms, la vague d'une fiche a l'autre
+const BASCULE = 430;   // ms, quand la vague couvre tout : on change la fiche
+const PORTEE = 0.45;   // hauteurs d'ecran : la distance sur laquelle une image vole a sa place
+const PENTES = [-7, 5, -4, 8, -6, 3, -8, 6];   // degres : l'inclinaison de depart des images, dans le tas
 
-export default defineSection('fiches', '[data-fiches]', () => {
+export default defineSection('fiches', '[data-fiches]', (root) => {
   const boite = document.querySelector('[data-fiche-boite]');
   if (!boite || typeof boite.showModal !== 'function') return;
+  const fiches = [...root.querySelectorAll('.fiche')];
   const corps = boite.querySelector('[data-fiche-corps]');
   const murImg = boite.querySelector('[data-fiche-mur] img');
+  const vague = boite.querySelector('[data-fiche-vague]');
   const fermer = boite.querySelector('[data-fiche-fermer]');
-  // VP9 seulement si le navigateur dit « probablement » : sinon la source
-  // H.264 ecrite dans la page.
+  const compte = boite.querySelector('[data-fiche-compte]');
+  const nature = boite.querySelector('[data-fiche-nature]');
+  const lien = boite.querySelector('[data-fiche-lien]');
+  const prec = boite.querySelector('[data-fiche-prec]');
+  const suiv = boite.querySelector('[data-fiche-suiv]');
+  const annonce = boite.querySelector('[data-fiche-annonce]');
   const vp9 = document.createElement('video').canPlayType('video/webm; codecs="vp9"') === 'probably';
-  let ouverte = null;   // la fiche dans la boite
-  let place = null;     // la marque laissee a sa place dans l'annexe
-  let depuis = null;    // l'element qui l'a ouverte : le focus y revient
-  let minuteur = 0;
+  let ouverte = null;    // la fiche dans la boite
+  let place = null;      // la marque laissee a sa place dans l'annexe
+  let depuis = null;     // l'element qui l'a ouverte : le focus y revient
+  let indexOuvert = -1;  // la fiche ouverte au depart : si on en a change, le ruban suit
+  let enCours = false;   // une vague passe
+  const minuteurs = new Set();
+  const plusTard = (fn, ms) => { const t = setTimeout(() => { minuteurs.delete(t); fn(); }, ms); minuteurs.add(t); return t; };
 
-  function ouvre(id, origine) {
-    const fiche = id ? document.getElementById(id) : null;
-    if (!fiche?.classList.contains('fiche')) return false;
-    if (ouverte) range();
-    clearTimeout(minuteur);
-    boite.removeAttribute('data-sort');
-    place = document.createComment(` ${id} `);
+  /* ── Le compteur roule, comme le nom dans le ruban ─────────────── */
+  function roule(el, texte) {
+    if (!el || el.dataset.mot === texte) return;
+    el.dataset.mot = texte;
+    for (const vieille of el.querySelectorAll('.roule[data-dehors]')) vieille.remove();
+    const vieux = el.firstElementChild;
+    const neuf = document.createElement('span');
+    neuf.className = 'roule';
+    [...texte].forEach((ch, i) => {
+      const l = document.createElement('span');
+      l.className = 'roule__l';
+      l.style.setProperty('--i', i);
+      l.textContent = ch;
+      neuf.append(l);
+    });
+    el.append(neuf);
+    if (env.reduced) { neuf.dataset.dedans = ''; vieux?.remove(); return; }
+    requestAnimationFrame(() => { neuf.dataset.dedans = ''; });
+    if (vieux) { vieux.dataset.dehors = ''; plusTard(() => vieux.remove(), 700); }
+  }
+
+  /* ── Le deballage : les images sortent du film ─────────────────── */
+  let images = [];   // { el, dx, dy, r, haut, h, fini }
+  let origine = null, rafDeal = 0;
+  function prepareDeballage() {
+    images = [];
+    if (!ouverte || env.reduced) return;
+    const base = corps.getBoundingClientRect();
+    const sy = corps.scrollTop;
+    const foyer = ouverte.querySelector('.fiche__video') || ouverte.querySelector('.fiche__phrase');
+    if (!foyer) return;
+    const f = foyer.getBoundingClientRect();
+    origine = { x: f.left - base.left + f.width / 2, y: f.top - base.top + sy + f.height / 2 };
+    const lis = [...ouverte.querySelectorAll('.fiche__images > li:not(.fiche__cale)')];
+    lis.forEach((li, i) => {
+      li.style.transform = ''; li.style.opacity = '';
+      const r = li.getBoundingClientRect();
+      const haut = r.top - base.top + sy;
+      images.push({ el: li, dx: origine.x - (r.left - base.left + r.width / 2), dy: origine.y - (haut + r.height / 2), r: PENTES[i % PENTES.length], haut, h: r.height, fini: false });
+      li.style.willChange = 'transform, opacity';
+    });
+    deballe();
+  }
+  function deballe() {
+    rafDeal = 0;
+    if (!images.length) return;
+    const H = corps.clientHeight, bas = corps.scrollTop + H;
+    let reste = 0;
+    for (const im of images) {
+      if (im.fini) continue;
+      // L'image vole quand sa rangee approche du bas de l'ecran, et se
+      // pose avant d'arriver a mi-hauteur.
+      const p = clamp((bas - im.haut - im.h * 0.15) / (H * PORTEE), 0, 1);
+      const e = 1 - Math.pow(1 - p, 3);
+      if (p >= 1) {
+        im.fini = true; im.el.style.transform = ''; im.el.style.opacity = ''; im.el.style.willChange = '';
+        continue;
+      }
+      reste++;
+      im.el.style.transform = `translate(${(im.dx * (1 - e)).toFixed(1)}px, ${(im.dy * (1 - e)).toFixed(1)}px) scale(${(0.3 + 0.7 * e).toFixed(4)}) rotate(${(im.r * (1 - e)).toFixed(2)}deg)`;
+      im.el.style.opacity = Math.min(1, e * 1.6).toFixed(3);
+    }
+    if (!reste) images = [];
+  }
+  const auDefile = () => { if (!rafDeal && images.length) rafDeal = requestAnimationFrame(deballe); };
+  let minuteurRedim = 0;
+  const auRedim = () => { clearTimeout(minuteurRedim); minuteurRedim = setTimeout(() => { if (boite.open) prepareDeballage(); }, 150); };
+
+  /* ── Le film : son reflet suit la lecture (captureStream) ──────── */
+  function prepareFilm(fiche) {
+    for (const v of fiche.querySelectorAll('video[data-film]')) {
+      if (vp9 && !v.getAttribute('src')) v.src = `${v.dataset.film}.webm`;
+      if (v.dataset.pret) continue;
+      v.dataset.pret = '';
+      v.addEventListener('error', () => {
+        if (!v.getAttribute('src')?.endsWith('.webm')) return;
+        v.src = `${v.dataset.film}.mp4`; v.load();
+        if (v.hasAttribute('data-boucle')) v.play().catch(() => {});
+      });
+    }
+    const film = fiche.querySelector('[data-fiche-film]');
+    const video = film?.querySelector('.fiche__video');
+    if (video && !video.dataset.reflet) {
+      video.dataset.reflet = '';
+      video.addEventListener('playing', () => {
+        film.setAttribute('data-joue', '');
+        if (!video.captureStream) return;
+        let rv = film.querySelector('.fiche__reflet--video');
+        if (!rv) {
+          rv = document.createElement('video');
+          rv.className = 'fiche__reflet fiche__reflet--video';
+          rv.muted = true; rv.playsInline = true; rv.setAttribute('aria-hidden', 'true');
+          film.append(rv);
+        }
+        if (!rv.srcObject) rv.srcObject = video.captureStream();
+        rv.play().catch(() => {});
+      });
+      video.addEventListener('pause', () => { film.removeAttribute('data-joue'); film.querySelector('.fiche__reflet--video')?.pause(); });
+    }
+    for (const v of fiche.querySelectorAll('video[data-boucle]')) v.play().catch(() => {});
+  }
+
+  /* ── Poser une fiche dans la boite ──────────────────────────────── */
+  function pose(fiche) {
+    place = document.createComment(` ${fiche.id} `);
     fiche.before(place);
     corps.append(fiche);
     corps.scrollTop = 0;
+    const i = fiches.indexOf(fiche);
     boite.style.setProperty('--teinte', fiche.style.getPropertyValue('--teinte'));
-    boite.setAttribute('aria-labelledby', `${id}-nom`);
-    if (murImg) {
-      if (fiche.dataset.mur) murImg.src = fiche.dataset.mur;
-      else murImg.removeAttribute('src');
+    boite.setAttribute('aria-labelledby', `${fiche.id}-nom`);
+    if (murImg) { if (fiche.dataset.mur) murImg.src = fiche.dataset.mur; else murImg.removeAttribute('src'); }
+    roule(compte, String(i + 1).padStart(2, '0'));
+    if (nature) nature.textContent = fiche.dataset.nature || '';
+    if (lien) {
+      lien.hidden = !fiche.dataset.lien;
+      if (fiche.dataset.lien) { lien.href = fiche.dataset.lien; lien.setAttribute('aria-label', `Voir le site ${fiche.dataset.titre || ''}`); }
     }
-    for (const v of fiche.querySelectorAll('video[data-film]')) {
-      if (vp9 && !v.getAttribute('src')) v.src = `${v.dataset.film}.webm`;
-      if (!v.dataset.secours) {
-        v.dataset.secours = '';
-        // Le WebM ne passe pas : on repasse en H.264.
-        v.addEventListener('error', () => {
-          if (!v.getAttribute('src')?.endsWith('.webm')) return;
-          v.src = `${v.dataset.film}.mp4`; v.load();
-          if (v.hasAttribute('data-boucle')) v.play().catch(() => {});
-        });
-      }
-    }
-    // Une boucle (le chargement de Curious.) se joue d'elle-meme, muette.
-    for (const v of fiche.querySelectorAll('video[data-boucle]')) v.play().catch(() => {});
+    if (annonce) annonce.textContent = `Fiche ${i + 1} sur ${fiches.length} : ${fiche.dataset.titre || ''}`;
+    prepareFilm(fiche);
     ouverte = fiche;
-    depuis = origine || null;
-    stopScroll();
-    boite.showModal();
-    return true;
+    // Les images attendent que la mise en page soit faite pour savoir
+    // d'ou elles partent et ou elles vont.
+    requestAnimationFrame(() => requestAnimationFrame(prepareDeballage));
   }
 
   /** La fiche retourne a sa place, ses films a l'arret. */
   function range() {
     if (!ouverte) return;
     for (const v of ouverte.querySelectorAll('video')) v.pause();
+    for (const li of ouverte.querySelectorAll('.fiche__images > li')) { li.style.transform = ''; li.style.opacity = ''; li.style.willChange = ''; }
+    images = [];
     if (place) place.replaceWith(ouverte);
     ouverte = null; place = null;
+  }
+
+  function ouvre(id, origineFocus) {
+    const fiche = id ? document.getElementById(id) : null;
+    if (!fiche?.classList.contains('fiche') || !fiches.includes(fiche)) return false;
+    if (ouverte) range();
+    for (const t of minuteurs) clearTimeout(t);
+    minuteurs.clear();
+    boite.removeAttribute('data-sort'); boite.removeAttribute('data-sens');
+    corps.removeAttribute('data-sort'); corps.removeAttribute('data-entre');
+    vague?.removeAttribute('data-passe');
+    enCours = false;
+    pose(fiche);
+    indexOuvert = fiches.indexOf(fiche);
+    depuis = origineFocus || null;
+    stopScroll();
+    boite.showModal();
+    return true;
+  }
+
+  /* ── D'une fiche a l'autre : la vague ───────────────────────────── */
+  function va(sens) {
+    if (!ouverte || enCours) return;
+    const i = fiches.indexOf(ouverte);
+    const suivante = fiches[(i + sens + fiches.length) % fiches.length];
+    if (env.reduced) { range(); pose(suivante); return; }
+    enCours = true;
+    const dir = sens > 0 ? 'suiv' : 'prec';
+    boite.dataset.sens = dir;
+    if (vague) {
+      vague.style.setProperty('--teinte', suivante.style.getPropertyValue('--teinte'));
+      vague.removeAttribute('data-passe');
+      void vague.offsetWidth;   // relance l'animation
+      vague.setAttribute('data-passe', '');
+    }
+    corps.setAttribute('data-sort', '');
+    plusTard(() => {
+      range();
+      corps.removeAttribute('data-sort');
+      pose(suivante);
+      corps.setAttribute('data-entre', '');
+    }, BASCULE);
+    plusTard(() => {
+      vague?.removeAttribute('data-passe');
+      corps.removeAttribute('data-entre');
+      enCours = false;
+    }, VAGUE);
   }
 
   function ferme() {
     if (!boite.open || boite.hasAttribute('data-sort')) return;
     if (env.reduced) { boite.close(); return; }
     boite.setAttribute('data-sort', '');
-    minuteur = setTimeout(() => boite.close(), SORTIE);
+    plusTard(() => boite.close(), SORTIE);
   }
 
   const auFerme = () => {
-    clearTimeout(minuteur);
+    for (const t of minuteurs) clearTimeout(t);
+    minuteurs.clear();
     boite.removeAttribute('data-sort');
+    vague?.removeAttribute('data-passe');
+    enCours = false;
+    const lue = ouverte ? fiches.indexOf(ouverte) : -1;
     range();
     startScroll();
     const d = depuis; depuis = null;
     if (d?.isConnected && typeof d.focus === 'function') d.focus({ preventScroll: true });
+    // On a change de fiche : le ruban rejoint le travail qu'on lisait.
+    if (lue >= 0 && lue !== indexOuvert) {
+      const titre = fiches[lue].dataset.titre || '';
+      dispatchEvent(new CustomEvent('ruban:aller', { detail: { titre, index: lue }, cancelable: true }));
+    }
   };
-  // Echap : le fondu d'abord, la fermeture ensuite.
   const auCancel = (e) => { e.preventDefault(); ferme(); };
-  // Les petits visuels de la phrase menent aux grands : on defile la
-  // boite, pas la page.
   const auClicCorps = (e) => {
     const a = e.target.closest('a[href^="#"]');
     if (!a) return;
     const cible = corps.querySelector(a.getAttribute('href'));
     if (!cible) return;
     e.preventDefault();
-    cible.scrollIntoView({ behavior: env.reduced ? 'auto' : 'smooth', block: 'start' });
+    cible.scrollIntoView({ behavior: env.reduced ? 'auto' : 'smooth', block: 'center' });
+  };
+  const auClavier = (e) => {
+    if (!boite.open || e.altKey || e.metaKey || e.ctrlKey) return;
+    const t = e.target;
+    if (t && (t.tagName === 'VIDEO' || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); va(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); va(-1); }
+  };
+  // Un balayage au doigt, d'un bord a l'autre.
+  let doigt = null;
+  const auDoigtBas = (e) => { if (e.pointerType === 'touch') doigt = { x: e.clientX, y: e.clientY, t: performance.now() }; };
+  const auDoigtHaut = (e) => {
+    if (!doigt || e.pointerType !== 'touch') return;
+    const dx = e.clientX - doigt.x, dy = e.clientY - doigt.y, dt = performance.now() - doigt.t;
+    doigt = null;
+    if (dt < 700 && Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy)) va(dx < 0 ? 1 : -1);
   };
   const auDemande = (e) => { if (ouvre(e.detail?.id, e.detail?.depuis)) e.preventDefault(); };
-  // Les ancres de la planche, avant que le defilement ne les prenne.
   const auClicPage = (e) => {
     const a = e.target.closest?.('a[href^="#fiche-"]');
     if (!a || boite.contains(a)) return;
@@ -116,19 +293,32 @@ export default defineSection('fiches', '[data-fiches]', () => {
 
   boite.addEventListener('close', auFerme);
   boite.addEventListener('cancel', auCancel);
+  boite.addEventListener('keydown', auClavier);
   fermer?.addEventListener('click', ferme);
+  prec?.addEventListener('click', () => va(-1));
+  suiv?.addEventListener('click', () => va(1));
   corps.addEventListener('click', auClicCorps);
+  corps.addEventListener('scroll', auDefile, { passive: true });
+  corps.addEventListener('pointerdown', auDoigtBas, { passive: true });
+  corps.addEventListener('pointerup', auDoigtHaut, { passive: true });
+  addEventListener('resize', auRedim);
   addEventListener('fiche:ouvrir', auDemande);
   document.addEventListener('click', auClicPage, true);
 
   return () => {
     boite.removeEventListener('close', auFerme);
     boite.removeEventListener('cancel', auCancel);
+    boite.removeEventListener('keydown', auClavier);
     fermer?.removeEventListener('click', ferme);
     corps.removeEventListener('click', auClicCorps);
+    corps.removeEventListener('scroll', auDefile);
+    corps.removeEventListener('pointerdown', auDoigtBas);
+    corps.removeEventListener('pointerup', auDoigtHaut);
+    removeEventListener('resize', auRedim);
     removeEventListener('fiche:ouvrir', auDemande);
     document.removeEventListener('click', auClicPage, true);
-    clearTimeout(minuteur);
+    for (const t of minuteurs) clearTimeout(t);
+    cancelAnimationFrame(rafDeal);
     if (boite.open) boite.close();
     range();
   };

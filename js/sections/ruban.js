@@ -693,7 +693,9 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
   // repond en annulant l'evenement ; sans scene, le lien suit son ancre.
   const auPointe = (e) => {
     if (!actif) return;
-    const c = cartes.find((x) => x.titre === e.detail?.titre);
+    // Par son rang quand on le connait (deux travaux portent le meme nom).
+    const i = e.detail?.index;
+    const c = Number.isInteger(i) && cartes[i] ? cartes[i] : cartes.find((x) => x.titre === e.detail?.titre);
     if (!c) return;
     e.preventDefault();
     scrollTo(c.y);
