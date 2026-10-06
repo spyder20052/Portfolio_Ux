@@ -136,12 +136,45 @@ export default defineSection('fiches', '[data-fiches]', (root) => {
       }
     }
     ul.setAttribute('data-dispose', '');
+    // Les pages entieres : leur cadre, sa place dans la fenetre, et la
+    // course de l'image dedans. Une page qui tient dans le cadre n'est
+    // pas epinglee : elle se montre entiere.
+    epingles = [];
+    const corpsH = corps.clientHeight;
+    for (const li of ul.querySelectorAll('li[data-longue]')) {
+      const fig = li.querySelector('figure'), img = li.querySelector('img');
+      if (!fig || !img) continue;
+      const w = +img.getAttribute('width') || 1, h = +img.getAttribute('height') || 1;
+      const imgH = Math.floor(li.getBoundingClientRect().width) * h / w;
+      const cadre = Math.min(Math.round(corpsH * 0.72), Math.round(imgH));
+      const course = Math.max(0, Math.round(imgH - cadre));
+      li.removeAttribute('data-court'); li.removeAttribute('data-epingle');
+      li.style.height = ''; fig.style.height = ''; li.style.removeProperty('--haut'); li.style.removeProperty('--d');
+      if (course < 40) { li.setAttribute('data-court', ''); continue; }
+      li.setAttribute('data-epingle', '');
+      fig.style.height = `${cadre}px`;
+      li.style.setProperty('--haut', `${Math.round((corpsH - cadre) / 2)}px`);
+      // Ou commence le cadre dans sa case : sous la legende. On ne lit pas
+      // `offsetTop` du cadre : colle, il inclut son decalage.
+      const leg = li.querySelector('.fiche__legende');
+      const figOff = leg ? leg.offsetTop + leg.offsetHeight + (parseFloat(getComputedStyle(leg).marginBottom) || 0) : 0;
+      li.style.height = `${Math.round(figOff + imgH)}px`;   // la legende au-dessus, puis toute la course
+      epingles.push({ li, fig, img, course, figOff, haut: Math.round((corpsH - cadre) / 2) });
+    }
+    recule();
   }
+  let epingles = [];   // les pages entieres epinglees, et leur course
   const deDispose = (fiche) => {
     const ul = fiche.querySelector('.fiche__images');
     if (!ul) return;
     ul.removeAttribute('data-dispose');
     for (const li of ul.children) { li.style.width = ''; const m = li.querySelector('img, video'); if (m) m.style.height = ''; }
+    for (const li of ul.querySelectorAll('li[data-longue]')) {
+      li.removeAttribute('data-court'); li.removeAttribute('data-epingle');
+      li.style.height = ''; li.style.removeProperty('--haut'); li.style.removeProperty('--d');
+      const fig = li.querySelector('figure'); if (fig) fig.style.height = '';
+    }
+    epingles = [];
   };
   let minuteurRedim = 0;
   const auRedim = () => { clearTimeout(minuteurRedim); minuteurRedim = setTimeout(() => { if (ouverte) dispose(ouverte); }, 120); };
@@ -155,6 +188,15 @@ export default defineSection('fiches', '[data-fiches]', (root) => {
     if (!hero) return;
     const p = Math.min(1, Math.max(0, corps.scrollTop / Math.max(1, hero.offsetHeight)));
     hero.style.setProperty('--p', p.toFixed(3));
+    // Les pages entieres : quand le cadre atteint sa place et s'y colle,
+    // la suite du defilement fait defiler l'image dedans.
+    if (!epingles.length) return;
+    const base = corps.getBoundingClientRect().top;
+    for (const e of epingles) {
+      const depart = e.li.getBoundingClientRect().top - base + e.figOff;   // ou serait le cadre sans etre colle
+      const d = Math.min(e.course, Math.max(0, e.haut - depart));
+      e.li.style.setProperty('--d', d.toFixed(1));
+    }
   }
   const auDefile = () => { if (!rafP) rafP = requestAnimationFrame(recule); };
 
@@ -209,6 +251,8 @@ export default defineSection('fiches', '[data-fiches]', (root) => {
     html.setAttribute('data-fiche', '');   // le ruban met ses films en pause
     stopScroll();
     boite.showModal();
+    corps.scrollTop = 0;   // apres l'ouverture : fermee, la boite ne remet pas son defilement a zero
+    recule();
     return true;
   }
 

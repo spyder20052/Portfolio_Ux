@@ -393,6 +393,25 @@ l'espace, plus immersif, avec une transition fluide vers la description ») :
   **recule** : il descend un peu, retrecit, s'efface (`--p`, pose par le
   script sur le defilement de la boite) ;
 - **la phrase est centree** ;
+- **les pages entieres, epinglees** (06/10/2026 tard, « on doit venir en
+  bas d'abord afin que l'image soit bien positionnee sur la fenetre avant
+  de commencer a scroller dans l'image pendant que je continue a scroller
+  sur la page ») : plus de cadre a faire defiler a la main. Le cadre (72 %
+  de la hauteur) arrive a sa place dans la fenetre, **s'y colle**
+  (`position: sticky`), et c'est le defilement de la page qui fait defiler
+  l'image dedans (`--d` en pixels, pose par le script) jusqu'a la fin ;
+  puis le cadre repart avec la page. La case fait la hauteur de l'image
+  entiere : la course du collage est exactement ce qu'il reste a voir. Une
+  page qui tient dans le cadre n'est pas epinglee. La legende est au-dessus
+  du cadre. Sans script : le cadre a faire defiler.
+- **le visuel du haut, revu** (meme soir, « c'est flou, on ne voit pas tout
+  le visuel, visuellement ce n'est pas joli ») : l'image floue derriere est
+  retiree ; le visuel est **entier, jamais rogne**, aussi grand que la bande
+  le permet, centre sur **un lavis de la couleur du travail** (comme le mur
+  du ruban), coins arrondis, ombre. Il etait en plus **coupe en bas** sur
+  les fenetres larges : un `height: auto` sur une video positionnee se
+  resout a sa hauteur intrinseque et ignore `bottom` (piege 97). Sa taille
+  vient maintenant de `width: min(100%, bande × ratio)` et `aspect-ratio`.
 - **la mosaique justifiee** (`dispose` dans `fiches.js`) : des rangees qui
   remplissent exactement la largeur, de hauteur variable — on choisit les
   coupes par programmation dynamique pour que chaque rangee, mise a la

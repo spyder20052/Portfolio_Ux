@@ -50,7 +50,7 @@ FICHES = [
  dict(d='koya', nom='Kôya', site='https://koya-drab.vercel.app', proto=None,
   film=film(f'{P}koya/presentation-1280', f'{P}koya/cover-medium.webp', 1600, 781, 'Le site Kôya, filmé', 'Le site, filmé', webm=True),
   phrase="[[Site vitrine]] [[2026]] est le site d'un restaurant de cuisine béninoise à Haie Vive, [[Cotonou]] : poisson braisé, riz au gras, aloko, les créations de la maison {{v:cover}} — le concept {{v:plus-02}}, la carte {{v:plus-03}}, la réservation {{v:plus-04}} —, en [["+NATIF+"]]. <<site|Voir le site>>",
-  images=[I('cover','L’accueil'), I('plus-02','Le concept'), I('plus-03','La carte'), I('plus-04','La réservation'), I('page','La page entière, à faire défiler', longue=True)]),
+  images=[I('cover','L’accueil'), I('plus-02','Le concept'), I('plus-03','La carte'), I('plus-04','La réservation'), I('page','La page entière', longue=True)]),
  dict(d='crispy', nom='Crispy', site=None, proto=FIGMA['crispy'],
   film=film(f'{P}crispy/presentation-1280', f'{P}crispy/film-medium.webp', 1280, 720, 'Le film de Mr Crispy : le menu tourne', 'Le film', webm=True),
   phrase="[[Identité visuelle]] [[2024]] — Mr Crispy, un restaurant : son identité et son site, maquettés sur [[Figma]] — trois accueils, burger {{v:gallery-01}}, pizza {{v:gallery-02}}, wrap {{v:gallery-03}}, et les vues mobiles {{v:cover}}. <<proto|Le prototype>>",
@@ -64,7 +64,7 @@ FICHES = [
  dict(d='visual-1', nom='Vintage', site='https://www.vintage-benin.shop', proto=None,
   film=film(f'{P}visual-1/presentation-1280', f'{P}visual-1/film-medium.webp', 1280, 720, 'Le film de Vintage, 32 secondes', 'Le film', webm=True),
   phrase="[[Web design]] [[2026]] est une boutique de seconde main à Cotonou, en ligne : achetez, vendez et recommencez {{v:gallery-01}}. J'y suis [[CTO & lead developer]] depuis octobre 2025 — direction technique et conception [[UI/UX]] ; le site est en [[React]] et [[Tailwind]]. L'accueil, le colis {{v:gallery-02}}, les pépites {{v:gallery-03}}, et la page entière {{v:plus-01}}. <<site|Voir le site>>",
-  images=[I('gallery-01','L’accueil'), I('gallery-02','Le colis'), I('gallery-03','Explorer les pépites'), I('plus-01','La page entière, à faire défiler', longue=True)]),
+  images=[I('gallery-01','L’accueil'), I('gallery-02','Le colis'), I('gallery-03','Explorer les pépites'), I('plus-01','La page entière', longue=True)]),
  dict(d='experiments-1', nom='Halloween BDE', site=None, proto=None, film=None,
   phrase="[[Affiche]] [[2024]] — la soirée Halloween de the ants, samedi 1er novembre à Cotonou, lieu mystère : deux teasers « coming soon » {{v:cover}} {{v:hero}}, l'affiche {{v:gallery-01}}, les deux DJ, Charity {{v:gallery-02}} et Alex Panda {{v:gallery-03}}, la billetterie {{v:plus-05}} et le ticket d'entrée {{v:plus-13}}.",
   images=[I('cover','Coming soon'), I('hero'), I('gallery-01','L’affiche'), I('gallery-02','DJ Charity'), I('gallery-03','DJ Alex Panda')] + plus(1, 12) + [I('plus-13','Le ticket d’entrée')]),
@@ -191,16 +191,14 @@ def rend(i, f, teintes, mur, image, nature):
         attrs = f' data-film="{base}"' if fl['webm'] else ''
         media = (f'<video class="fiche__video" muted loop playsinline preload="none" poster="{fl["poster"]}" width="{fl["w"]}" height="{fl["h"]}"{attrs} aria-label="{typo(fl["alt"])}">'
                  f'<source src="{src_mp4}" type="video/mp4"></video>')
-        fond = fl['poster']; arh = fl['w'] / fl['h']
+        arh = fl['w'] / fl['h']
     else:
         moy = image.replace('-small.webp', '-medium.webp')
         gr = image.replace('-small.webp', '-large.webp')
         w, h = taille(moy); arh = w / h
         srcset = f'{image} 600w, {moy} 1200w' + (f', {gr} 1600w' if (RACINE / 'public' / gr.lstrip('/')).exists() else '')
         media = f'<img class="fiche__image" src="{moy}" srcset="{srcset}" sizes="100vw" width="{w}" height="{h}" alt="{f["nom"]}" decoding="async">'
-        fond = image
-    film_html = (f'\n        <figure class="fiche__hero" id="{ident}-hero" data-fiche-hero style="--arh:{arh:.4f}">'
-                 f'<img class="fiche__fond" src="{fond}" alt="" aria-hidden="true" decoding="async">{media}</figure>')
+    film_html = f'\n        <figure class="fiche__hero" id="{ident}-hero" data-fiche-hero style="--arh:{arh:.4f}">{media}</figure>'
     # Toutes les images, a leur format.
     lis = []
     for k, v in enumerate(f['images']):
@@ -219,6 +217,10 @@ def rend(i, f, teintes, mur, image, nature):
             corps = (f'<video muted loop playsinline preload="none" poster="{v["poster"]}" width="{v["w"]}" height="{v["h"]}" data-film="{v["src"]}" data-boucle aria-label="{typo(v["alt"])}">'
                      f'<source src="{v["src"]}.mp4" type="video/mp4"></video>')
             attrs = ''
+        if v['type'] == 'img' and v['longue']:
+            legende = f'<p class="fiche__legende">{typo(v["cap"])}</p>' if v['cap'] else ''
+            lis.append(f'          <li id="{v["id"]}" style="--ar:{ar:.4f}"{attrs}>{legende}<figure>{corps}</figure></li>')
+            continue
         legende = f'<figcaption>{typo(v["cap"])}</figcaption>' if v['cap'] else ''
         lis.append(f'          <li id="{v["id"]}" style="--ar:{ar:.4f}"{attrs}><figure>{corps}{legende}</figure></li>')
     lis.append('          <li class="fiche__cale" aria-hidden="true"></li>')

@@ -45,43 +45,36 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
 }
 .fiche__compte b { font-weight: var(--w-strong); color: var(--ruban-encre); }
 
-/* Le visuel en haut : le film ou l'image de la carte, entier, centre, et
-   derriere, la meme image floue qui remplit tout l'ecran — rien n'est
-   rogne, rien n'est vide. Un voile de sol en haut garde le compteur
-   lisible ; en bas, le visuel fond dans la couleur de la suite. */
+/* Le visuel en haut : le film ou l'image de la carte, entier, jamais
+   rogne, aussi grand que la bande le permet, centre sur un lavis de la
+   couleur du travail — comme le mur du ruban, sans image floue. Sa
+   largeur suit son format (`--arh`), bornee par la largeur et par la
+   hauteur de la bande (`--bande`). En bas, le lavis fond dans la couleur
+   de la suite. */
 .fiche__hero {
+  --bande: 62svh;
   position: relative;
+  display: grid;
+  place-items: center;
   margin: var(--sp-5) 0 0;
-  height: 70svh;
-  overflow: hidden;
+  padding: var(--sp-5) var(--sp-5);
+  box-sizing: border-box;
   border-radius: 6px;
-  background: color-mix(in srgb, var(--ruban-encre) 8%, transparent);
-}
-.fiche__fond {
-  position: absolute;
-  inset: -8%;
-  width: 116%;
-  height: 116%;
-  max-width: none;
-  object-fit: cover;
-  filter: blur(26px) saturate(1.2);
-  opacity: 0.9;
+  background: linear-gradient(to bottom,
+    color-mix(in srgb, var(--teinte, var(--ruban-doux)) 50%, var(--ruban-sol)) 0%,
+    color-mix(in srgb, var(--teinte, var(--ruban-doux)) 26%, var(--ruban-sol)) 100%);
 }
 .fiche__video, .fiche__image {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 24px 40px color-mix(in srgb, #000 28%, transparent));
-}
-.fiche__hero::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 22%;
-  pointer-events: none;
-  background: linear-gradient(to bottom, transparent, var(--fond, var(--ruban-sol)));
+  display: block;
+  width: min(100%, calc(var(--bande) * var(--arh, 1.7778)));
+  height: auto;
+  aspect-ratio: var(--arh, 1.7778);
+  object-fit: cover;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ruban-encre) 8%, transparent);
+  box-shadow:
+    0 2px 6px -2px color-mix(in srgb, #000 30%, transparent),
+    0 40px 80px -30px color-mix(in srgb, #000 45%, transparent);
 }
 
 /* La phrase. Assez d'interligne pour que les pastilles et les petits
@@ -202,17 +195,39 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
   outline-offset: -1px;
   background: color-mix(in srgb, var(--ruban-encre) 5%, transparent);
 }
-/* Une page entiere, capturee de haut en bas : dans son cadre, a faire
-   defiler. Rien n'est coupe, tout se lit. */
-.fiche__images > li[data-longue] { flex: 0 0 100% !important; width: 100% !important; }
+/* Une page entiere, capturee de haut en bas. Le script l'epingle : son
+   cadre arrive a sa place dans la fenetre, s'y colle, et c'est le
+   defilement de la page qui fait defiler l'image dedans (`--d`, en
+   pixels), jusqu'a la fin ; puis le cadre repart avec la page. Rien
+   n'est coupe, tout se lit, sans quitter le defilement. Sans script :
+   un cadre a faire defiler a la main. */
+.fiche__images > li[data-longue] { flex: 0 0 100% !important; width: 100% !important; position: relative; }
 .fiche__images > li[data-longue] figure {
   max-height: 72svh;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-radius: 4px;
+  border-radius: 3px;
   outline: 1px solid color-mix(in srgb, var(--ruban-encre) 14%, transparent);
 }
 .fiche__images > li[data-longue] img { outline: 0; border-radius: 0; }
+.fiche__images > li[data-longue][data-epingle] figure {
+  position: sticky;
+  top: var(--haut, 14svh);
+  max-height: none;
+  overflow: hidden;
+}
+.fiche__images > li[data-longue][data-epingle] img {
+  transform: translate3d(0, calc(var(--d, 0) * -1px), 0);
+  will-change: transform;
+}
+.fiche__images > li[data-longue][data-court] figure { max-height: none; overflow: visible; }
+.fiche__legende {
+  margin: 0 0 0.55em;
+  font-size: var(--step--1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ruban-doux);
+}
 .fiche__images figcaption {
   margin-top: 0.55em;
   font-size: var(--step--1);
@@ -220,7 +235,6 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
   text-transform: uppercase;
   color: var(--ruban-doux);
 }
-.fiche__images > li[data-longue] figcaption { margin: 0 0 0.55em; }
 @media (max-width: 899px) {
   .fiche__images { --h0: 150px; --ecart: 6px; gap: var(--sp-4) var(--ecart); }
   .fiche__hero { height: 62svh; }
@@ -266,31 +280,30 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
    Le script fait reculer le visuel a mesure (`--p`, de 0 a 1 sur sa
    hauteur) : il descend un peu, se retire, s'efface. */
 .fiche-boite .fiche__hero {
+  --bande: calc(100svh - 12.6rem);
   position: sticky;
   top: 0;
   z-index: 0;
   margin: 0;
   height: 100svh;
+  padding: 5.4rem var(--gutter) 7.2rem;
   border-radius: 0;
 }
-.fiche-boite .fiche__hero::before {
+.fiche-boite .fiche__hero::after {
   content: "";
   position: absolute;
-  inset: 0 0 auto;
-  height: 7rem;
-  z-index: 1;
+  inset: auto 0 0;
+  height: 26%;
   pointer-events: none;
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--fond) 72%, transparent), transparent);
+  background: linear-gradient(to bottom, transparent, var(--fond));
 }
-.fiche-boite .fiche__hero::after { height: 30%; }
 .fiche-boite .fiche__video, .fiche-boite .fiche__image {
-  inset: 6svh 0 10svh;
-  height: auto;
+  position: relative;
+  z-index: 1;
   transform: translate3d(0, calc(var(--p, 0) * 12svh), 0) scale(calc(1 - var(--p, 0) * 0.08));
   opacity: calc(1 - var(--p, 0) * 0.6);
   will-change: transform, opacity;
 }
-.fiche-boite .fiche__fond { transform: translate3d(0, calc(var(--p, 0) * 6svh), 0); will-change: transform; }
 .fiche-boite .fiche__suite {
   position: relative;
   z-index: 1;
@@ -301,7 +314,7 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
   transition: background-color 0.5s var(--e-out);
 }
 @media (max-width: 899px) {
-  .fiche-boite .fiche__hero { height: 88svh; }
+  .fiche-boite .fiche__hero { --bande: calc(88svh - 10.6rem); height: 88svh; padding: 4.6rem var(--gutter) 6rem; }
   .fiche-boite .fiche__suite { margin-top: -10svh; border-radius: 20px 20px 0 0; }
 }
 .fiche-boite .fiche__compte { display: none; }   /* la boite a le sien, qui roule */
