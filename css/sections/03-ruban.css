@@ -595,6 +595,10 @@ html:not([data-plongee="dedans"]) .ruban__regle { pointer-events: none; }
 .ruban__fleche { width: 0.85em; height: 0.85em; transition: transform var(--t-base) var(--e-out); }
 /* Pas avant d'etre dedans : pendant la traversee, c'est le hero qui a la main. */
 html:not([data-plongee="dedans"]) .ruban__lien { pointer-events: none; }
+/* Toute carte a l'ecran se clique : elle ouvre sa fiche (voir 03b). Pas
+   d'effet de survol — il « se mariait tres mal avec l'UX » — seulement
+   le curseur. Pas avant d'etre dedans non plus. */
+html[data-plongee="dedans"] .ruban[data-scene] .carte { pointer-events: auto; cursor: pointer; }
 
 /* L'en-tete tient sur une ligne : le vrai titre de la section, c'est le
    nom du travail qui roule en bas. En haut, juste de quoi savoir ou l'on
