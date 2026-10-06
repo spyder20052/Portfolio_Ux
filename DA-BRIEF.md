@@ -63,7 +63,7 @@ n'aime pas ». La lanterne reste gardee pour une autre occasion.)
 | 01 | Navigation | ne gene jamais | deux marques, l'encre suit le sol | **fait** |
 | 02 | Hero | **premier pic** | la matiere en cage, les chaines autour | **fait** — l'evasion est retiree pour le moment |
 | 03 | Le ruban | **second pic** : l'ampleur du travail, d'un coup | on plonge dans la pastille ; dix-huit travaux sur un ruban courbe, dans la matiere | **fait** |
-| 03b | Les fiches | la vue en details d'un travail, sans quitter le ruban | le film en grand sur le mur, son reflet sur le sol ; une phrase a pastilles ; toutes les images, a leur format, qui sortent du film au defilement ; d'une fiche a l'autre par la vague | **fait** (06/10/2026, refaites le soir) |
+| 03b | Les fiches | la vue en details d'un travail, sans quitter le ruban | **la carte qui s'ouvre** : la carte visee grandit jusqu'a remplir la bande libre, dans le meme monde ; trois lignes, puis les images une par une ; d'une fiche a l'autre, c'est le ruban qui avance | **fait** (06/10/2026, quatrieme version) |
 | 04 | La ronde | ce qu'il sait faire, dit par l'idee du site : la phrase au centre, le travail qui circule autour | huit competences, dures et humaines, chacune prouvee par un fait du CV et portee par une vraie piece, en ronde 3D autour de « Seul ou en equipe, du brief a la mise en ligne. » ; la ronde se forme par-dessus la fin du ruban | **fait** (06/10/2026, choisi parmi trois, puis revu : « trop generique, sans reel sens ») — deux essais refuses avant : les quatre portes, les deux mains |
 | 05 | Curious., en entier | **troisieme pic** : la preuve | du post au site : cinq temps, chaque piece suit son chemin | **fait** |
 | 06 | Toi | le seul moment humain | du pixel a la photo : le portrait se resout, trois lignes s'allument | **fait** |
@@ -357,7 +357,53 @@ plat, a leur format, avec leurs legendes, et la barre reste. Sonde :
 elle teste ce qui est vraiment peint sous chaque ligne de texte, pas les
 boites.
 
-## 03b — Les fiches (06/10/2026, refaites le soir, puis l'immersion)
+## 03b — Les fiches : la carte qui s'ouvre (06/10/2026, quatrieme version)
+
+Trois versions refusees le meme jour : la phrase a pastilles avec sa grille
+(« trop generique, ca manque d'UX »), le film sur le mur avec le deballage
+et la vague (« trop charge visuellement, les transitions entre elles ne
+sont pas ouf »), puis l'immersion et les trois dispositions (meme avis).
+Choix de Spynel parmi trois directions (la carte qui s'ouvre, le dossier a
+feuilleter, le strict minimum) : **la carte qui s'ouvre**, recommandee.
+
+**Une seule mecanique, celle qu'il a validee : le ruban.** La fiche n'est
+pas une boite par-dessus le site : c'est **la carte visee qui grandit**
+jusqu'a remplir la bande libre entre l'en-tete et le nom, dans le meme
+monde — meme mur, meme sol, le nom deja en bas, la regle deja la, les
+autres cartes effacees. Le film reprend la ou la carte en etait (et la
+carte reprend la ou la fiche en est a la fermeture) ; ses commandes
+viennent une fois la carte ouverte ; les deux films Vintage sont la
+version avec le son, muette tant qu'on n'active pas le son. En
+descendant dans la fiche (elle defile en elle-meme, la page ne bouge pas,
+le contenu s'efface sous l'en-tete et sous le nom) : **trois lignes de
+texte** et le lien, puis **les images une par une**, pleine largeur, une
+legende discrete dessous, sans pastille, sans inclinaison, sans reflet ;
+les pages entieres dans un cadre a faire defiler.
+
+**D'une fiche a l'autre, c'est le ruban qui bouge** : la carte se referme
+(380 ms), le ruban avance d'une carte a son rythme (0,85 s : son nom
+roule, sa couleur balaie, par `ruban:aller` avec `duree` et `apres` —
+`scrollTo` de Lenis rappelle a l'arrivee), un souffle (140 ms), et la
+carte suivante s'ouvre (550 ms). Fleches en haut a droite (au bord de la
+bande en portrait), touches gauche et droite, balayage au doigt, et la
+regle du ruban elle-meme (une fiche ouverte, ses traits passent par
+`fiche:aller`). **Fermer**, c'est le bouton « La fiche » du ruban, qui dit
+« Fermer » tant qu'elle est ouverte (le plus devenu croix), ou Echap ; le
+focus revient d'ou il est parti, et le ruban est sur la fiche lue.
+
+Sans script ou en mouvement reduit : une annexe apres la planche, chaque
+legende y mene (`#fiche-N`). Le texte des dix-huit fiches est dans
+`design-demos/fiches.py` (factuel ; Spynel complete). Sonde :
+`design-demos/verifie-fiches.py W H schema [reduit] [carte]`.
+
+Pieges : `scrollTop = 0` sur un element `display: none` ne fait rien — la
+fiche suivante s'ouvrait avec le defilement de la precedente ; montrer la
+vue d'abord. Et un media a hauteur fixe + `aspect-ratio` deborde en
+largeur sur un telephone : `width: min(100%, bande * ratio)`, `height:
+auto`, l'un ou l'autre contraint.
+
+### Les versions precedentes (06/10/2026)
+
 
 **Troisieme passe, le 06/10/2026 tard** (« ameliore l'immersion des fiches,
 et pour les dispositions sois encore plus creatif ») :

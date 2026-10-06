@@ -214,7 +214,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     const dedans = html.dataset.plongee === 'dedans' && !document.hidden;
     for (const c of cartes) {
       if (!c.video) continue;
-      const veut = dedans && c === focus && c.vu;
+      const veut = dedans && c === focus && c.vu && !html.hasAttribute('data-fiche');
       if (veut && c.video.paused) {
         if (!c.video.getAttribute('src')) c.video.src = source(c);
         c.video.play().catch((e) => { if (e?.name === 'NotSupportedError') secours(c); });
@@ -263,7 +263,12 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.setAttribute('aria-label', `Aller à ${c.titre}, ${i + 1} sur ${cartes.length}`);
-      b.addEventListener('click', () => { if (actif) scrollTo(c.y); });
+      b.addEventListener('click', () => {
+        if (!actif) return;
+        // Une fiche est ouverte : c'est elle qui ferme, voyage et rouvre.
+        if (html.hasAttribute('data-fiche')) { dispatchEvent(new CustomEvent('fiche:aller', { detail: { index: i }, cancelable: true })); return; }
+        scrollTo(c.y);
+      });
       c.trait = b;
       li.append(b);
       regle.append(li);
@@ -311,6 +316,8 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     const bas = pied.offsetTop - 14;
     const k = g.portrait ? echelleMax(g) : 1.15;
     g.hc = Math.max(64, Math.min(g.hc, (bas - haut) / (k * (1 + REFLET))));
+    root.style.setProperty('--ruban-haut', `${haut.toFixed(0)}px`);
+    root.style.setProperty('--ruban-bas', `${bas.toFixed(0)}px`);
     g.gap = g.hc * 0.075;
     g.cy = haut + (g.hc * k) / 2 + Math.max(0, (bas - haut) - g.hc * (1 + REFLET) * k) / 2;
     piste.style.setProperty('--hc', `${g.hc.toFixed(1)}px`);
@@ -709,7 +716,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     const c = Number.isInteger(i) && cartes[i] ? cartes[i] : cartes.find((x) => x.titre === e.detail?.titre);
     if (!c) return;
     e.preventDefault();
-    scrollTo(c.y);
+    scrollTo(c.y, e.detail?.duree ?? 1.1, e.detail?.apres);
   };
   // La fiche du travail vise : un clic sur sa carte, ou sur « La fiche »
   // a cote de son nom. C'est la section des fiches qui l'ouvre ; on lui
@@ -799,6 +806,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     html.style.removeProperty('--ruban-queue');
     root.style.removeProperty('--ruban-course');
     root.style.removeProperty('margin-top'); root.style.removeProperty('height');
+    root.style.removeProperty('--ruban-haut'); root.style.removeProperty('--ruban-bas');
     for (const el of [vue, monde, fond, paroi, ...textes]) el.removeAttribute('style');
     if (vague) { vague.removeAttribute('style'); vague.removeAttribute('data-passe'); }
     scene.style.removeProperty('transform'); scene.style.removeProperty('opacity'); scene.style.removeProperty('transform-origin'); zoome = false;
