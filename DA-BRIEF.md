@@ -310,6 +310,12 @@ boucle sans couture. Les tailles encodees sont par carte (`data-tailles` :
 `design-demos/films/vintage/out/livraison/`, non versionnees. La version avec
 son n'est pas servie : dans le ruban, c'est le site qui bouge, pas un lecteur.
 
+**Le film de Mr Crispy** (06/10/2026, `design-demos/films/crispy/`, monte en
+code par Spynel d'apres sa maquette Figma, 30 s, 16:9, muet) est sur la carte
+« Crispy » comme les autres, coupe de 2,1 a 28,8 s pour que la boucle tienne
+sur le logo (recette dans `design-demos/entrees/LISEZ-MOI.md`), et en
+presentation dans sa fiche.
+
 Dix-huit travaux reels, **tous a la meme hauteur**, chacun a son format — rien
 n'est rogne — et leur centre sur la meme ligne : le haut et le bas du ruban
 dessinent deux courbes continues. Un decalage vertical calcule par carte les

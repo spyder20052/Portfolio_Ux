@@ -40,3 +40,22 @@ ffmpeg -ss 2.8 -i design-demos/entrees/videos/koya.mp4 -vf "crop=1742:850:168:11
 ffmpeg -ss 2.8 -i design-demos/entrees/videos/koya.mp4 -frames:v 1 -vf "crop=1742:850:168:114" affiche.png   # puis cover-small/medium/large
 python3 design-demos/palette-cartes.py && python3 design-demos/mur-cartes.py
 ```
+
+## Le film de Mr Crispy (06/10/2026)
+
+Monte en code par Spynel (`design-demos/films/crispy/`, 30 s, 16:9 seulement,
+muet), livre dans `design-demos/films/crispy/out/livraison/crispy_v01_16x9_30fps.mp4`
+(non versionne). Sur la carte « Crispy » et dans sa fiche, il est **coupe de
+2,1 s a 28,8 s** (26,7 s) : le logo est peint au debut et a la fin a la meme
+place, la boucle tient sans le mur nu du depart (qui aurait fait une affiche
+vide). L'affiche `film-*.webp` est sa premiere image.
+
+```bash
+F=design-demos/films/crispy/out/livraison/crispy_v01_16x9_30fps.mp4
+for w in 1280 720; do
+  ffmpeg -ss 2.1 -t 26.7 -i $F -vf "scale=$w:-2,fps=30" -an -c:v libvpx-vp9 -b:v 0 -crf 34 -row-mt 1 -deadline good -cpu-used 2 -g 150 public/assets/projects/crispy/presentation-$w.webm
+  ffmpeg -ss 2.1 -t 26.7 -i $F -vf "scale=$w:-2,fps=30" -an -c:v libx264 -preset slow -crf 26 -pix_fmt yuv420p -profile:v high -level 4.1 -movflags +faststart -g 150 public/assets/projects/crispy/presentation-$w.mp4
+done
+ffmpeg -ss 2.1 -i $F -frames:v 1 affiche.png   # puis film-small/medium/large, et design-demos/mur-cartes.py
+```
+
