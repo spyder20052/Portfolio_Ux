@@ -51,7 +51,8 @@ for i, (comp, preuve, n, src, alt) in enumerate(PIECES):
           <a class="ronde__lien" href="#fiche-{n}" aria-label="{comp} : {noms[n-1]}, la fiche">
             <img src="{P}{src}" width="{w}" height="{h}" alt="{alt}" loading="lazy" decoding="async">
           </a>
-          <p class="ronde__pastille"><b>{comp}</b><span class="ronde__preuve">{typo(preuve)}</span></p>
+          <p class="ronde__pastille"><b>{comp}</b></p>
+          <p class="ronde__preuve">{typo(preuve)}</p>
         </li>''')
 
 SECTION = f'''

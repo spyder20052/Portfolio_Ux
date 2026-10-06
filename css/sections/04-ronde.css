@@ -87,17 +87,12 @@
 .ronde__pastille b { font-weight: var(--w-strong); }
 /* La preuve : un fait du CV, en texte courant, sous la competence. */
 .ronde__preuve {
-  display: block;
-  margin-top: 0.55em;
+  margin: 0.6em 0 0;
   max-width: 30ch;
   color: var(--ruban-doux);
-  font-size: 0.95em;
-  line-height: 1.35;
-  letter-spacing: 0.02em;
-  text-transform: none;
-  white-space: normal;
+  font-size: var(--step--1);
+  line-height: 1.4;
 }
-.ronde__pastille { align-items: flex-start; flex-direction: column; gap: 0; }
 
 /* ══ La scene ══════════════════════════════════════════════════════
  * La vue est collee le temps de la course. La phrase au centre ; les
@@ -118,7 +113,11 @@
   margin-top: calc(-1 * var(--ruban-queue, 0px) - 100svh);
   height: calc(var(--ruban-queue, 0px) + 100svh + var(--ronde-course, 160svh));
   background: transparent;
+  /* La section chevauche la fin du ruban : elle ne prend la main que
+     par sa vue, et seulement une fois en place. */
+  pointer-events: none;
 }
+.ronde[data-scene]:not([data-entree]) .ronde__vue { pointer-events: auto; }
 .ronde[data-scene] .ronde__vue {
   position: sticky;
   top: 0;
@@ -133,12 +132,11 @@
   position: absolute;
   inset: 0;
   background: var(--ruban-sol);
-  opacity: var(--e, 1);
+  opacity: var(--sol, 1);
 }
-.ronde[data-scene][data-entree] .ronde__vue { pointer-events: none; }
 /* L'etiquette de la section parait a la fin de l'entree : avant, celle du
    ruban est encore la, au meme endroit. */
-.ronde[data-scene] .ronde__sur { opacity: calc((var(--e, 1) - 0.75) / 0.25); }
+.ronde[data-scene] .ronde__sur { opacity: calc((var(--e, 1) - 0.8) / 0.2); }
 .ronde[data-scene] .ronde__sur {
   position: absolute;
   top: max(calc(var(--nav-h) + 1.2rem), 10svh);
@@ -150,11 +148,11 @@
   left: 50%;
   top: 50%;
   translate: -50% calc(-50% + (1 - var(--e, 1)) * 36px);
-  opacity: calc((var(--e, 1) - 0.35) / 0.65);
+  opacity: calc((var(--e, 1) - 0.6) / 0.3);
   /* Trois lignes, pas cinq : les pieces de devant passent sous la phrase,
      pas dessus. */
-  font-size: clamp(2rem, 1rem + 3.2vw, 4rem);
-  max-width: min(21ch, calc(100vw - 2 * var(--gutter)));
+  font-size: clamp(2rem, 1rem + 2.9vw, 3.6rem);
+  max-width: min(24ch, calc(100vw - 2 * var(--gutter)));
   width: max-content;
   max-width: min(12ch, calc(100vw - 2 * var(--gutter)));
   text-align: center;
@@ -205,19 +203,37 @@
 }
 .ronde[data-scene] .ronde__piece:nth-child(2n) .ronde__pastille { --r: 1.8deg; }
 .ronde[data-scene] .ronde__piece:nth-child(3n) .ronde__pastille { --r: -1.2deg; }
-.ronde[data-scene] .ronde__pastille { white-space: nowrap; }
+/* La preuve de la piece de devant : un petit carton a cote d'elle, a sa
+   couleur, un peu penche — jamais sur l'image. */
 .ronde[data-scene] .ronde__preuve {
-  display: block;
-  max-height: 0;
-  max-width: 0;
-  margin-top: 0;
-  overflow: hidden;
+  position: absolute;
+  z-index: 2;
+  left: calc(100% + 0.7em);
+  bottom: 0.1em;
+  width: max-content;
+  max-width: 26ch;
+  margin: 0;
+  padding: 0.75em 0.95em 0.7em;
+  border-radius: 14px;
+  color: var(--ruban-encre);
+  background: color-mix(in srgb, var(--teinte, var(--ruban-doux)) 32%, var(--ruban-sol));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--teinte, var(--ruban-doux)) 55%, transparent),
+    0 6px 18px color-mix(in srgb, #000 16%, transparent);
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  rotate: 1.5deg;
+  transform-origin: 0 100%;
   opacity: 0;
-  white-space: normal;
-  transition: max-height 0.5s var(--e-out), max-width 0.5s var(--e-out), margin-top 0.5s var(--e-out), opacity 0.35s var(--e-out);
+  translate: -10px 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--e-out), translate 0.45s var(--e-out);
 }
-.ronde[data-scene] .ronde__piece[data-devant] .ronde__preuve { max-height: 6em; max-width: 30ch; margin-top: 0.55em; opacity: 1; }
-.ronde[data-scene] .ronde__piece[data-devant] .ronde__pastille { white-space: normal; min-width: min(30ch, 70vw); }
+.ronde[data-scene] .ronde__piece[data-devant] .ronde__preuve { opacity: 1; translate: 0 0; }
+.ronde[data-scene][data-entree] .ronde__preuve { opacity: 0 !important; }   /* pas avant que la ronde soit en place */
+/* Devant a droite de l'ecran : le carton passe a gauche de la piece. */
+.ronde[data-scene] .ronde__piece[data-droite] .ronde__preuve { left: auto; right: calc(100% + 0.7em); rotate: -1.5deg; transform-origin: 100% 100%; translate: 10px 0; }
+.ronde[data-scene] .ronde__piece[data-droite][data-devant] .ronde__preuve { translate: 0 0; }
 
 /* En portrait, la ronde ne tient pas autour de la phrase : la phrase
    monte en haut de l'ecran, et la ronde tourne en dessous, plus petite. */
@@ -231,7 +247,9 @@
   .ronde[data-scene] .ronde__pieces { top: 34svh; }
   .ronde[data-scene] .ronde__piece { --hc: clamp(70px, 11svh, 110px); }
   /* Les pieces sont petites : la preuve de celle de devant s'ouvre sous
-     elle, centree, pas dessus. */
-  .ronde[data-scene] .ronde__piece[data-devant] .ronde__pastille { left: 50%; bottom: auto; top: calc(100% - 0.6em); translate: -50% 0; transform-origin: 50% 0; }
-  .ronde[data-scene] .ronde__piece[data-devant] .ronde__pastille { min-width: min(30ch, 78vw); }
+     elle, centree. */
+  .ronde[data-scene] .ronde__preuve,
+  .ronde[data-scene] .ronde__piece[data-droite] .ronde__preuve { left: 50%; right: auto; bottom: auto; top: calc(100% + 1.1em); max-width: 78vw; translate: -50% 8px; rotate: -1.2deg; transform-origin: 50% 0; }
+  .ronde[data-scene] .ronde__piece[data-devant] .ronde__preuve,
+  .ronde[data-scene] .ronde__piece[data-droite][data-devant] .ronde__preuve { translate: -50% 0; }
 }

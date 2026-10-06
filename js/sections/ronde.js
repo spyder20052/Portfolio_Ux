@@ -22,13 +22,15 @@ const COURSE = 1.6;    // hauteurs d'ecran de defilement
 const TOURS = 1;       // tours de ronde sur la course
 const DERIVE = 0.05;   // rad/s, la ronde derive quand on ne defile pas
 const LOIN = 0.55;     // echelle de la piece la plus eloignee
-const DEVANT = 0.18;   // ce que gagne en plus la piece qui passe devant
+const DEVANT = 0.08;   // ce que gagne en plus la piece qui passe devant (pas plus : elle passe sous la phrase)
 
 export default defineSection('ronde', '[data-ronde]', (root) => {
   const pieces = [...root.querySelectorAll('[data-ronde-piece]')];
   let actif = false, raf = 0, avant = 0, ys = 0, haut = 0, plage = 1, H = 0, W = 0;
   let rx = 0, ry = 0, derive = 0, devant = null;
-  let queue = 0;        // px : la pause que le ruban garde a sa fin, pendant laquelle la ronde se forme par-dessus
+  let queue = 0;        // px : l'ecran de plus que le ruban garde a sa fin, pendant lequel la ronde se forme par-dessus
+  let yRuban = 0;       // px : la ligne du ruban (le centre de ses cartes), par rapport au centre de la ronde — les pieces arrivent dessus
+  const piecesEl = root.querySelector('[data-ronde-pieces]');
   let entree = false;   // la ronde est-elle encore en train d'arriver
 
   function mesure() {
@@ -37,6 +39,15 @@ export default defineSection('ronde', '[data-ronde]', (root) => {
     root.style.setProperty('--ronde-course', `${(H * COURSE).toFixed(0)}px`);
     plage = Math.max(1, root.offsetHeight - H);
     queue = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ruban-queue')) || 0;
+    // La ligne du ruban : le centre de ses cartes, pose par lui sur sa
+    // section. Les pieces arrivent dessus, comme ses dernieres cartes.
+    const ruban = document.querySelector('#realisations');
+    const cy = ruban ? parseFloat(getComputedStyle(ruban).getPropertyValue('--ruban-cy')) || H * 0.45 : H * 0.45;
+    // La boite des pieces, par rapport a la vue (collee en haut pendant
+    // l'entree) : ses decalages, pas son rectangle — qui depend d'ou l'on
+    // est dans la page au moment de mesurer.
+    const bt = piecesEl ? piecesEl.offsetTop : 0, bh = piecesEl ? piecesEl.offsetHeight : H;
+    yRuban = cy - (bt + bh / 2);
     const portrait = H > W;
     // L'ellipse : large sur un ecran large ; en portrait, plus etroite
     // (elle tourne sous la phrase, pas autour) et un peu moins haute.
@@ -49,7 +60,12 @@ export default defineSection('ronde', '[data-ronde]', (root) => {
     // L'entree : par-dessus la fin du ruban, le sol monte et les pieces
     // arrivent par la droite, l'une apres l'autre, dans le sens du ruban.
     const e = queue ? clamp(y / queue, 0, 1) : 1;
+    // Le sol monte et eteint le ruban, pendant que les pieces arrivent
+    // par la droite, sur la ligne du ruban et dans son sens — comme ses
+    // dernieres cartes —, puis se rangent en ronde ; la phrase se leve.
+    const sol = smooth(0.15, 0.78, e);
     root.style.setProperty('--e', e.toFixed(3));
+    root.style.setProperty('--sol', sol.toFixed(3));
     const arrive = e < 1;
     if (arrive !== entree) { entree = arrive; root.toggleAttribute('data-entree', arrive); }
     const d = clamp((y - queue) / Math.max(1, plage - queue), 0, 1);
@@ -63,12 +79,16 @@ export default defineSection('ronde', '[data-ronde]', (root) => {
       const z = Math.sin(phi);   // 1 devant, -1 derriere
       let s = LOIN + (1 - LOIN) * (z + 1) / 2 + DEVANT * smooth(0.8, 1, z);
       if (arrive) {
-        const ei = clamp((e - i * 0.05) / 0.6, 0, 1), ee = 1 - Math.pow(1 - ei, 3);
-        x += (1 - ee) * (W * 0.75 + rx);
-        yy -= (1 - ee) * H * 0.08;
-        s *= 0.5 + 0.5 * ee;
-        p.style.opacity = ee.toFixed(3);
-      } else if (p.style.opacity) p.style.opacity = '';
+        const ei = clamp((e - 0.02 - i * 0.05) / 0.55, 0, 1), ee = 1 - Math.pow(1 - ei, 3);
+        // D'ou elle vient : hors de l'ecran a droite, sur la ligne du ruban,
+        // a la file. Elle glisse d'abord sur cette ligne, comme une carte
+        // du ruban, puis seulement descend prendre sa place dans la ronde.
+        const x0 = W * 0.5 + rx + i * W * 0.24, y0 = yRuban;
+        const ey = smooth(0.4, 1, ei);
+        x = x0 + (x - x0) * ee;
+        yy = y0 + (yy - y0) * ey;
+        s = 1 + (s - 1) * ey;
+      }
       p.style.transform = `translate3d(${x.toFixed(1)}px, ${yy.toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
       // Fin : deux voisines de devant ne doivent pas se disputer l'ordre
       // (a 9 pas, deux pieces tombaient sur le meme rang et la pastille
@@ -81,6 +101,8 @@ export default defineSection('ronde', '[data-ronde]', (root) => {
       meilleur?.setAttribute('data-devant', '');
       devant = meilleur;
     }
+    // Le carton de preuve va du cote ou il y a de la place.
+    if (devant) devant.toggleAttribute('data-droite', rx * Math.cos(theta - (pieces.indexOf(devant) / n) * Math.PI * 2) > W * 0.12);
   }
 
   /* ── Le suivi ─────────────────────────────────────────────────── */
@@ -129,7 +151,7 @@ export default defineSection('ronde', '[data-ronde]', (root) => {
     root.style.removeProperty('--ronde-course');
     for (const p of pieces) { p.removeAttribute('style'); p.removeAttribute('data-devant'); }
     devant = null; entree = false;
-    root.removeAttribute('data-entree'); root.style.removeProperty('--e');
+    root.removeAttribute('data-entree'); root.style.removeProperty('--e'); root.style.removeProperty('--sol');
   }
 
   demarre();

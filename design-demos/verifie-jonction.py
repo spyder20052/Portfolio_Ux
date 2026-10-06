@@ -19,7 +19,7 @@ async def main():
         if await passer.is_visible(): await passer.click(); await page.wait_for_timeout(1500)
         g = await page.evaluate("(()=>{const r=document.querySelector('[data-ronde]'); const q=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ruban-queue'))||0; return {haut: r.getBoundingClientRect().top + scrollY, queue: q};})()")
         print("ronde haut", round(g["haut"]), "queue", g["queue"])
-        for i, f in enumerate((-0.3, 0.2, 0.6, 1.0)):
+        for i, f in enumerate((0.12, 0.4, 0.7, 1.0)):
             await page.evaluate(f"window.scrollTo(0, {g['haut'] + g['queue'] * f})"); await page.wait_for_timeout(1300)
             e = await page.evaluate("(()=>{const r=document.querySelector('[data-ronde]'); return {e: r.style.getPropertyValue('--e'), entree: r.hasAttribute('data-entree'), vise: document.querySelector('[data-carte][data-vise] b')?.textContent, devant: r.querySelector('[data-devant] b')?.textContent, pointer: getComputedStyle(r.querySelector('[data-ronde-vue]')).pointerEvents};})()")
             print(f, e)

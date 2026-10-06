@@ -39,7 +39,7 @@ import { scrollTo } from '../lib/scroll.js';
 const RETARD = 0.075;      // s, constante de temps du suivi
 const PLONGEE = 0.9;       // hauteurs d'ecran pour traverser la capsule
 const COURSE = 3;
-const QUEUE = 1;       // hauteurs d'ecran de pause a la fin : le ruban reste sur son dernier travail pendant que la ronde se forme par-dessus          // hauteurs d'ecran de ruban, une fois dedans
+const QUEUE = 1;       // hauteurs d'ecran de plus a la fin : le ruban continue de filer, ses textes s'effacent, pendant que la ronde se forme par-dessus          // hauteurs d'ecran de ruban, une fois dedans
 const ZOOM = 4.2;          // de combien la camera s'approche du hero pendant la traversee
 const GONFLE = 3.2;        // de combien les noyaux de la matiere grossissent pour remplir la cage
 const MIRE = 0.42;         // ou l'on regarde : un peu a gauche du centre, la ou le ruban est encore de face
@@ -270,7 +270,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     });
   }
   let g = null;
-  let depart = 0, voyage = 0, plage = 1, plongee = 1, origine = 0;
+  let depart = 0, voyage = 0, plage = 1, plongee = 1, origine = 0, queue = 0;
   let ys = 0, raf = 0, avant = 0, focus = null;
   let sRendu = null;   // la position du ruban reellement dessinee
   const minuteurs = new Set();
@@ -337,7 +337,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     // qu'un ecran) — et dure cette hauteur, un ecran et la course. Sa vue
     // est ainsi collee des le premier pixel, sans bascule a l'arrivee.
     const heroH = hero.offsetHeight;
-    const queue = H * QUEUE;
+    queue = H * QUEUE;
     root.style.marginTop = `-${heroH}px`;
     root.style.height = `${(heroH + H + H * COURSE + queue).toFixed(0)}px`;
     // La pause de la fin : la section suivante (la ronde) remonte d'autant
@@ -550,13 +550,19 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     // Le monde est plus loin que la paroi : il grandit moins vite.
     monde.style.transform = c < 1 ? `scale(${lerp(0.72, 1, smooth(0.2, 1, d)).toFixed(4)})` : '';
     const lu = smooth(0.7, 0.97, d);
-    for (const el of textes) el.style.opacity = lu < 1 ? lu.toFixed(3) : '';
+    // A la fin, pendant que la ronde arrive par-dessus, les textes
+    // s'effacent les premiers : il ne reste que les cartes qui filent.
+    const sortie = queue ? clamp((y - plage) / (queue * 0.4), 0, 1) : 0;
+    const op = Math.min(lu, 1 - sortie);
+    for (const el of textes) el.style.opacity = op < 1 ? op.toFixed(3) : '';
 
     /* Le ruban ----------------------------------------------------- */
     // Rien ne sert de replacer seize cartes si ni le defilement ni la
     // main n'ont bouge : la scene est alors immobile, et la boucle ne
     // fait plus que respirer la matiere du menu.
-    const s = depart + voyage * clamp(y / plage, 0, 1);
+    // Au-dela de la course, le ruban continue de filer vers la gauche :
+    // ses derniers travaux sortent pendant que la ronde se forme.
+    const s = depart + voyage * clamp(y / plage, 0, 1 + queue / plage);
     if (sRendu !== null && Math.abs(s - sRendu) < 0.02) { anime(); remueMatiere(dt); return; }
     sRendu = s;
 
