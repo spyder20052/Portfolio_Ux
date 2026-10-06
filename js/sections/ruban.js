@@ -38,7 +38,8 @@ import { scrollTo } from '../lib/scroll.js';
 
 const RETARD = 0.075;      // s, constante de temps du suivi
 const PLONGEE = 0.9;       // hauteurs d'ecran pour traverser la capsule
-const COURSE = 3;          // hauteurs d'ecran de ruban, une fois dedans
+const COURSE = 3;
+const QUEUE = 1;       // hauteurs d'ecran de pause a la fin : le ruban reste sur son dernier travail pendant que la ronde se forme par-dessus          // hauteurs d'ecran de ruban, une fois dedans
 const ZOOM = 4.2;          // de combien la camera s'approche du hero pendant la traversee
 const GONFLE = 3.2;        // de combien les noyaux de la matiere grossissent pour remplir la cage
 const MIRE = 0.42;         // ou l'on regarde : un peu a gauche du centre, la ou le ruban est encore de face
@@ -336,12 +337,16 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     // qu'un ecran) — et dure cette hauteur, un ecran et la course. Sa vue
     // est ainsi collee des le premier pixel, sans bascule a l'arrivee.
     const heroH = hero.offsetHeight;
+    const queue = H * QUEUE;
     root.style.marginTop = `-${heroH}px`;
-    root.style.height = `${(heroH + H + H * COURSE).toFixed(0)}px`;
-    // Tout le defilement, du haut du hero a la fin de la section, fait
+    root.style.height = `${(heroH + H + H * COURSE + queue).toFixed(0)}px`;
+    // La pause de la fin : la section suivante (la ronde) remonte d'autant
+    // et se forme par-dessus le dernier travail, qui ne bouge plus.
+    html.style.setProperty('--ruban-queue', `${queue.toFixed(0)}px`);
+    // Tout le defilement, du haut du hero a la fin de la course, fait
     // avancer le ruban : il bouge deja pendant qu'on y entre.
     origine = hero.getBoundingClientRect().top + scrollY;
-    const finPage = root.getBoundingClientRect().top + scrollY + root.offsetHeight - H;
+    const finPage = root.getBoundingClientRect().top + scrollY + root.offsetHeight - queue - H;
     plage = Math.max(1, finPage - origine);
 
     // L'abscisse du ruban qui se projette au point de mire : c'est la
@@ -785,6 +790,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     delete html.dataset.ruban;
     delete html.dataset.plongee;
     html.style.removeProperty('--plongee');
+    html.style.removeProperty('--ruban-queue');
     root.style.removeProperty('--ruban-course');
     root.style.removeProperty('margin-top'); root.style.removeProperty('height');
     for (const el of [vue, monde, fond, paroi, ...textes]) el.removeAttribute('style');

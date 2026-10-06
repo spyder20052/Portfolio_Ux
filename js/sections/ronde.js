@@ -28,31 +28,47 @@ export default defineSection('ronde', '[data-ronde]', (root) => {
   const pieces = [...root.querySelectorAll('[data-ronde-piece]')];
   let actif = false, raf = 0, avant = 0, ys = 0, haut = 0, plage = 1, H = 0, W = 0;
   let rx = 0, ry = 0, derive = 0, devant = null;
+  let queue = 0;        // px : la pause que le ruban garde a sa fin, pendant laquelle la ronde se forme par-dessus
+  let entree = false;   // la ronde est-elle encore en train d'arriver
 
   function mesure() {
     H = innerHeight; W = innerWidth;
     haut = root.getBoundingClientRect().top + scrollY;
     root.style.setProperty('--ronde-course', `${(H * COURSE).toFixed(0)}px`);
     plage = Math.max(1, root.offsetHeight - H);
+    queue = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ruban-queue')) || 0;
     const portrait = H > W;
     // L'ellipse : large sur un ecran large ; en portrait, plus etroite
     // (elle tourne sous la phrase, pas autour) et un peu moins haute.
     rx = portrait ? W * 0.30 : Math.min(W * 0.36, 620);
-    ry = portrait ? H * 0.19 : H * 0.24;
+    ry = portrait ? H * 0.19 : H * 0.265;   // en paysage, assez haute pour que la piece de devant passe sous la phrase
   }
 
   /* ── Une image ────────────────────────────────────────────────── */
   function dessine(y) {
-    const d = clamp(y / plage, 0, 1);
+    // L'entree : par-dessus la fin du ruban, le sol monte et les pieces
+    // arrivent par la droite, l'une apres l'autre, dans le sens du ruban.
+    const e = queue ? clamp(y / queue, 0, 1) : 1;
+    root.style.setProperty('--e', e.toFixed(3));
+    const arrive = e < 1;
+    if (arrive !== entree) { entree = arrive; root.toggleAttribute('data-entree', arrive); }
+    const d = clamp((y - queue) / Math.max(1, plage - queue), 0, 1);
     // La piece i est devant (en bas, angle +pi/2) quand d = i / n.
     const n = pieces.length;
     const theta = Math.PI / 2 - d * Math.PI * 2 * TOURS - derive;
     let meilleur = null, zMax = -2;
     pieces.forEach((p, i) => {
       const phi = theta - (i / n) * Math.PI * 2;
-      const x = rx * Math.cos(phi), yy = ry * Math.sin(phi);
+      let x = rx * Math.cos(phi), yy = ry * Math.sin(phi);
       const z = Math.sin(phi);   // 1 devant, -1 derriere
-      const s = LOIN + (1 - LOIN) * (z + 1) / 2 + DEVANT * smooth(0.8, 1, z);
+      let s = LOIN + (1 - LOIN) * (z + 1) / 2 + DEVANT * smooth(0.8, 1, z);
+      if (arrive) {
+        const ei = clamp((e - i * 0.05) / 0.6, 0, 1), ee = 1 - Math.pow(1 - ei, 3);
+        x += (1 - ee) * (W * 0.75 + rx);
+        yy -= (1 - ee) * H * 0.08;
+        s *= 0.5 + 0.5 * ee;
+        p.style.opacity = ee.toFixed(3);
+      } else if (p.style.opacity) p.style.opacity = '';
       p.style.transform = `translate3d(${x.toFixed(1)}px, ${yy.toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
       // Fin : deux voisines de devant ne doivent pas se disputer l'ordre
       // (a 9 pas, deux pieces tombaient sur le meme rang et la pastille
@@ -112,7 +128,8 @@ export default defineSection('ronde', '[data-ronde]', (root) => {
     delete root.dataset.scene;
     root.style.removeProperty('--ronde-course');
     for (const p of pieces) { p.removeAttribute('style'); p.removeAttribute('data-devant'); }
-    devant = null;
+    devant = null; entree = false;
+    root.removeAttribute('data-entree'); root.style.removeProperty('--e');
   }
 
   demarre();

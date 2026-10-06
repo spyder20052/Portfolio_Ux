@@ -1,24 +1,27 @@
 """Genere le bloc 04 — la ronde — dans index.html, apres les fiches.
 
-Huit competences, chacune portee par une vraie piece du ruban (sa carte,
-sa couleur) et par les outils que le CV donne a ce domaine. Dans l'ordre
-de la phrase : de la marque au code.
+Huit competences, dures et humaines, dans l'ordre de la phrase « Seul ou
+en equipe, du brief a la mise en ligne. » Chacune est prouvee par un
+fait du CV (la preuve, dans la pastille) et portee par une vraie piece
+du ruban (son image, sa couleur) ; la piece mene a sa fiche.
+
+    python3 design-demos/ronde.py
 """
 import re, pathlib
 from PIL import Image
 
 RACINE = pathlib.Path('/Users/kspynel/TEK3/Project/Portfolio')
 P = '/assets/projects/'
-# (competence, carte du ruban 1-18, image, outils, alt)
+# (competence, preuve, carte du ruban 1-18, image, alt)
 PIECES = [
-    ('Identité', 3, 'snaki/cover-small.webp', 'Illustrator, Photoshop', 'Snaki, le visuel Menthe Latté'),
-    ('Affiche', 2, 'visual-3/gallery-01-small.webp', 'Photoshop, Canva Pro', 'L’affiche Movie Night du BDE'),
-    ('Interface', 12, 'arbitra/gallery-03-small.webp', 'Figma, prototypage', 'Le tableau de bord d’Arbitra'),
-    ('Site', 5, 'koya/cover-small.webp', 'HTML, CSS, JavaScript', 'Le site de Kôya'),
-    ('Application', 9, 'visual-1/gallery-01-small.webp', 'React, Tailwind, Node.js', 'La boutique Vintage'),
-    ('Film', 13, 'visual-2/film-small.webp', 'Motion design', 'Le film Vintage au format 4:5'),
-    ('Images générées', 8, 'shooting-1/hero-small.webp', 'Prompt engineering', 'Le shooting In Haircare'),
-    ('WebGL', 4, 'curious/tourbillon-coulis.webp', 'JavaScript natif', 'Le yaourt de Curious., le coulis qui s’enroule'),
+    ('Direction technique', 'CTO et lead developer de Vintage, à Cotonou, depuis octobre 2025', 9, 'visual-1/gallery-01-small.webp', 'La boutique Vintage, l’accueil'),
+    ('Autonomie', 'Un stage de design à distance chez MindTech, de septembre à décembre 2025 ; Curious., seul, du post au site', 4, 'curious/cover-small.webp', 'Le site de Curious.'),
+    ('En équipe', 'Vice-président de l’association TEKBOT ; assistant du Hub d’innovation d’Epitech : ateliers, hackathons, campagnes du BDE', 2, 'visual-3/gallery-01-small.webp', 'L’affiche Movie Night du BDE'),
+    ('UI/UX', 'Figma, prototypage, motion design : Arbitra, Crispy, NextGen', 12, 'arbitra/gallery-03-small.webp', 'Le tableau de bord d’Arbitra'),
+    ('Front-end', 'JavaScript natif, React, Tailwind, GSAP : Kôya, Curious., Vintage', 5, 'koya/cover-small.webp', 'Le site de Kôya'),
+    ('Back-end', 'Node.js, Python, C et C++, MongoDB ; le suivi des prêts et des stocks du Hub Epitech', 9, 'visual-1/gallery-03-small.webp', 'Vintage, explorer les pépites'),
+    ('Marque et contenu', 'Identités, affiches, marketing digital et création de contenu : Snaki, the ants, Vintage Social', 3, 'snaki/cover-small.webp', 'Snaki, le visuel Menthe Latté'),
+    ('IA générative', 'Prompt engineering, images et vidéos générées : le shooting In Haircare', 8, 'shooting-1/hero-small.webp', 'Le shooting In Haircare'),
 ]
 
 html = (RACINE / 'index.html').read_text(encoding='utf-8')
@@ -36,29 +39,34 @@ def plus_coloree(cols):
         if note > score: score, best = note, c
     return best
 
+def typo(s):
+    s = re.sub(r' ([:;!?»])', ' \\1', s)
+    return s.replace('« ', '« ')
+
 lis = []
-for i, (comp, n, src, outils, alt) in enumerate(PIECES):
+for i, (comp, preuve, n, src, alt) in enumerate(PIECES):
     w, h = Image.open(RACINE / 'public' / 'assets' / 'projects' / src).size
     teinte = plus_coloree(cartes[n - 1][1].split(','))
     lis.append(f'''        <li class="ronde__piece" data-ronde-piece style="--ar:{w/h:.4f};--teinte:{teinte};--i:{i}">
           <a class="ronde__lien" href="#fiche-{n}" aria-label="{comp} : {noms[n-1]}, la fiche">
             <img src="{P}{src}" width="{w}" height="{h}" alt="{alt}" loading="lazy" decoding="async">
           </a>
-          <p class="ronde__pastille"><b>{comp}</b><span class="ronde__outils">{outils}</span></p>
+          <p class="ronde__pastille"><b>{comp}</b><span class="ronde__preuve">{typo(preuve)}</span></p>
         </li>''')
 
 SECTION = f'''
     <!-- ══ 04 — La ronde ═════════════════════════════════════════════
          Ce qu'il sait faire : une phrase au centre, et le travail qui
-         circule autour — huit vraies pieces en ronde, une par competence,
-         chacune avec sa pastille. Le script fait tourner la ronde au
-         defilement : la piece qui passe devant grossit et sa pastille
-         s'ouvre sur les outils. Un clic ouvre sa fiche. Sans script :
-         la phrase, puis les huit pieces a plat, outils compris. ═══ -->
+         circule autour — huit competences, dures et humaines, chacune
+         prouvee par un fait du CV et portee par une vraie piece du
+         ruban. Le script fait tourner la ronde au defilement : la piece
+         qui passe devant grossit et sa pastille s'ouvre sur sa preuve.
+         Un clic ouvre la fiche de la piece. Sans script : la phrase,
+         puis les huit pieces a plat, preuves comprises. ═══════════ -->
     <section class="ronde" id="competences" aria-labelledby="ronde-nom" data-ronde>
       <div class="ronde__vue" data-ronde-vue>
         <p class="ronde__sur">Compétences</p>
-        <h2 class="ronde__nom" id="ronde-nom">Tout, de la marque au&nbsp;code.</h2>
+        <h2 class="ronde__nom" id="ronde-nom">Seul ou en équipe, du brief à la mise en&nbsp;ligne.</h2>
         <ul class="ronde__pieces" data-ronde-pieces>
 {chr(10).join(lis)}
         </ul>

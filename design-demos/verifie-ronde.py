@@ -20,7 +20,7 @@ ETAT = """()=>{
   const ps = [...r.querySelectorAll('[data-ronde-piece]')].map((p) => { const b = p.getBoundingClientRect(); return [p.querySelector('b').textContent, Math.round(b.left), Math.round(b.top), Math.round(b.width)]; });
   return { scene: r.hasAttribute('data-scene'), devant, top: Math.round(r.getBoundingClientRect().top), pieces: ps,
     debord: document.documentElement.scrollWidth > innerWidth,
-    outils: getComputedStyle(r.querySelector('[data-devant] .ronde__outils') || r.querySelector('.ronde__outils')).opacity };
+    outils: getComputedStyle(r.querySelector('[data-devant] .ronde__preuve') || r.querySelector('.ronde__preuve')).opacity };
 }"""
 
 async def main():

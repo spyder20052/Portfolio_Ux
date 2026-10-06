@@ -63,8 +63,8 @@ n'aime pas ». La lanterne reste gardee pour une autre occasion.)
 | 01 | Navigation | ne gene jamais | deux marques, l'encre suit le sol | **fait** |
 | 02 | Hero | **premier pic** | la matiere en cage, les chaines autour | **fait** — l'evasion est retiree pour le moment |
 | 03 | Le ruban | **second pic** : l'ampleur du travail, d'un coup | on plonge dans la pastille ; dix-huit travaux sur un ruban courbe, dans la matiere | **fait** |
-| 03b | Les fiches | la vue en details d'un travail, sans quitter le ruban | une phrase a pastilles : les faits colles sur les mots, les visuels glisses entre eux ; une boite a la teinte du travail | **fait** (06/10/2026) |
-| 04 | La ronde | ce qu'il sait faire, dit par l'idee du site : la phrase au centre, le travail qui circule autour | huit vraies pieces en ronde 3D autour de « Tout, de la marque au code. », une par competence ; le defilement la fait tourner, la piece de devant grossit et sa pastille s'ouvre sur les outils ; un clic ouvre sa fiche | **fait** (06/10/2026, choisi parmi trois) — deux essais refuses avant : les quatre portes, les deux mains |
+| 03b | Les fiches | la vue en details d'un travail, sans quitter le ruban | le film en grand sur le mur, son reflet sur le sol ; une phrase a pastilles ; toutes les images, a leur format, qui sortent du film au defilement ; d'une fiche a l'autre par la vague | **fait** (06/10/2026, refaites le soir) |
+| 04 | La ronde | ce qu'il sait faire, dit par l'idee du site : la phrase au centre, le travail qui circule autour | huit competences, dures et humaines, chacune prouvee par un fait du CV et portee par une vraie piece, en ronde 3D autour de « Seul ou en equipe, du brief a la mise en ligne. » ; la ronde se forme par-dessus la fin du ruban | **fait** (06/10/2026, choisi parmi trois, puis revu : « trop generique, sans reel sens ») — deux essais refuses avant : les quatre portes, les deux mains |
 | 05 | Curious., en entier | **troisieme pic** : la preuve | du post au site : cinq temps, chaque piece suit son chemin | **fait** |
 | 06 | Toi | le seul moment humain | du pixel a la photo : le portrait se resout, trois lignes s'allument | **fait** |
 | 07 | Ecrire | **la fin, donc le souvenir** | la matiere descend, libre, et se pose dans la pastille du bouton ; contact et pied en une scene | **fait** |
@@ -351,7 +351,45 @@ plat, a leur format, avec leurs legendes, et la barre reste. Sonde :
 elle teste ce qui est vraiment peint sous chaque ligne de texte, pas les
 boites.
 
-## 03b — Les fiches (06/10/2026)
+## 03b — Les fiches (06/10/2026, refaites le soir)
+
+**La critique de Spynel sur la premiere version** (phrase a gauche, grille
+d'images a droite) : « trop generique, ca manque d'UX, la maniere dont les
+images sont affichees a droite n'est pas tres creative ; je veux que tout
+soit plus beau a voir ensemble, affiche bien toutes les images du projet,
+les videos c'est juste en guise de presentation globale ; et une
+transition parfaite et marquante d'une fiche a l'autre ». D'ou la
+version actuelle :
+
+- **le film en grand sur le mur** teinte, avec son reflet sur le sol (le
+  reflet suit la lecture par `captureStream`, comme sur le ruban) : c'est
+  la presentation globale ; les deux films Vintage ont leur son ;
+- **la phrase a pastilles** dessous, centree (inchangee dans son principe) ;
+- **toutes les images du travail**, a leur format, en rangees a hauteur
+  egale qui remplissent la largeur (flex : `flex-grow` et `flex-basis`
+  proportionnels au ratio, une cale pour la derniere rangee), legende en
+  pastille collee ; les captures de pages entieres (Vintage, Arbitra, Koya)
+  se lisent dans leur cadre, a faire defiler, sans rien couper. 184 images
+  en tout, dont 90 ajoutees ce soir depuis `public/Projets` (`plus-NN`,
+  600 et 1200 px ; Vintage Social en a 68) et quatre captures des sections
+  du site Koya ;
+- **le deballage** : au defilement de la boite, chaque image part du
+  centre du film (ou de la phrase), petite et penchee, et vole a sa place
+  quand sa rangee approche — comme on deballe un dossier ;
+- **d'une fiche a l'autre** sans fermer : fleches en bas, touches gauche et
+  droite, balayage au doigt. **La vague** — la couleur du travail suivant
+  balaie l'ecran d'un bord a l'autre (0,9 s), la fiche change dessous
+  quand elle couvre tout, le compteur roule comme le nom du ruban, le mur
+  change de teinte ; la fiche qui part est poussee, celle qui arrive vient
+  du bord oppose. A la fermeture, si l'on a change de fiche, **le ruban
+  rejoint le travail qu'on lisait** (`ruban:aller` avec son rang) ;
+- en haut, le compteur et fermer ; en bas, la nature, le lien, les
+  fleches, sur un degrade de sol.
+
+Le texte qui suit decrit la premiere version, dont la phrase a pastilles
+est gardee.
+
+### La premiere version (06/10/2026, matin)
 
 **Une fiche est une phrase.** Chaque travail a sa vue en details, ouverte
 depuis le ruban — un clic sur la carte visee, ou « La fiche + » a cote du nom —
@@ -396,7 +434,42 @@ sont une annexe apres la planche, et chaque legende y mene (« La fiche »).
 Mouvement reduit : pas d'animation, la planche et ses liens. Sonde :
 `design-demos/verifie-fiches.py W H schema [reduit] [carte]`.
 
-## 04 — La ronde (06/10/2026)
+## 04 — La ronde (06/10/2026, revue le soir)
+
+**Revue le soir** (« peut encore etre mieux en termes d'UX, trop generique
+sans reel sens, et ce n'est pas ca qu'on appelle soft skill ») : ce qui
+tourne n'est plus des realisations avec leurs outils, mais **huit
+competences, dures et humaines, chacune prouvee par un fait du CV** et
+portee par une vraie piece du ruban (choix de Spynel parmi trois :
+cette ronde, les stickers sur une phrase, les competences dans le
+parcours). Dans l'ordre de la phrase « Seul ou en equipe, du brief a la
+mise en ligne. » : direction technique (CTO et lead developer de Vintage
+depuis octobre 2025), autonomie (stage de design a distance chez MindTech,
+sept.-dec. 2025 ; Curious. seul du post au site), en equipe
+(vice-president de TEKBOT, assistant du Hub d'innovation d'Epitech :
+ateliers, hackathons, campagnes du BDE), UI/UX (Figma, prototypage,
+motion), front-end (JavaScript natif, React, Tailwind, GSAP), back-end
+(Node.js, Python, C et C++, MongoDB ; le suivi des prets et des stocks du
+Hub), marque et contenu (identites, affiches, marketing digital), IA
+generative (prompt engineering : le shooting In Haircare). La pastille de
+la piece de devant s'ouvre sur sa preuve (un petit carton penche ; en
+portrait, sous la piece). Les images et les preuves sont dans
+`design-demos/ronde.py`.
+
+**La jonction avec le ruban** (meme critique : « une transition plus
+creative et fluide entre realisations et competences ») : le ruban garde
+une pause d'un ecran a sa fin (`QUEUE`, posee sur la racine en
+`--ruban-queue`), pendant laquelle son dernier travail ne bouge plus ; la
+ronde remonte de cette pause et d'un ecran, sa vue collee passe au-dessus
+de celle du ruban (z 31 sur 30) et, sur un ecran de defilement, **le sol
+monte** (`--e`), **les pieces arrivent par la droite** — dans le sens du
+ruban —, l'une apres l'autre, prendre leur place sur la ronde, et la
+phrase se leve ; l'etiquette « Competences » parait a la fin, quand celle
+du ruban est couverte. Tant que la ronde arrive, elle ne prend pas la
+main (`pointer-events: none`) : le ruban reste cliquable dessous. Sonde :
+`design-demos/verifie-jonction.py W H`.
+
+### La premiere version (06/10/2026, matin)
 
 Deux essais construits et refuses le 05/10/2026, en attente d'une direction
 de Spynel (une reference, ou ce qu'il veut y voir) :
