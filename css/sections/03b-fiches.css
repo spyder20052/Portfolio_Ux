@@ -1,21 +1,18 @@
 /* ══════════════════════════════════════════════════════════════════
- * 03b — LES FICHES : LA CARTE QUI S'OUVRE
+ * 03b — LES FICHES, LEGERES
  *
- * La fiche, c'est la carte du ruban qui grandit jusqu'a remplir la
- * bande libre de l'ecran, dans le meme monde : meme mur, meme sol, le
- * nom deja en bas, la regle deja la. Rien d'autre n'apparait d'abord :
- * le film, qui reprend la ou la carte en etait, ou l'image. En
- * descendant, trois lignes de texte, puis les images une par une,
- * pleine largeur, sans legende collee, sans inclinaison, sans reflet.
- * Le contenu passe sous l'en-tete et sous le nom, en fondu.
+ * La vue en details d'un travail, dans une boite qui prend l'ecran :
+ * le sol, teinte a peine de la couleur du travail, et rien d'autre.
+ * Le film (ou l'image) en grand, muet, sans commandes : c'est la
+ * presentation. Dessous, la phrase : les faits sont des pastilles
+ * collees sur les mots, les visuels glisses entre eux, en petit, et
+ * menent a leur grande version. Puis toutes les images du travail, a
+ * plat, en rangees a hauteur egale, une legende discrete dessous. En
+ * haut, le compteur et fermer ; en bas, la nature, le lien, les deux
+ * fleches. D'une fiche a l'autre : un fondu, la teinte change.
  *
- * D'une fiche a l'autre, c'est le ruban qui bouge : la carte se
- * referme, le ruban avance d'une carte (son nom roule, sa couleur
- * balaie), la suivante s'ouvre. Fermer, c'est le bouton « La fiche »
- * du ruban, qui dit « Fermer » tant qu'elle est ouverte.
- *
- * Sans script, ou en mouvement reduit : les fiches sont une annexe
- * apres la planche, et chaque legende y mene par son ancre.
+ * Sans script, ou en mouvement reduit : une annexe apres la planche,
+ * et chaque legende y mene par son ancre.
  * ══════════════════════════════════════════════════════════════════ */
 
 /* ── L'annexe ───────────────────────────────────────────────────── */
@@ -31,228 +28,339 @@
   text-transform: uppercase;
   font-weight: var(--w-strong);
 }
-.fiches .fiche {
+.fiche {
   padding: var(--sp-8) 0;
   border-top: 1px solid color-mix(in srgb, var(--ruban-encre) 12%, transparent);
 }
 .fiches .fiche:first-of-type { margin-top: var(--sp-6); }
-/* Avec la scene du ruban, les fiches s'ouvrent dedans : l'annexe se retire. */
-.ruban[data-scene] + .fiches { display: none; }
+html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans la boite */
 
 /* ── La fiche ───────────────────────────────────────────────────── */
-.fiche__nom {
-  margin: 0 0 var(--sp-5);
-  font-family: var(--font-display);
-  font-weight: var(--w-display);
-  font-size: clamp(2rem, 1.2rem + 3vw, 4rem);
-  line-height: 1;
-  letter-spacing: var(--ls-display);
-}
-.fiche__nature {
-  display: block;
-  margin-top: 0.5em;
-  font-family: var(--font-body);
-  font-weight: 400;
+.fiche__compte {
   font-size: var(--step--1);
   letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--ruban-doux);
+  font-variant-numeric: tabular-nums;
 }
-/* Le media : le film ou l'image, en grand. Il garde son format. */
-.fiche__media {
-  position: relative;
-  margin: 0;
-  width: 100%;
-  max-width: 1200px;
-  aspect-ratio: var(--arm, 1.7778);
+.fiche__compte b { font-weight: var(--w-strong); color: var(--ruban-encre); }
+
+/* Le film, en grand. Il garde son format ; un portrait ne prend pas
+   toute la largeur. */
+.fiche__film {
+  margin: var(--sp-5) auto 0;
+  width: min(100%, calc(var(--arf, 1.7778) * 640px));
+  aspect-ratio: var(--arf, 1.7778);
 }
-.fiche__video, .fiche__image {
+.fiche__video {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  border-radius: 3px;
+  object-fit: cover;
+  border-radius: 4px;
   background: color-mix(in srgb, var(--ruban-encre) 6%, transparent);
-  box-shadow: 0 2px 6px -2px color-mix(in srgb, #000 30%, transparent), 0 42px 72px -28px color-mix(in srgb, #000 50%, transparent);
+  box-shadow: 0 2px 6px -2px color-mix(in srgb, #000 24%, transparent), 0 30px 60px -30px color-mix(in srgb, #000 40%, transparent);
 }
-.fiche__texte {
-  max-width: 46ch;
-  margin: var(--sp-7) 0 0;
+
+/* La phrase. Assez d'interligne pour que les pastilles et les petits
+   visuels y tiennent sans toucher la ligne d'au-dessus. */
+.fiche__phrase {
+  margin: var(--sp-7) auto 0;
+  max-width: 34ch;
   font-family: var(--font-display);
   font-weight: var(--w-display);
-  font-size: clamp(1.35rem, 0.9rem + 1.3vw, 2rem);
-  line-height: 1.3;
+  font-size: clamp(1.6rem, 0.9rem + 2.2vw, 2.9rem);
+  line-height: 1.32;
   letter-spacing: var(--ls-display);
   text-wrap: pretty;
 }
+.fiche__nom { display: inline; margin: 0; font: inherit; }
+
+/* Les pastilles : les faits, a la couleur du travail, chacune un peu
+   penchee comme collee a la main. Le lien est une pastille d'encre. */
+.fiche__pastille,
 .fiche__lien {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-weight: var(--w-strong);
+  font-size: var(--step--1);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding: 0.6em 0.95em 0.55em;
+  border-radius: var(--r-full);
+  color: var(--ruban-encre);
+  background: color-mix(in srgb, var(--teinte, var(--ruban-doux)) 32%, var(--ruban-sol));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--teinte, var(--ruban-doux)) 55%, transparent),
+    0 1px 2px color-mix(in srgb, #000 10%, transparent);
+  rotate: var(--r, -2.5deg);
+  vertical-align: 0.22em;
+  margin: 0 0.12em;
+}
+/* Suivie d'une ponctuation : pas de marge, et pas de retour a la ligne
+   entre les deux (le joint de mot ne tient pas apres un bloc en ligne). */
+.fiche__phrase [data-suite] { margin-right: 0; }
+.fiche__lie { white-space: nowrap; }
+.fiche__lien {
+  --r: 1.5deg;
   display: inline-flex;
   align-items: center;
-  gap: 0.4em;
-  margin-left: 0.4em;
-  vertical-align: 0.35em;
-  font-family: var(--font-body);
-  font-weight: 400;
-  font-size: var(--step--1);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ruban-encre);
+  gap: 0.45em;
+  background: var(--ruban-encre);
+  color: var(--ruban-sol);
+  box-shadow: 0 1px 3px color-mix(in srgb, #000 18%, transparent);
   text-decoration: none;
-  padding-bottom: 2px;
-  border-bottom: 1px solid color-mix(in srgb, var(--ruban-encre) 40%, transparent);
-  transition: border-color var(--t-base) var(--e-out);
-  white-space: nowrap;
+  transition: translate var(--t-base) var(--e-out), box-shadow var(--t-base) var(--e-out);
 }
-.fiche__lien:hover, .fiche__lien:focus-visible { border-color: currentColor; }
+.fiche__lien:hover, .fiche__lien:focus-visible { translate: 0 -2px; box-shadow: 0 4px 10px color-mix(in srgb, #000 22%, transparent); }
 .fiche__fleche { width: 0.85em; height: 0.85em; }
-/* Les images, une par une. */
+
+/* Les petits visuels dans la phrase : droits, a la hauteur d'une
+   lettre, et chacun mene a sa grande version. */
+.fiche__oeil {
+  display: inline-block;
+  vertical-align: -0.16em;
+  height: 1.02em;
+  margin: 0 0.14em;
+  border-radius: 0.16em;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ruban-encre) 5%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ruban-encre) 14%, transparent),
+    0 2px 6px color-mix(in srgb, #000 14%, transparent);
+  transition: translate var(--t-base) var(--e-out), box-shadow var(--t-base) var(--e-out);
+}
+.fiche__oeil img { display: block; height: 100%; width: auto; max-width: none; }
+.fiche__oeil:hover, .fiche__oeil:focus-visible {
+  translate: 0 -3px;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ruban-encre) 24%, transparent),
+    0 8px 18px color-mix(in srgb, #000 22%, transparent);
+}
+.fiche__oeil:focus-visible { outline-offset: 3px; }
+
+/* Toutes les images, a plat, en rangees a hauteur egale : chaque image
+   pese son format, la rangee remplit la largeur, la cale garde la
+   derniere rangee a sa hauteur. Une legende discrete dessous. */
 .fiche__images {
-  display: grid;
-  gap: var(--sp-7);
+  --h0: 240px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--sp-6) var(--sp-4);
   margin: var(--sp-8) 0 0;
   padding: 0;
   list-style: none;
-  max-width: 1100px;
 }
+.fiche__images > li {
+  flex: calc(var(--ar, 1) * 100) 1 calc(var(--ar, 1) * var(--h0));
+  min-width: 0;
+}
+.fiche__cale { flex: 100000 1 0 !important; height: 0; }
 .fiche__images figure { margin: 0; }
 .fiche__images img, .fiche__images video {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 3px;
-  outline: 1px solid color-mix(in srgb, var(--ruban-encre) 12%, transparent);
+  border-radius: 4px;
+  outline: 1px solid color-mix(in srgb, var(--ruban-encre) 10%, transparent);
   outline-offset: -1px;
   background: color-mix(in srgb, var(--ruban-encre) 5%, transparent);
 }
 /* Une page entiere, capturee de haut en bas : dans son cadre, a faire
    defiler. Rien n'est coupe, tout se lit. */
+.fiche__images > li[data-longue] { flex: 0 0 100%; max-width: 1000px; margin: 0 auto; }
 .fiche__images > li[data-longue] figure {
   max-height: 72svh;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-radius: 3px;
+  border-radius: 4px;
   outline: 1px solid color-mix(in srgb, var(--ruban-encre) 14%, transparent);
 }
 .fiche__images > li[data-longue] img { outline: 0; border-radius: 0; }
 .fiche__images figcaption {
-  margin-top: 0.6em;
+  margin-top: 0.55em;
   font-size: var(--step--1);
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ruban-doux);
 }
-.fiche__images > li[data-longue] figcaption { margin: 0 0 0.6em; }
-
-/* ══ Dans la vue du ruban ══════════════════════════════════════════
- * La fiche ouverte vit dans la vue collee du ruban, entre son monde et
- * ses textes : au-dessus des cartes, sous l'en-tete et le pied. Elle
- * defile en elle-meme ; la page, dessous, ne bouge pas. Le media occupe
- * la bande libre entre l'en-tete et le nom (`--ruban-haut`,
- * `--ruban-bas`, mesurees par le ruban), centre ; le reste vient
- * dessous.                                                            */
-.fiche-vue { display: none; }
-.ruban[data-scene] .fiche-vue {
-  display: block;
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
+.fiche__images > li[data-longue] figcaption { margin: 0 0 0.55em; }
+@media (max-width: 899px) {
+  .fiche__images { --h0: 150px; gap: var(--sp-5) var(--sp-3); }
 }
-.ruban[data-scene] .fiche-vue[hidden] { display: none; }
-.fiche-vue__corps {
-  position: absolute;
+
+/* ══ La boite ══════════════════════════════════════════════════════
+ * Tout l'ecran : le sol, teinte a peine. Elle defile en elle-meme ; la
+ * page, dessous, ne bouge pas. En haut, le compteur qui roule et
+ * fermer ; en bas, la nature, le lien, les deux fleches, sur un degrade
+ * de sol.                                                             */
+.fiche-boite {
+  position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: color-mix(in srgb, var(--teinte, var(--ruban-sol)) 12%, var(--ruban-sol));
+  color: var(--ruban-encre);
+  overflow: hidden;
+  transition: background-color 0.5s var(--e-out);
+}
+.fiche-boite:not([open]) { display: none; }
+.fiche-boite::backdrop { background: transparent; }
+.fiche-boite__corps {
+  position: relative;
+  height: 100%;
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
-  pointer-events: auto;
-  --fondu: 2.5rem;   /* ce que le contenu met a s'effacer sous l'en-tete et sous le nom */
-  padding: calc(var(--ruban-haut, 20svh) + var(--fondu)) var(--gutter) calc(100svh - var(--ruban-bas, 70svh) + var(--fondu));
+  padding: 4.6rem var(--gutter) 7rem;
   box-sizing: border-box;
-  /* Le contenu s'efface avant d'atteindre l'en-tete et le nom : rien ne
-     s'y superpose. */
-  -webkit-mask-image: linear-gradient(to bottom,
-    transparent var(--ruban-haut, 20svh), #000 calc(var(--ruban-haut, 20svh) + var(--fondu)),
-    #000 calc(var(--ruban-bas, 70svh) - var(--fondu)), transparent var(--ruban-bas, 70svh));
-  mask-image: linear-gradient(to bottom,
-    transparent var(--ruban-haut, 20svh), #000 calc(var(--ruban-haut, 20svh) + var(--fondu)),
-    #000 calc(var(--ruban-bas, 70svh) - var(--fondu)), transparent var(--ruban-bas, 70svh));
 }
-.fiche-vue__corps:focus-visible { outline: 0; }
-.fiche-vue .fiche { padding: 0; border: 0; }
-.fiche-vue .fiche__nom { display: none; }   /* le nom roule deja en bas, avec la nature */
-/* Le media prend la bande libre, centre ; son format decide de sa
-   largeur. Son ouverture est une transformation posee par le script
-   (de la carte a sa place), puis relachee. */
-.fiche-vue .fiche__media {
-  --bande: calc(var(--ruban-bas, 70svh) - var(--ruban-haut, 20svh) - 2 * var(--fondu, 2.5rem));
-  margin: 0 auto;
-  /* Aussi haut que la bande, sauf si la largeur ne suit pas : alors
-     aussi large que possible, a son format. */
-  width: min(100%, calc(var(--bande) * var(--arm, 1.7778)));
-  height: auto;
-  aspect-ratio: var(--arm, 1.7778);
-  transform-origin: 0 0;
-  will-change: transform;
-}
-.fiche-vue .fiche__media[data-vole] { transition: transform 0.55s var(--e-out); }
-.fiche-vue .fiche__video, .fiche-vue .fiche__image { width: 100%; height: 100%; }
-/* Le reste de la fiche parait une fois la carte ouverte, et s'efface
-   avant qu'elle se referme. */
-.fiche-vue .fiche__texte, .fiche-vue .fiche__images {
-  opacity: 0;
-  translate: 0 14px;
-  transition: opacity 0.4s var(--e-out), translate 0.5s var(--e-out);
-}
-.fiche-vue .fiche[data-ouverte] .fiche__texte, .fiche-vue .fiche[data-ouverte] .fiche__images { opacity: 1; translate: 0 0; }
-.fiche-vue .fiche[data-ouverte] .fiche__texte { transition-delay: 0.12s; }
-.fiche-vue .fiche[data-ouverte] .fiche__images { transition-delay: 0.2s; }
-.fiche-vue .fiche__texte { margin-left: auto; margin-right: auto; max-width: min(46ch, 1100px); }
-.fiche-vue .fiche__images { margin-left: auto; margin-right: auto; }
+.fiche-boite .fiche { padding: 0; border: 0; max-width: 1200px; margin: 0 auto; }
+.fiche-boite .fiche__compte { display: none; }   /* la boite a le sien, qui roule */
 
-/* Les cartes du ruban s'effacent sous la fiche ouverte ; la lumiere et
-   le mur restent. */
-.ruban[data-scene] .carte { transition: opacity 0.35s var(--e-out); }
-.ruban[data-fiche] .carte { opacity: 0; }
-
-/* Les deux fleches, en haut a droite, a la hauteur de l'en-tete. */
-.fiche-vue__nav {
+/* En haut : le compteur qui roule, et fermer. */
+.fiche-boite__haut {
   position: absolute;
-  top: max(calc(var(--nav-h) + 1.2rem), 10svh);
-  right: var(--gutter);
+  z-index: 3;
+  top: 0;
+  left: 0;
+  right: 0;
   display: flex;
-  gap: 0.5rem;
-  translate: 0 -0.4em;
-  pointer-events: auto;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 1.2rem var(--gutter);
+  pointer-events: none;
+  font-size: var(--step--1);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
-.fiche-vue__fleche {
+.fiche-boite__haut > * { pointer-events: auto; }
+.fiche-boite__compte { margin: 0; color: var(--ruban-doux); font-variant-numeric: tabular-nums; }
+.fiche-boite__roule {
+  position: relative;
+  display: inline-block;
+  min-width: 2ch;
+  height: 1.2em;
+  vertical-align: bottom;
+  font-weight: var(--w-strong);
+  color: var(--ruban-encre);
+}
+.fiche-boite__fermer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0 0 2px;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ruban-encre) 40%, transparent);
+  background: none;
+  color: var(--ruban-encre);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  transition: border-color var(--t-base) var(--e-out);
+}
+.fiche-boite__fermer svg { width: 0.75em; height: 0.75em; }
+.fiche-boite__fermer:hover, .fiche-boite__fermer:focus-visible { border-color: currentColor; }
+
+/* En bas : la nature, le lien, et les fleches. Le contenu passe dessous
+   et s'efface dans le sol. */
+.fiche-boite__pied {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 2.4rem var(--gutter) 1.2rem;
+  background: linear-gradient(to top, color-mix(in srgb, var(--teinte, var(--ruban-sol)) 12%, var(--ruban-sol)) 45%, transparent);
+  pointer-events: none;
+}
+.fiche-boite__pied > * { pointer-events: auto; }
+.fiche-boite__fleche {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.4rem;
-  height: 2.4rem;
+  width: 2.5rem;
+  height: 2.5rem;
   padding: 0;
   border: 1px solid color-mix(in srgb, var(--ruban-encre) 30%, transparent);
   border-radius: var(--r-full);
-  background: color-mix(in srgb, var(--ruban-sol) 55%, transparent);
+  background: none;
   color: var(--ruban-encre);
   cursor: pointer;
-  transition: border-color var(--t-base) var(--e-out), opacity var(--t-base) var(--e-out);
+  transition: border-color var(--t-base) var(--e-out);
 }
-.fiche-vue__fleche svg { width: 1em; height: 1em; }
-.fiche-vue__fleche:hover, .fiche-vue__fleche:focus-visible { border-color: currentColor; }
-.fiche-vue__fleche[aria-disabled="true"] { opacity: 0.3; cursor: default; }
-
-/* En portrait, l'en-tete prend deux lignes : les fleches descendent au
-   bord de la bande, juste au-dessus du nom, ou le contenu s'efface. */
-@media (orientation: portrait) {
-  .fiche-vue__nav { top: calc(var(--ruban-bas, 70svh) - 2.8rem); translate: 0 0; }
+.fiche-boite__fleche svg { width: 1em; height: 1em; }
+.fiche-boite__fleche:hover, .fiche-boite__fleche:focus-visible { border-color: currentColor; }
+.fiche-boite__ligne {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.3em 1.4em;
+  margin: 0;
+  min-width: 0;
+  font-size: var(--step--1);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
 }
+.fiche-boite__nature { color: var(--ruban-doux); }
+.fiche-boite__lien {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  color: var(--ruban-encre);
+  text-decoration: none;
+  padding-bottom: 2px;
+  border-bottom: 1px solid color-mix(in srgb, var(--ruban-encre) 40%, transparent);
+  transition: border-color var(--t-base) var(--e-out);
+}
+.fiche-boite__lien[hidden] { display: none; }
+.fiche-boite__lien:hover, .fiche-boite__lien:focus-visible { border-color: currentColor; }
+.fiche-boite__lien svg { width: 0.85em; height: 0.85em; }
 
+/* L'ouverture : la boite parait, le film et la phrase montent, les
+   pastilles se collent une a une. D'une fiche a l'autre, le contenu
+   s'efface et revient, un peu plus bas ; la teinte change. La fermeture
+   est un fondu court. */
+.fiche-boite[open] { animation: fiche-parait 0.3s var(--e-out) both; }
+.fiche-boite[data-sort] { animation: fiche-disparait 0.18s ease-in both; }
+.fiche-boite[open] .fiche__film,
+.fiche-boite[open] .fiche__phrase { animation: fiche-monte 0.55s var(--e-out) both; }
+.fiche-boite[open] .fiche__pastille,
+.fiche-boite[open] .fiche__lien,
+.fiche-boite[open] .fiche__oeil {
+  animation: fiche-colle 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+  animation-delay: calc(0.16s + var(--i, 0) * 45ms);
+}
+.fiche-boite__corps { transition: opacity 0.22s ease-in, translate 0.22s ease-in; }
+.fiche-boite__corps[data-sort] { opacity: 0; translate: 0 -10px; }
+.fiche-boite__corps[data-entre] { animation: fiche-revient 0.45s var(--e-out) both; transition: none; }
+@keyframes fiche-parait { from { opacity: 0; } }
+@keyframes fiche-disparait { to { opacity: 0; } }
+@keyframes fiche-monte { from { opacity: 0; translate: 0 16px; } }
+@keyframes fiche-colle { from { opacity: 0; scale: 0.5; rotate: 0deg; } }
+@keyframes fiche-revient { from { opacity: 0; translate: 0 14px; } }
 @media (prefers-reduced-motion: reduce) {
-  .fiche-vue .fiche__media[data-vole], .fiche-vue .fiche__texte, .fiche-vue .fiche__images, .ruban[data-scene] .carte { transition: none !important; }
+  .fiche-boite, .fiche-boite *, .fiche-boite[open] .fiche__pastille, .fiche-boite[open] .fiche__lien, .fiche-boite[open] .fiche__oeil, .fiche-boite__corps[data-entre] {
+    animation: none !important;
+    transition: none !important;
+  }
+  .fiche-boite__corps[data-sort] { opacity: 1; translate: 0; }
 }
 
 /* ── Dans le ruban : les entrees de la fiche ────────────────────── */
@@ -265,10 +373,9 @@
   text-decoration-color: color-mix(in srgb, var(--ruban-encre) 40%, transparent);
 }
 .carte__fiche:hover, .carte__fiche:focus-visible { text-decoration-color: currentColor; }
-/* Dans la scene : « La fiche » a cote du nom — « Fermer » quand elle est
-   ouverte, le plus devenu croix —, et la carte visee qui se laisse
-   cliquer. Pas avant d'etre dedans : pendant la traversee, c'est le hero
-   qui a la main. */
+/* Dans la scene : « La fiche » a cote du nom, et toute carte a l'ecran
+   qui se laisse cliquer. Pas avant d'etre dedans : pendant la
+   traversee, c'est le hero qui a la main. */
 .ruban__fiche { display: none; }
 .ruban[data-scene] .ruban__fiche {
   display: inline-flex;
@@ -288,14 +395,7 @@
 }
 .ruban[data-scene] .ruban__fiche:hover,
 .ruban[data-scene] .ruban__fiche:focus-visible { border-color: currentColor; }
-.ruban__fiche-ferme { display: none; }
-.ruban[data-fiche] .ruban__fiche-ouvre { display: none; }
-.ruban[data-fiche] .ruban__fiche-ferme { display: inline; }
-.ruban__plus { width: 0.8em; height: 0.8em; transition: transform 0.4s var(--e-out); }
+.ruban__plus { width: 0.8em; height: 0.8em; transition: transform var(--t-base) var(--e-out); }
 .ruban[data-scene] .ruban__fiche:hover .ruban__plus,
 .ruban[data-scene] .ruban__fiche:focus-visible .ruban__plus { transform: rotate(90deg); }
-.ruban[data-fiche] .ruban__plus { transform: rotate(45deg) !important; }
 html:not([data-plongee="dedans"]) .ruban__fiche { pointer-events: none; }
-.ruban[data-scene] .carte[data-vise] { pointer-events: auto; cursor: pointer; }
-html:not([data-plongee="dedans"]) .carte[data-vise],
-.ruban[data-fiche] .carte[data-vise] { pointer-events: none; }

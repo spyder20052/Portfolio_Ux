@@ -63,7 +63,7 @@ n'aime pas ». La lanterne reste gardee pour une autre occasion.)
 | 01 | Navigation | ne gene jamais | deux marques, l'encre suit le sol | **fait** |
 | 02 | Hero | **premier pic** | la matiere en cage, les chaines autour | **fait** — l'evasion est retiree pour le moment |
 | 03 | Le ruban | **second pic** : l'ampleur du travail, d'un coup | on plonge dans la pastille ; dix-huit travaux sur un ruban courbe, dans la matiere | **fait** |
-| 03b | Les fiches | la vue en details d'un travail, sans quitter le ruban | **la carte qui s'ouvre** : la carte visee grandit jusqu'a remplir la bande libre, dans le meme monde ; trois lignes, puis les images une par une ; d'une fiche a l'autre, c'est le ruban qui avance | **fait** (06/10/2026, quatrieme version) |
+| 03b | Les fiches | la vue en details d'un travail, sans quitter la page | **legere** : une boite au sol a peine teinte, le film en grand muet et sans commandes, la phrase a pastilles, toutes les images a plat ; d'une fiche a l'autre, un fondu | **fait** (06/10/2026, cinquieme version) |
 | 04 | La ronde | ce qu'il sait faire, dit par l'idee du site : la phrase au centre, le travail qui circule autour | huit competences, dures et humaines, chacune prouvee par un fait du CV et portee par une vraie piece, en ronde 3D autour de « Seul ou en equipe, du brief a la mise en ligne. » ; la ronde se forme par-dessus la fin du ruban | **fait** (06/10/2026, choisi parmi trois, puis revu : « trop generique, sans reel sens ») — deux essais refuses avant : les quatre portes, les deux mains |
 | 05 | Curious., en entier | **troisieme pic** : la preuve | du post au site : cinq temps, chaque piece suit son chemin | **fait** |
 | 06 | Toi | le seul moment humain | du pixel a la photo : le portrait se resout, trois lignes s'allument | **fait** |
@@ -316,6 +316,14 @@ code par Spynel d'apres sa maquette Figma, 30 s, 16:9, muet) est sur la carte
 sur le logo (recette dans `design-demos/entrees/LISEZ-MOI.md`), et en
 presentation dans sa fiche.
 
+**Toutes les presentations a l'ecran jouent ensemble** (06/10/2026, « je
+veux que toutes les videos visibles sur l'ecran tournent ensemble ») : avant,
+seule la carte visee jouait. Curious, Koya et Crispy se suivent sur le ruban
+et tournent a trois ; une fiche ouverte les met en pause. Et **toute carte a
+l'ecran se clique** pour ouvrir sa fiche — pas seulement la carte visee ;
+sans effet de survol (refuse le 23/09/2026), seulement le curseur. A la
+fermeture, le ruban rejoint le travail lu.
+
 Dix-huit travaux reels, **tous a la meme hauteur**, chacun a son format — rien
 n'est rogne — et leur centre sur la meme ligne : le haut et le bas du ruban
 dessinent deux courbes continues. Un decalage vertical calcule par carte les
@@ -357,7 +365,41 @@ plat, a leur format, avec leurs legendes, et la barre reste. Sonde :
 elle teste ce qui est vraiment peint sous chaque ligne de texte, pas les
 boites.
 
-## 03b — Les fiches : la carte qui s'ouvre (06/10/2026, quatrieme version)
+## 03b — Les fiches, legeres (06/10/2026, cinquieme version)
+
+**La quatrieme version (la carte qui s'ouvre) a ete refusee** : « je
+preferais l'ancienne fiche encore, celle-ci est trop encombree, je veux
+quelque chose de light pro et avec l'ancien style de la description ». Et
+« le controleur de la video ne doit pas s'afficher ». D'ou cette version,
+qui repart de la deuxieme (la boite, le film, la phrase a pastilles, toutes
+les images) et enleve tout ce qui chargeait :
+
+- **la boite** : le sol, teinte a 12 % de la couleur du travail, et rien
+  d'autre — plus de mur en image, plus de lavis, plus de matiere ;
+- **le film en grand**, muet, en boucle, **sans commandes** (c'est une
+  presentation, pas un lecteur) ; les versions avec le son des deux films
+  Vintage sont retirees du depot, inutiles sans commandes ; le film de
+  Crispy est la ;
+- **la phrase a pastilles**, inchangee : les faits colles sur les mots, les
+  petits visuels glisses entre eux qui menent a leur grande version, le
+  lien en pastille d'encre ;
+- **toutes les images, a plat** : rangees a hauteur egale (flex), sans
+  inclinaison, sans reflet, sans pastille collee ; une legende discrete
+  dessous, en capitales douces ; les pages entieres dans un cadre a faire
+  defiler ;
+- en haut, le compteur qui roule et « Fermer × » en texte ; en bas, la
+  nature, le lien, deux fleches cerclees ;
+- **d'une fiche a l'autre** (fleches, touches gauche et droite, balayage) :
+  le contenu s'efface en montant un peu (0,23 s), la suivante revient d'en
+  bas (0,45 s), le compteur roule, la teinte du sol change en fondu. Plus
+  de vague. A la fermeture, le ruban rejoint le travail lu s'il n'y est
+  pas deja.
+
+Sans script ou en mouvement reduit : une annexe apres la planche, chaque
+legende y mene. Textes dans `design-demos/fiches.py` ; sonde
+`design-demos/verifie-fiches.py W H schema [reduit] [carte]`.
+
+### La quatrieme version : la carte qui s'ouvre (06/10/2026, refusee)
 
 Trois versions refusees le meme jour : la phrase a pastilles avec sa grille
 (« trop generique, ca manque d'UX »), le film sur le mur avec le deballage

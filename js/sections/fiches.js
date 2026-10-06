@@ -1,227 +1,194 @@
 /**
- * Les fiches : la carte qui s'ouvre.
+ * Les fiches, legeres.
  *
- * La fiche, c'est la carte visee du ruban qui grandit jusqu'a remplir
- * la bande libre de l'ecran, dans le meme monde. Son film reprend la ou
- * la carte en etait ; le reste — trois lignes, puis toutes les images —
- * vient dessous, en defilant dans la vue. D'une fiche a l'autre, c'est
- * le ruban qui bouge : la carte se referme, le ruban avance d'une carte
- * (son nom roule, sa couleur balaie), la suivante s'ouvre. Fleches en
- * haut a droite, touches gauche et droite, balayage au doigt, et la
- * regle du ruban. Fermer : le bouton « La fiche » du ruban, ou Echap ;
- * le focus revient d'ou il est parti.
+ * La vue en details d'un travail, dans une boite modale qui prend
+ * l'ecran : le film en grand, muet, sans commandes ; la phrase a
+ * pastilles ; toutes les images. D'une fiche a l'autre sans fermer : les
+ * fleches, les touches gauche et droite, un balayage au doigt — le
+ * contenu s'efface et revient, le compteur roule, la teinte change. A
+ * la fermeture, le ruban rejoint le travail qu'on lisait, et le focus
+ * revient d'ou il est parti.
  *
- * Le ruban demande l'ouverture par « fiche:ouvrir » (l'identifiant de
- * la fiche, l'element d'ou l'on vient) et, quand une fiche est ouverte,
- * remet a cette section les clics de sa regle (« fiche:aller »). Sans
- * script ou en mouvement reduit : les fiches sont une annexe apres la
- * planche, et chaque legende y mene.
+ * Le ruban demande l'ouverture par « fiche:ouvrir » (l'identifiant, et
+ * l'element d'ou l'on vient). Sans script : les fiches sont une annexe
+ * apres la planche, et chaque legende y mene. Avec le script, ces
+ * ancres ouvrent la boite aussi (la planche reste quand le mouvement
+ * est reduit).
  */
 import { defineSection } from '../lib/section.js';
 import { env } from '../lib/env.js';
 import { stopScroll, startScroll } from '../lib/scroll.js';
 
-const OUVRE = 550;     // ms, la carte qui grandit
-const FERME = 380;     // ms, la carte qui se referme
-const VOYAGE = 0.85;   // s, le ruban qui avance d'une carte
-const POSE = 140;      // ms, le temps que le ruban se pose avant d'ouvrir la suivante
+const SORTIE = 180;    // ms, le fondu de fermeture
+const BASCULE = 230;   // ms, le contenu qui s'efface avant la fiche suivante
+const RETOUR = 450;    // ms, le contenu qui revient
 
 export default defineSection('fiches', '[data-fiches]', (root) => {
-  const ruban = document.querySelector('#realisations');
-  const vue = ruban?.querySelector('[data-fiche-vue]');
-  if (!ruban || !vue) return;
+  const boite = document.querySelector('[data-fiche-boite]');
+  if (!boite || typeof boite.showModal !== 'function') return;
   const html = document.documentElement;
-  const corps = vue.querySelector('[data-fiche-corps]');
-  const prec = vue.querySelector('[data-fiche-prec]');
-  const suiv = vue.querySelector('[data-fiche-suiv]');
-  const annonce = vue.querySelector('[data-fiche-annonce]');
-  const bouton = ruban.querySelector('[data-ruban-fiche]');
   const fiches = [...root.querySelectorAll('.fiche')];
+  const corps = boite.querySelector('[data-fiche-corps]');
+  const fermer = boite.querySelector('[data-fiche-fermer]');
+  const compte = boite.querySelector('[data-fiche-compte]');
+  const nature = boite.querySelector('[data-fiche-nature]');
+  const lien = boite.querySelector('[data-fiche-lien]');
+  const prec = boite.querySelector('[data-fiche-prec]');
+  const suiv = boite.querySelector('[data-fiche-suiv]');
+  const annonce = boite.querySelector('[data-fiche-annonce]');
   const vp9 = document.createElement('video').canPlayType('video/webm; codecs="vp9"') === 'probably';
-  let ouverte = null;    // la fiche dans la vue
+  let ouverte = null;    // la fiche dans la boite
   let place = null;      // la marque laissee a sa place dans l'annexe
   let depuis = null;     // l'element qui l'a ouverte : le focus y revient
-  let enCours = false;   // une ouverture, une fermeture ou un voyage
-  let jeton = 0;         // pour ignorer ce qui finit apres une annulation
+  let enCours = false;   // un passage a une autre fiche
   const minuteurs = new Set();
   const plusTard = (fn, ms) => { const t = setTimeout(() => { minuteurs.delete(t); fn(); }, ms); minuteurs.add(t); return t; };
-  const annule = () => { for (const t of minuteurs) clearTimeout(t); minuteurs.clear(); jeton++; };
+  const annule = () => { for (const t of minuteurs) clearTimeout(t); minuteurs.clear(); };
 
-  /** La carte visee du ruban, et le rectangle de son image a l'ecran. */
-  const carteVisee = () => ruban.querySelector('[data-carte][data-vise]');
-  const rectCarte = (carte) => carte?.querySelector('figure > img')?.getBoundingClientRect() || null;
+  /* ── Le compteur roule, comme le nom dans le ruban ─────────────── */
+  function roule(el, texte) {
+    if (!el || el.dataset.mot === texte) return;
+    el.dataset.mot = texte;
+    for (const vieille of el.querySelectorAll('.roule[data-dehors]')) vieille.remove();
+    const vieux = el.firstElementChild;
+    const neuf = document.createElement('span');
+    neuf.className = 'roule';
+    [...texte].forEach((ch, i) => {
+      const l = document.createElement('span');
+      l.className = 'roule__l';
+      l.style.setProperty('--i', i);
+      l.textContent = ch;
+      neuf.append(l);
+    });
+    el.append(neuf);
+    if (env.reduced) { neuf.dataset.dedans = ''; vieux?.remove(); return; }
+    requestAnimationFrame(() => { neuf.dataset.dedans = ''; });
+    if (vieux) { vieux.dataset.dehors = ''; plusTard(() => vieux.remove(), 700); }
+  }
 
-  function prepareFilms(fiche) {
-    for (const v of fiche.querySelectorAll('video[data-film]')) {
-      if (vp9 && !v.getAttribute('src')) v.src = `${v.dataset.film}.webm`;
-      if (v.dataset.pret) continue;
-      v.dataset.pret = '';
-      v.addEventListener('error', () => {
-        if (!v.getAttribute('src')?.endsWith('.webm')) return;
-        v.src = `${v.dataset.film}.mp4`; v.load(); v.play().catch(() => {});
-      });
+  /* ── Les films : muets, en boucle, VP9 quand il passe ──────────── */
+  function lanceFilms(fiche) {
+    for (const v of fiche.querySelectorAll('video')) {
+      if (v.dataset.film && vp9 && !v.getAttribute('src')) v.src = `${v.dataset.film}.webm`;
+      if (!v.dataset.pret) {
+        v.dataset.pret = '';
+        v.addEventListener('error', () => {
+          if (!v.dataset.film || !v.getAttribute('src')?.endsWith('.webm')) return;
+          v.src = `${v.dataset.film}.mp4`; v.load(); v.play().catch(() => {});
+        });
+      }
+      v.muted = true; v.loop = true;
+      v.play().catch(() => {});
     }
   }
 
-  /* ── Ouvrir : la carte grandit jusqu'a sa place ────────────────── */
-  function ouvre(id, origineFocus) {
-    const fiche = id ? document.getElementById(id) : null;
-    if (!fiche?.classList.contains('fiche') || !fiches.includes(fiche) || enCours) return false;
-    const carte = carteVisee();
-    const depart = rectCarte(carte);
-    const mien = ++jeton;
-    enCours = true;
-    // La fiche vient dans la vue ; la carte videe de ses voisines.
-    place = document.createComment(` ${id} `);
+  /* ── Poser une fiche dans la boite ──────────────────────────────── */
+  function pose(fiche) {
+    place = document.createComment(` ${fiche.id} `);
     fiche.before(place);
     corps.append(fiche);
-    ouverte = fiche;
-    depuis = origineFocus || null;
-    vue.hidden = false;
-    corps.scrollTop = 0;   // apres l'avoir montree : cache, un defilement ne se remet pas a zero
-    ruban.setAttribute('data-fiche', '');
-    html.setAttribute('data-fiche', '');
-    const i = fiches.indexOf(fiche);
-    prec?.setAttribute('aria-disabled', i === 0 ? 'true' : 'false');
-    suiv?.setAttribute('aria-disabled', i === fiches.length - 1 ? 'true' : 'false');
-    bouton?.setAttribute('aria-label', `Fermer la fiche de ${fiche.dataset.titre || ''}`);
-    if (annonce) annonce.textContent = `Fiche ${i + 1} sur ${fiches.length} : ${fiche.dataset.titre || ''}`;
-    stopScroll();
-    // Le film reprend la ou la carte en etait, muet ; ses commandes
-    // viennent une fois la carte ouverte.
-    prepareFilms(fiche);
-    const film = fiche.querySelector('.fiche__video');
-    const filmCarte = carte?.querySelector('.carte__video');
-    if (film) {
-      film.muted = true; film.loop = true;
-      try { film.currentTime = filmCarte && !filmCarte.paused ? filmCarte.currentTime : 0; } catch { /* pas encore charge */ }
-      film.play().catch(() => {});
-    }
-    for (const v of fiche.querySelectorAll('video[data-boucle]')) v.play().catch(() => {});
-    // De la carte a sa place : la transformation inverse, posee d'un
-    // coup, puis relachee en transition.
-    const media = fiche.querySelector('[data-fiche-media]');
-    const arrivee = media?.getBoundingClientRect();
-    if (media && depart && arrivee?.width && !env.reduced) {
-      media.removeAttribute('data-vole');
-      media.style.transition = 'none';
-      media.style.transform = `translate(${(depart.left - arrivee.left).toFixed(1)}px, ${(depart.top - arrivee.top).toFixed(1)}px) scale(${(depart.width / arrivee.width).toFixed(4)}, ${(depart.height / arrivee.height).toFixed(4)})`;
-      void media.offsetWidth;
-      media.style.transition = '';
-      media.setAttribute('data-vole', '');
-      media.style.transform = '';
-    }
-    bouton?.focus({ preventScroll: true });
-    plusTard(() => {
-      if (mien !== jeton) return;
-      fiche.setAttribute('data-ouverte', '');
-      media?.removeAttribute('data-vole');
-      if (film) film.controls = true;
-      enCours = false;
-    }, env.reduced ? 0 : OUVRE);
-    return true;
-  }
-
-  /* ── Fermer : la carte se referme ──────────────────────────────── */
-  function ferme(apres) {
-    if (!ouverte || enCours) return false;
-    const fiche = ouverte;
-    const mien = ++jeton;
-    enCours = true;
-    fiche.removeAttribute('data-ouverte');
-    const film = fiche.querySelector('.fiche__video');
-    if (film) film.controls = false;
-    // La carte se referme sur sa place, d'ou que le media soit (la fiche
-    // a pu defiler) ; le ruban reprendra son film la ou la fiche en est.
-    const carte = carteVisee();
-    const filmCarte = carte?.querySelector('.carte__video');
-    const media = fiche.querySelector('[data-fiche-media]');
-    const depart = rectCarte(carte);
-    const ici = media?.getBoundingClientRect();
     corps.scrollTop = 0;
-    if (media && depart && ici?.width && !env.reduced) {
-      media.style.transition = 'none';
-      media.style.transform = '';
-      const base = media.getBoundingClientRect();
-      media.style.transform = `translate(${(ici.left - base.left).toFixed(1)}px, ${(ici.top - base.top).toFixed(1)}px)`;
-      void media.offsetWidth;
-      media.style.transition = `transform ${FERME}ms var(--e-out)`;
-      media.style.transform = `translate(${(depart.left - base.left).toFixed(1)}px, ${(depart.top - base.top).toFixed(1)}px) scale(${(depart.width / base.width).toFixed(4)}, ${(depart.height / base.height).toFixed(4)})`;
+    const i = fiches.indexOf(fiche);
+    boite.style.setProperty('--teinte', fiche.style.getPropertyValue('--teinte'));
+    boite.setAttribute('aria-labelledby', `${fiche.id}-nom`);
+    roule(compte, String(i + 1).padStart(2, '0'));
+    if (nature) nature.textContent = fiche.dataset.nature || '';
+    if (lien) {
+      lien.hidden = !fiche.dataset.lien;
+      if (fiche.dataset.lien) {
+        lien.href = fiche.dataset.lien;
+        const proto = fiche.dataset.lien.includes('figma.com');
+        lien.firstChild.textContent = proto ? 'Le prototype' : 'Voir le site';
+        lien.setAttribute('aria-label', `${proto ? 'Le prototype' : 'Voir le site'} ${fiche.dataset.titre || ''}`);
+      }
     }
-    ruban.removeAttribute('data-fiche');
-    plusTard(() => {
-      if (mien !== jeton) return;
-      html.removeAttribute('data-fiche');
-      if (filmCarte && film) { try { filmCarte.currentTime = film.currentTime; } catch { /* rien */ } }
-      range();
-      enCours = false;
-      apres?.();
-    }, env.reduced ? 0 : FERME);
-    return true;
+    if (annonce) annonce.textContent = `Fiche ${i + 1} sur ${fiches.length} : ${fiche.dataset.titre || ''}`;
+    lanceFilms(fiche);
+    ouverte = fiche;
   }
 
-  /** La fiche retourne a sa place, ses films a l'arret, la vue vide. */
+  /** La fiche retourne a sa place, ses films a l'arret. */
   function range() {
     if (!ouverte) return;
     for (const v of ouverte.querySelectorAll('video')) v.pause();
-    const media = ouverte.querySelector('[data-fiche-media]');
-    if (media) { media.removeAttribute('data-vole'); media.style.transform = ''; media.style.transition = ''; }
-    ouverte.removeAttribute('data-ouverte');
     if (place) place.replaceWith(ouverte);
     ouverte = null; place = null;
-    vue.hidden = true;
-    bouton?.setAttribute('aria-label', `La fiche de ${ruban.querySelector('[data-carte][data-vise] b')?.textContent || ''}`);
   }
 
-  function fermeEtRend() {
-    const d = depuis; depuis = null;
-    if (!ferme(() => {
-      startScroll();
-      if (d?.isConnected && typeof d.focus === 'function') d.focus({ preventScroll: true });
-    })) depuis = d;
+  function ouvre(id, origineFocus) {
+    const fiche = id ? document.getElementById(id) : null;
+    if (!fiche?.classList.contains('fiche') || !fiches.includes(fiche)) return false;
+    if (ouverte) range();
+    annule();
+    boite.removeAttribute('data-sort');
+    corps.removeAttribute('data-sort'); corps.removeAttribute('data-entre');
+    enCours = false;
+    pose(fiche);
+    depuis = origineFocus || null;
+    html.setAttribute('data-fiche', '');   // le ruban met ses films en pause
+    stopScroll();
+    boite.showModal();
+    return true;
   }
 
-  /* ── D'une fiche a l'autre : le ruban voyage ───────────────────── */
-  function va(index) {
+  /* ── D'une fiche a l'autre ─────────────────────────────────────── */
+  function va(sens) {
     if (!ouverte || enCours) return;
-    const cible = fiches[index];
-    if (!cible || cible === ouverte) return;
-    const d = depuis;
-    ferme(() => {
-      startScroll();
-      const mien = jeton;
-      let parti = false;
-      const arrive = () => {
-        if (parti || mien !== jeton) return;
-        parti = true;
-        // Le ruban se pose (son rendu suit le defilement d'un souffle),
-        // puis la carte s'ouvre.
-        plusTard(() => { if (mien === jeton && ouvre(cible.id, d)) depuis = d; }, POSE);
-      };
-      // Le ruban amene la carte au point de mire, a son rythme.
-      const ev = new CustomEvent('ruban:aller', { detail: { index, titre: cible.dataset.titre, duree: VOYAGE, apres: arrive }, cancelable: true });
-      dispatchEvent(ev);
-      if (!ev.defaultPrevented) arrive();
-      plusTard(arrive, VOYAGE * 1000 + 400);   // au cas ou le moteur ne rappelle pas
-    });
+    const i = fiches.indexOf(ouverte);
+    const suivante = fiches[(i + sens + fiches.length) % fiches.length];
+    if (env.reduced) { range(); pose(suivante); return; }
+    enCours = true;
+    corps.setAttribute('data-sort', '');
+    plusTard(() => {
+      range();
+      corps.removeAttribute('data-sort');
+      pose(suivante);
+      corps.setAttribute('data-entre', '');
+    }, BASCULE);
+    plusTard(() => { corps.removeAttribute('data-entre'); enCours = false; }, BASCULE + RETOUR);
   }
-  const vaSuiv = () => { if (ouverte) va(fiches.indexOf(ouverte) + 1); };
-  const vaPrec = () => { if (ouverte) va(fiches.indexOf(ouverte) - 1); };
 
-  /* ── Les evenements ─────────────────────────────────────────────── */
-  const auDemande = (e) => {
-    if (env.reduced) return;
-    if (ouverte) { fermeEtRend(); e.preventDefault(); return; }
-    if (ouvre(e.detail?.id, e.detail?.depuis)) e.preventDefault();
+  function ferme() {
+    if (!boite.open || boite.hasAttribute('data-sort')) return;
+    if (env.reduced) { boite.close(); return; }
+    boite.setAttribute('data-sort', '');
+    plusTard(() => boite.close(), SORTIE);
+  }
+
+  const auFerme = () => {
+    annule();
+    boite.removeAttribute('data-sort');
+    corps.removeAttribute('data-sort'); corps.removeAttribute('data-entre');
+    enCours = false;
+    const lue = ouverte ? fiches.indexOf(ouverte) : -1;
+    const titre = ouverte?.dataset.titre || '';
+    range();
+    html.removeAttribute('data-fiche');
+    startScroll();
+    const d = depuis; depuis = null;
+    if (d?.isConnected && typeof d.focus === 'function') d.focus({ preventScroll: true });
+    // Le ruban rejoint le travail qu'on lisait, s'il n'y est pas deja.
+    const cartes = [...document.querySelectorAll('#realisations [data-carte]')];
+    const visee = cartes.findIndex((c) => c.hasAttribute('data-vise'));
+    if (lue >= 0 && lue !== visee) dispatchEvent(new CustomEvent('ruban:aller', { detail: { titre, index: lue }, cancelable: true }));
   };
-  const auAller = (e) => { if (ouverte) { e.preventDefault(); va(e.detail?.index); } };
+  const auCancel = (e) => { e.preventDefault(); ferme(); };
+  // Les petits visuels de la phrase menent aux grands : on defile la
+  // boite, pas la page.
+  const auClicCorps = (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const cible = corps.querySelector(a.getAttribute('href'));
+    if (!cible) return;
+    e.preventDefault();
+    cible.scrollIntoView({ behavior: env.reduced ? 'auto' : 'smooth', block: 'center' });
+  };
   const auClavier = (e) => {
-    if (!ouverte || e.altKey || e.metaKey || e.ctrlKey) return;
+    if (!boite.open || e.altKey || e.metaKey || e.ctrlKey) return;
     const t = e.target;
-    if (t && (t.tagName === 'VIDEO' || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
-    if (e.key === 'Escape') { e.preventDefault(); fermeEtRend(); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); vaSuiv(); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); vaPrec(); }
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); va(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); va(-1); }
   };
   let doigt = null;
   const auDoigtBas = (e) => { if (e.pointerType === 'touch') doigt = { x: e.clientX, y: e.clientY, t: performance.now() }; };
@@ -229,28 +196,41 @@ export default defineSection('fiches', '[data-fiches]', (root) => {
     if (!doigt || e.pointerType !== 'touch') return;
     const dx = e.clientX - doigt.x, dy = e.clientY - doigt.y, dt = performance.now() - doigt.t;
     doigt = null;
-    if (dt < 700 && Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy)) (dx < 0 ? vaSuiv : vaPrec)();
+    if (dt < 700 && Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy)) va(dx < 0 ? 1 : -1);
+  };
+  const auDemande = (e) => { if (ouvre(e.detail?.id, e.detail?.depuis)) e.preventDefault(); };
+  // Les ancres de la planche, avant que le defilement ne les prenne.
+  const auClicPage = (e) => {
+    const a = e.target.closest?.('a[href^="#fiche-"]');
+    if (!a || boite.contains(a)) return;
+    if (ouvre(a.getAttribute('href').slice(1), a)) e.preventDefault();
   };
 
-  addEventListener('fiche:ouvrir', auDemande);
-  addEventListener('fiche:aller', auAller);
-  document.addEventListener('keydown', auClavier);
-  prec?.addEventListener('click', vaPrec);
-  suiv?.addEventListener('click', vaSuiv);
+  boite.addEventListener('close', auFerme);
+  boite.addEventListener('cancel', auCancel);
+  boite.addEventListener('keydown', auClavier);
+  fermer?.addEventListener('click', ferme);
+  prec?.addEventListener('click', () => va(-1));
+  suiv?.addEventListener('click', () => va(1));
+  corps.addEventListener('click', auClicCorps);
   corps.addEventListener('pointerdown', auDoigtBas, { passive: true });
   corps.addEventListener('pointerup', auDoigtHaut, { passive: true });
+  addEventListener('fiche:ouvrir', auDemande);
+  document.addEventListener('click', auClicPage, true);
 
   return () => {
-    removeEventListener('fiche:ouvrir', auDemande);
-    removeEventListener('fiche:aller', auAller);
-    document.removeEventListener('keydown', auClavier);
-    prec?.removeEventListener('click', vaPrec);
-    suiv?.removeEventListener('click', vaSuiv);
+    boite.removeEventListener('close', auFerme);
+    boite.removeEventListener('cancel', auCancel);
+    boite.removeEventListener('keydown', auClavier);
+    fermer?.removeEventListener('click', ferme);
+    corps.removeEventListener('click', auClicCorps);
     corps.removeEventListener('pointerdown', auDoigtBas);
     corps.removeEventListener('pointerup', auDoigtHaut);
+    removeEventListener('fiche:ouvrir', auDemande);
+    document.removeEventListener('click', auClicPage, true);
     annule();
-    ruban.removeAttribute('data-fiche'); html.removeAttribute('data-fiche');
+    if (boite.open) boite.close();
     range();
-    startScroll();
+    html.removeAttribute('data-fiche');
   };
 });
