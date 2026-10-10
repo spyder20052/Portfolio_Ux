@@ -423,6 +423,21 @@ l'espace, plus immersif, avec une transition fluide vers la description ») :
   1280 et 1440.
 
 
+**Le haut de la boite, apres la critique du 10/10/2026** (« la phrase
+passe sous 05/18 et Fermer ; sur mobile Voir le site recouvre Fermer ») :
+le compteur et « Fermer » sont sur **un degrade de sol, le miroir du
+pied** (`linear-gradient(to bottom, var(--fond) 55%, transparent)`,
+4,7 rem en tout ; plein sous les mots, puis fondu) : la phrase, ses
+pastilles et la mosaique passent dessous et s'effacent dans le sol. Le
+visuel du haut commence a 5,4 rem, il reste entier sous le fondu. Et la
+suite prend 6 rem de retrait en tete (5,6 sur telephone) : une fois
+glissee par-dessus le visuel, sa premiere ligne est a 96 px (90 a 390),
+sous la barre de 81 (76). Mesure par `elementsFromPoint` sur quinze
+points de « Fermer » et du compteur, a quatre positions de la boite
+(la suite qui couvre, 900, 1500, 2400 px), clair et nuit, 1440 et 390 :
+aucun element de la fiche au-dessus ; le pixel peint a cote de
+« Fermer » est le fond de la boite a toutes les positions.
+
 **La quatrieme version (la carte qui s'ouvre) a ete refusee** : « je
 preferais l'ancienne fiche encore, celle-ci est trop encombree, je veux
 quelque chose de light pro et avec l'ancien style de la description ». Et

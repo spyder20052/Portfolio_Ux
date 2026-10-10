@@ -312,18 +312,25 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
   position: relative;
   z-index: 1;
   margin-top: -14svh;
-  padding: var(--sp-8) var(--gutter) 0;
+  /* En tete, plus que le haut de la boite (4,7 rem) : une fois la suite
+     glissee par-dessus le visuel, la premiere ligne de la phrase degage
+     le compteur et « Fermer ». */
+  padding: 6rem var(--gutter) 0;
   border-radius: 28px 28px 0 0;
   background: var(--fond);
   transition: background-color 0.5s var(--e-out);
 }
 @media (max-width: 899px) {
   .fiche-boite .fiche__hero { --bande: calc(88svh - 10.6rem); height: 88svh; padding: 4.6rem var(--gutter) 6rem; }
-  .fiche-boite .fiche__suite { margin-top: -10svh; border-radius: 20px 20px 0 0; }
+  .fiche-boite .fiche__suite { margin-top: -10svh; padding-top: 5.6rem; border-radius: 20px 20px 0 0; }
 }
 .fiche-boite .fiche__compte { display: none; }   /* la boite a le sien, qui roule */
 
-/* En haut : le compteur qui roule, et fermer. */
+/* En haut : le compteur qui roule, et fermer, sur un degrade de sol —
+   le miroir du pied : la phrase, ses pastilles et la mosaique passent
+   dessous et s'effacent dans le sol au lieu de se superposer. Plein
+   jusque sous les mots (55 %), puis fondu ; 4,7 rem en tout, le visuel
+   du haut commence a 5,4 rem : il reste entier. */
 .fiche-boite__haut {
   position: absolute;
   z-index: 3;
@@ -333,12 +340,14 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  padding: 1.2rem var(--gutter);
+  padding: 1.2rem var(--gutter) 2.4rem;
+  background: linear-gradient(to bottom, var(--fond) 55%, transparent);
   pointer-events: none;
   font-size: var(--step--1);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
+@media (max-width: 899px) { .fiche-boite__haut { padding-bottom: 2.2rem; } }
 .fiche-boite__haut > * { pointer-events: auto; }
 .fiche-boite__compte { margin: 0; color: var(--ruban-doux); font-variant-numeric: tabular-nums; }
 .fiche-boite__roule {
