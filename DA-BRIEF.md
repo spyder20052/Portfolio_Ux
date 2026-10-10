@@ -659,6 +659,37 @@ l'initialisation (page en haut) donnait un depart a 4 500 px au-dessus ;
 `offsetTop`/`offsetHeight` par rapport a la vue collee, pas le rectangle.
 
 
+**En portrait, la pile** (10/10/2026, apres la critique : a 390 les huit
+pieces se chevauchaient, « IA generative » se cachait derriere Vintage,
+les cartons de preuve debordaient de l'ecran) : l'anneau est abandonne
+sous la phrase. Les huit pieces font **une pile verticale pilotee par le
+defilement** : une place chacune (la moitie de l'ecran : l'image a 20 svh,
+sa pastille, son carton), la pile monte avec la page sur 2,2 ecrans de
+course (1,6 en paysage), et **la piece au centre de l'ecran est devant**
+(`data-devant`, sa preuve s'ouvre dessous, centree, jamais plus large que
+l'ecran moins les gouttieres). Une piece qui remonte s'efface sous la
+phrase avant de la toucher (opacite de 1 a 0 entre un cinquieme et la
+moitie d'une place), la suivante attend en bas de l'ecran. Effacee, elle
+ne se touche pas (`pointer-events: none`) mais reste dans l'ordre du
+clavier : **la piece qui recoit le focus vient au centre** (le defilement
+par le moteur, 0,6 s), Tab et Maj+Tab remontent et descendent la pile.
+L'entree depuis le ruban ne change pas : les pieces arrivent par la
+droite sur la ligne du ruban, puis descendent prendre leur rang (les
+rangs du bas sortent de l'ecran). Le paysage ne change pas : la branche
+de l'ellipse et son CSS sont intacts, et deux captures sous horloge
+factice (ancien `ronde.js` servi par interception, puis le courant), a
+1440 x 900 et 1421 x 629, quatre positions, ne different d'aucun pixel.
+Mesure a 390 x 844, 360 x 780 et 430 x 932, cinq positions : aucun
+rectangle de piece visible n'en coupe un autre, aucune pastille n'en
+coupe une autre, chaque carton visible tient dans [0, largeur], la
+preuve de devant est entiere a l'ecran et sous aucune autre piece. Sonde
+dans le journal de la critique (`ronde-pile.py`) ; `verifie-ronde.py` et
+`verifie-jonction.py` a 390 passent, mouvement reduit : la planche a plat.
+Piege trouve en passant : la vue collee etait en `overflow: hidden`, donc
+un conteneur de defilement, et le focus clavier sur une piece hors de la
+vue faisait defiler la vue elle-meme (son contenu remontait et le mur du
+ruban paraissait dessous) ; elle est en `overflow: clip`, meme rendu.
+
 **Revue le soir** (« peut encore etre mieux en termes d'UX, trop generique
 sans reel sens, et ce n'est pas ca qu'on appelle soft skill ») : ce qui
 tourne n'est plus des realisations avec leurs outils, mais **huit

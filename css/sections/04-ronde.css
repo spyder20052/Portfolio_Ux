@@ -125,7 +125,10 @@
   box-sizing: border-box;
   height: 100svh;
   padding: 0 var(--gutter);
-  overflow: hidden;
+  /* `clip`, pas `hidden` : `hidden` fait un conteneur de defilement, et le
+     focus clavier sur une piece hors de la vue faisait defiler la vue
+     collee elle-meme (son contenu remontait, le ruban paraissait dessous). */
+  overflow: clip;
 }
 .ronde[data-scene] .ronde__vue::before {
   content: "";
@@ -235,8 +238,13 @@
 .ronde[data-scene] .ronde__piece[data-droite] .ronde__preuve { left: auto; right: calc(100% + 0.7em); rotate: -1.5deg; transform-origin: 100% 100%; translate: 10px 0; }
 .ronde[data-scene] .ronde__piece[data-droite][data-devant] .ronde__preuve { translate: 0 0; }
 
-/* En portrait, la ronde ne tient pas autour de la phrase : la phrase
-   monte en haut de l'ecran, et la ronde tourne en dessous, plus petite. */
+/* En portrait, l'anneau ne tient pas autour de la phrase : la phrase
+   monte en haut de l'ecran, et dessous, les pieces font une pile, une
+   place chacune (la moitie de l'ecran : l'image, sa pastille, son
+   carton), que le defilement fait monter. Le script place les pieces ;
+   celle du centre est devant. (Avant : un anneau plus petit sous la
+   phrase — les pieces se chevauchaient, les pastilles se cachaient
+   l'une l'autre, les cartons debordaient de l'ecran.) */
 @media (orientation: portrait) {
   .ronde[data-scene] .ronde__nom {
     top: 20svh;
@@ -244,12 +252,22 @@
     font-size: clamp(2rem, 1rem + 5vw, 3.2rem);
     max-width: min(12ch, calc(100vw - 2 * var(--gutter)));
   }
-  .ronde[data-scene] .ronde__pieces { top: 34svh; }
-  .ronde[data-scene] .ronde__piece { --hc: clamp(70px, 11svh, 110px); }
-  /* Les pieces sont petites : la preuve de celle de devant s'ouvre sous
-     elle, centree. */
+  .ronde[data-scene] .ronde__pieces { top: 40svh; }
+  /* Une piece : aussi haute qu'un cinquieme de l'ecran, jamais plus large
+     que l'ecran moins les gouttieres ; centree par `translate`, le script
+     ne pose que son rang. */
+  .ronde[data-scene] .ronde__piece {
+    --hc: clamp(120px, 20svh, 200px);
+    width: min(calc(var(--hc) * var(--ar)), calc(100vw - 2 * var(--gutter)));
+    height: auto;
+    aspect-ratio: var(--ar);
+    margin: 0;
+    translate: -50% -50%;
+  }
+  /* La preuve de la piece de devant s'ouvre sous elle, centree, et tient
+     dans la largeur de l'ecran. */
   .ronde[data-scene] .ronde__preuve,
-  .ronde[data-scene] .ronde__piece[data-droite] .ronde__preuve { left: 50%; right: auto; bottom: auto; top: calc(100% + 1.1em); max-width: 78vw; translate: -50% 8px; rotate: -1.2deg; transform-origin: 50% 0; }
+  .ronde[data-scene] .ronde__piece[data-droite] .ronde__preuve { left: 50%; right: auto; bottom: auto; top: calc(100% + 1.6em); max-width: calc(100vw - 2 * var(--gutter)); translate: -50% 8px; rotate: -1.2deg; transform-origin: 50% 0; }
   .ronde[data-scene] .ronde__piece[data-devant] .ronde__preuve,
   .ronde[data-scene] .ronde__piece[data-droite][data-devant] .ronde__preuve { translate: -50% 0; }
 }
