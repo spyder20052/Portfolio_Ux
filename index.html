@@ -1007,13 +1007,27 @@
                   <linearGradient id="ecrire-deg" x1="0" y1="0" x2="0.35" y2="1">
                     <stop offset="0" stop-color="var(--forme-1)"/><stop offset="1" stop-color="var(--forme-2)"/>
                   </linearGradient>
+                  <!-- Le mot est evide dans la matiere : elle le contourne, avec une marge,
+                       et il reste en encre sur le sol de la pastille, ou qu'elle aille. -->
+                  <filter id="ecrire-marge" x="-20%" y="-20%" width="140%" height="140%">
+                    <feMorphology operator="dilate" radius="1.4" data-ecrire-marge-pleine/>
+                    <feGaussianBlur stdDeviation="0.85" data-ecrire-marge-ronde/>
+                    <feComponentTransfer><feFuncA type="linear" slope="40" intercept="-2"/></feComponentTransfer>
+                  </filter>
+                  <mask id="ecrire-masque" maskUnits="userSpaceOnUse" x="-100%" y="-100%" width="300%" height="300%">
+                    <rect x="-100%" y="-100%" width="300%" height="300%" fill="#fff"/>
+                    <text class="ecrire__creux" data-ecrire-creux x="50%" y="50%" text-anchor="middle" dominant-baseline="central" fill="#000" filter="url(#ecrire-marge)">Écrire</text>
+                  </mask>
                 </defs>
-                <g filter="url(#ecrire-goo)" fill="url(#ecrire-deg)">
+                <g class="ecrire__masse" filter="url(#ecrire-goo)" fill="url(#ecrire-deg)">
                   <circle r="20" cx="52" cy="29"/><circle r="18" cx="68" cy="32"/><circle r="16" cx="60" cy="24"/><circle r="15" cx="64" cy="36"/>
                 </g>
+                <!-- Le mot visible est dessine ici, par le meme moteur que son creux :
+                     les deux tombent au pixel pres l'un sur l'autre. -->
+                <text class="ecrire__lettres" data-ecrire-lettres x="50%" y="50%" text-anchor="middle" dominant-baseline="central">Écrire</text>
               </svg>
             </span>
-            <span class="ecrire__mot">Écrire</span>
+            <span class="ecrire__mot visually-hidden">Écrire</span>
           </a>
         </div>
         <ul class="ecrire__faits">

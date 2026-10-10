@@ -11,7 +11,17 @@
  */
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
-export function creeMatiere(svg) {
+/**
+ * @param {SVGElement} svg
+ * @param {{ancre?: number}} [options]
+ *        `ancre` : la matiere a un lit. Un ressort ramene sa masse au
+ *        centre de la cage, et sa derive est bornee a plus ou moins
+ *        `ancre` fois la largeur de la cage (0,2 : un cinquieme de
+ *        chaque cote). Elle vit toujours — elle cogne, vient voir, fuit —
+ *        mais elle revient. Sans l'option, elle derive dans toute la
+ *        cage, comme avant.
+ */
+export function creeMatiere(svg, { ancre = 0 } = {}) {
   const noyaux = [...svg.querySelectorAll('circle')];
   const blobs = noyaux.map((el, i) => {
     const a = (i / noyaux.length) * Math.PI * 2;
@@ -74,8 +84,11 @@ export function creeMatiere(svg) {
     for (const b of blobs) { mx += b.x; my += b.y; }
     mx /= blobs.length; my /= blobs.length;
     const cx = W / 2, cy = H / 2;
+    // Ancree, elle est rappelee plus fort vers son lit, et la ou elle est
+    // partie compte : loin du centre, le rappel grandit.
+    const rappel = ancre ? 0.35 + 1.6 * Math.min(1, Math.abs(mx - cx) / (ancre * W)) : 0.35;
     for (const b of blobs) {
-      b.vx += (mx - b.x) * 0.9 * d + (cx - b.x) * 0.35 * d;
+      b.vx += (mx - b.x) * 0.9 * d + (cx - b.x) * rappel * d;
       b.vy += (my - b.y) * 3.6 * d + (cy - b.y) * 1.2 * d;
       b.vx *= Math.exp(-d / 0.9); b.vy *= Math.exp(-d / 0.9);
       // Une vitesse de croisiere : sans elle, la matiere s'endort.
@@ -89,6 +102,18 @@ export function creeMatiere(svg) {
       if (b.y > H - b.r * 0.55) { b.y = H - b.r * 0.55; b.vy = -Math.abs(b.vy); }
     }
     relie();
+    if (ancre) {
+      // La derive bornee : la masse ne depasse pas son lit. Au bord, elle
+      // cogne, comme contre une paroi, et repart vers le centre.
+      let gx = 0;
+      for (const b of blobs) gx += b.x;
+      gx /= blobs.length;
+      const borne = ancre * W, exces = gx - cx;
+      if (Math.abs(exces) > borne) {
+        const corr = exces - Math.sign(exces) * borne;
+        for (const b of blobs) { b.x -= corr; b.vx = -Math.sign(exces) * Math.abs(b.vx) * 0.6; }
+      }
+    }
     for (const b of blobs) {
       b.el.setAttribute('cx', b.x.toFixed(1));
       b.el.setAttribute('cy', b.y.toFixed(1));

@@ -797,6 +797,39 @@ page est une phrase et une action.
 titre seul remonte d'un cran : titre a 75 px sur un ecran de 1 500 px
 (`--step-hero`), phrase a 14,4 px, bouton de 188 x 41.
 
+## 07 — Ecrire (10/10/2026, le mot lisible)
+
+**Le mot, apres la critique du 10/10/2026** (« Ecrire » illisible en clair :
+creme sur la pastille, 1,35 des que la matiere n'est pas sous le mot, et
+elle derivait dans toute la cage) :
+
+- **la matiere a un lit** : `creeMatiere` prend une option `ancre` (0,2 :
+  un ressort ramene sa masse au centre de la pastille, et sa derive est
+  bornee a un cinquieme de la cage de chaque cote ; au bord, elle cogne
+  et repart). Elle vit toujours — elle vient voir une main lente, fuit
+  une main brusque — mais elle revient. Sans l'option, rien ne change : la
+  signature du ruban garde sa matiere libre ;
+- **le mot est en encre, evide dans la matiere** : aucune couleur plate ne
+  tient 4,5 sur les deux bouts du degrade de la matiere (le jour, creme
+  sur l'orange clair 2,0 ; la nuit, encre claire sur le violet clair
+  2,3 ; `mix-blend-mode: difference` donne du bleu sur l'orange a 3,1).
+  Le mot passe donc devant, et la matiere le contourne : un masque du
+  dessin porte le meme mot, dilate puis arrondi par un flou seuille
+  (0,08 em, jamais moins de 5,5 px), et chaque lettre est de l'encre sur
+  le sol de la pastille ou que la matiere aille. Le creux et le mot
+  paraissent ensemble, en fondu, quand la pastille se referme ; cage
+  ouverte, la matiere est entiere ;
+- **le mot visible est un texte du SVG**, a cote de son creux : un texte
+  HTML se peignait un ou deux pixels plus bas que le texte du masque
+  (deux moteurs, deux arrondis), et la marge n'avait plus de jeu a 390.
+  Le `span` du mot reste, cache, comme nom du lien.
+
+Mesure (sonde A/B : capture avec le mot, puis sans, matiere gelee ; fond
+immediat = anneau de 1 a 4 px autour des lettres) : a six instants, dont
+apres une main brusque, le contraste minimal est de 12,0 le jour et 15,5
+la nuit a 1440, 12,0 et 14,6 a 390 ; a plat (mouvement reduit) 12,7 et
+15,5. Avant : 1,37 le jour a chaque instant, 3,2 a 3,8 la nuit.
+
 ## Regles actees
 
 - Aucun push, aucun deploiement sans demande explicite.

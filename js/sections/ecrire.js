@@ -6,7 +6,11 @@
  * la pastille du bouton se referme autour d'elle : le mot « Ecrire »
  * apparait, les faits et le pied aussi. Le bouton est son lit, et elle
  * y vit comme dans le titre : elle derive, cogne ses parois, vient voir
- * une main lente et fuit une main brusque (js/lib/matiere.js).
+ * une main lente et fuit une main brusque (js/lib/matiere.js) — mais
+ * ancree : son lit est le mot, un ressort l'y ramene et sa derive est
+ * bornee a un cinquieme de la cage. Le mot, en encre, est evide dans
+ * la matiere (le masque du dessin) : elle le contourne, il reste lisible
+ * ou qu'elle soit.
  *
  * Le defilement reste natif, suivi avec un leger retard. Sans script ou
  * en mouvement reduit : la pastille fermee, la matiere posee.
@@ -28,6 +32,13 @@ export default defineSection('ecrire', '[data-ecrire]', (root) => {
   const bouton = root.querySelector('[data-ecrire-bouton]');
   const goo = root.querySelector('[data-ecrire-goo]');
   const noyaux = goo ? [...goo.querySelectorAll('circle')] : [];
+  const lettres = goo?.querySelector('[data-ecrire-lettres]');
+  const creux = goo?.querySelector('[data-ecrire-creux]');
+  const margePleine = goo?.querySelector('[data-ecrire-marge-pleine]');
+  const margeRonde = goo?.querySelector('[data-ecrire-marge-ronde]');
+  const ANCRE = 0.2;    // la derive de la matiere, en largeur de cage, de chaque cote de son lit
+  const MARGE = 0.08;   // em : la marge entre les lettres et la matiere (jamais moins de 5,5 px)
+  const FLOU = 1.65;    // la moitie ronde de la marge est un flou seuille : elle vaut 1,65 fois son ecart-type
   let actif = false, raf = 0, avant = 0, ys = 0, haut = 0, plage = 1, H = 0;
   let matiere = null, cageW = 0, cageH = 0, gonfle = 0, fin = false;
   let rayons = [];   // les rayons poses par la simulation ; le dessin en fait ce qu'il veut
@@ -44,6 +55,19 @@ export default defineSection('ecrire', '[data-ecrire]', (root) => {
     const r = bouton.getBoundingClientRect();
     root.style.setProperty('--lb-h', `${(r.height / 2).toFixed(1)}px`);
     cageW = 0;   // la cage sera remesuree
+    // Le mot et son creux : le dessin est en pixels des que le script a la
+    // main, les deux textes prennent 20 % de la pastille (sans l'echelle
+    // du bouton), et la marge suit.
+    if (lettres && creux) {
+      const k0 = parseFloat(bouton.style.getPropertyValue('--k')) || 1;
+      const fs = (r.width / k0) * 0.2;
+      lettres.style.fontSize = creux.style.fontSize = `${fs.toFixed(1)}px`;
+      // La marge : une moitie en dilatation (les delies deviennent pleins),
+      // une moitie en flou seuille (les angles s'arrondissent).
+      const m = Math.max(5.5, fs * MARGE);
+      margePleine?.setAttribute('radius', (m / 2).toFixed(2));
+      margeRonde?.setAttribute('stdDeviation', (m / 2 / FLOU).toFixed(2));
+    }
   }
 
   /* ── La matiere ───────────────────────────────────────────────── */
@@ -130,7 +154,7 @@ export default defineSection('ecrire', '[data-ecrire]', (root) => {
     actif = true;
     root.dataset.scene = '';
     mesure();
-    matiere = creeMatiere(goo);
+    matiere = creeMatiere(goo, { ancre: ANCRE });
     ys = scrollY - haut;
     dessine(ys, 0.016);
     addEventListener('scroll', demande, { passive: true });
@@ -154,6 +178,12 @@ export default defineSection('ecrire', '[data-ecrire]', (root) => {
     bouton.removeAttribute('style'); bouton.removeAttribute('data-ferme');
     if (viewBox0) goo.setAttribute('viewBox', viewBox0);
     goo.removeAttribute('style');
+    creux?.removeAttribute('style'); lettres?.removeAttribute('style');
+    // A plat, le dessin est en unites de son viewBox (120 de large pour la
+    // pastille) : la marge y est reposee pour valoir au moins 5,5 px.
+    const lb = bouton.getBoundingClientRect().width || 120, m = Math.max(5.5, lb * 0.2 * MARGE) * 120 / lb;
+    margePleine?.setAttribute('radius', (m / 2).toFixed(2));
+    margeRonde?.setAttribute('stdDeviation', (m / 2 / FLOU).toFixed(2));
     noyaux.forEach((n, i) => ['cx', 'cy', 'r'].forEach((a, k) => n.setAttribute(a, noyaux0[i][k])));
   }
 
