@@ -17,14 +17,12 @@ import hero  from './sections/hero.js';
 import nav   from './sections/nav.js';
 import ruban from './sections/ruban.js';
 import fiches from './sections/fiches.js';
-import ronde from './sections/ronde.js';
-import preuve from './sections/preuve.js';
 import toi from './sections/toi.js';
 import ecrire from './sections/ecrire.js';
 
 /** Les sections, dans l'ordre d'apparition a l'ecran. */
 // nav avant hero : le hero lit l'etat du bouton de la barre pour tracer ses courbes.
-const SECTIONS = [theme, nav, decor, hero, ruban, fiches, ronde, preuve, toi, ecrire];
+const SECTIONS = [theme, nav, decor, hero, ruban, fiches, toi, ecrire];
 
 /**
  * Le chargement s'efface quand les polices sont pretes — c'est d'elles

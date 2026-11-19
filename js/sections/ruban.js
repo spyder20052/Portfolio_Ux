@@ -39,7 +39,7 @@ import { scrollTo } from '../lib/scroll.js';
 const RETARD = 0.075;      // s, constante de temps du suivi
 const PLONGEE = 0.9;       // hauteurs d'ecran pour traverser la capsule
 const COURSE = 3;
-const QUEUE = 1;       // hauteurs d'ecran de plus a la fin : le ruban continue de filer, ses textes s'effacent, pendant que la ronde se forme par-dessus          // hauteurs d'ecran de ruban, une fois dedans
+const QUEUE = 0;       // hauteurs d'ecran de plus a la fin (la ronde se formait par-dessus ; retiree)
 const ZOOM = 4.2;          // de combien la camera s'approche du hero pendant la traversee
 const GONFLE = 3.2;        // de combien les noyaux de la matiere grossissent pour remplir la cage
 const MIRE = 0.42;         // ou l'on regarde : un peu a gauche du centre, la ou le ruban est encore de face
