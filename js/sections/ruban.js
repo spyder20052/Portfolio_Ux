@@ -1,12 +1,10 @@
 /**
  * 03 — Le ruban.
  *
- * Deux temps, tous deux lies au defilement, et joues exactement a
- * l'envers quand on remonte :
+ * Une section a part entiere, liee au defilement et jouee exactement a
+ * l'envers quand on remonte (la plongee dans la pastille du titre a ete
+ * retiree le 19/11/2026 : la page va droit au but) :
  *
- *   la traversee   la matiere remplit la pastille du titre, grossit
- *                  jusqu'a couvrir l'ecran, et on passe au travers ;
- *                  le hero attend en place le temps d'etre avale
  *   le ruban       le travail est fixe sur un ruban courbe. Vu de
  *                  dessus :
  *
@@ -37,16 +35,12 @@ import { creeMatiere } from '../lib/matiere.js';
 import { scrollTo } from '../lib/scroll.js';
 
 const RETARD = 0.075;      // s, constante de temps du suivi
-const PLONGEE = 0.9;       // hauteurs d'ecran pour traverser la capsule
 const COURSE = 3;
 const QUEUE = 0;       // hauteurs d'ecran de plus a la fin (la ronde se formait par-dessus ; retiree)
-const ZOOM = 4.2;          // de combien la camera s'approche du hero pendant la traversee
-const GONFLE = 3.2;        // de combien les noyaux de la matiere grossissent pour remplir la cage
 const MIRE = 0.42;         // ou l'on regarde : un peu a gauche du centre, la ou le ruban est encore de face
 const REFLET = 0.38;       // hauteur du reflet d'une carte sur le sol, en hauteurs de carte (meme valeur dans la feuille de styles)
 
 const lerp = (a, b, t) => a + (b - a) * t;
-const lerpLog = (a, b, t) => a * Math.pow(b / a, t);   // un zoom a vitesse constante
 
 /**
  * Le ruban, pour un ecran donne. Tout est en pixels du plan de l'ecran
@@ -124,17 +118,6 @@ function echelleMax(g) {
   return k;
 }
 
-/** Les quatre coins de l'ecran sont-ils dans la capsule ? */
-function couvre(c, W, H) {
-  const r = c.h / 2;
-  const x0 = c.x - c.w / 2 + r, x1 = c.x + c.w / 2 - r;   // le segment droit
-  for (const [px, py] of [[0, 0], [W, 0], [0, H], [W, H]]) {
-    const qx = clamp(px, x0, x1);
-    if (Math.hypot(px - qx, py - c.y) > r) return false;
-  }
-  return true;
-}
-
 export default defineSection('ruban', '[data-ruban]', (root) => {
   const html = document.documentElement;
   const vue = root.querySelector('[data-ruban-vue]');
@@ -144,16 +127,8 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
   let murActif = 0;
   let vagueT = 0;     // quand la derniere vague est partie
   const piste = root.querySelector('[data-ruban-piste]');
-  const paroi = root.querySelector('[data-ruban-paroi]');
   const vague = root.querySelector('[data-ruban-vague]');
   const textes = [...root.querySelectorAll('[data-ruban-texte]')];
-  const hero = document.querySelector('[data-hero]');
-  const pill = document.querySelector('[data-pill]');
-  const scene = hero?.querySelector('[data-stage]');
-  const noyaux = pill ? [...pill.querySelectorAll('[data-goo] circle')] : [];
-  // Leurs rayons au repos : la traversee les gonfle, puis les rend.
-  const rayons0 = noyaux.map((n) => n.getAttribute('r'));
-  let gonflee = false;
   const compte = root.querySelector('[data-ruban-compte]');
   const projet = root.querySelector('[data-ruban-projet]');
   const detail = root.querySelector('[data-ruban-detail]');
@@ -276,27 +251,15 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     });
   }
   let g = null;
-  let depart = 0, voyage = 0, plage = 1, plongee = 1, origine = 0, queue = 0;
+  let depart = 0, voyage = 0, plage = 1, origine = 0;
   let ys = 0, raf = 0, avant = 0, focus = null;
   let sRendu = null;   // la position du ruban reellement dessinee
   const minuteurs = new Set();
   const plusTard = (fn, ms) => { const t = setTimeout(() => { minuteurs.delete(t); fn(); }, ms); minuteurs.add(t); return t; };
-  let pill0 = null, zoome = false;   // la pastille, hors zoom ; le hero est-il zoome
   const p = { x: 0, z: 0, t: 0, k: 0 };
   const pa = { x: 0, z: 0, t: 0, k: 0 }, pb = { x: 0, z: 0, t: 0, k: 0 };   // les deux bords d'une carte
 
   /* ── Mise en page ─────────────────────────────────────────────── */
-  // La pastille, mesuree sans le zoom et relativement a la scene du
-  // hero : pendant la traversee, la scene est collee en haut de l'ecran,
-  // c'est donc la que la pastille se trouve, ou qu'on soit dans la page.
-  function situePastille() {
-    const tr = scene.style.transform;
-    if (tr) scene.style.transform = '';
-    const r = pill.getBoundingClientRect(), sr = scene.getBoundingClientRect();
-    pill0 = { left: r.left - sr.left, top: r.top - sr.top, width: r.width, height: r.height };
-    if (tr) scene.style.transform = tr;
-  }
-
   function mesure() {
     const W = vue.clientWidth || innerWidth;
     const H = innerHeight;
@@ -335,25 +298,12 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
       c.c = u + c.w / 2;
       u += c.w + g.gap;
     }
-    plongee = H * PLONGEE;
-    html.style.setProperty('--plongee', `${plongee.toFixed(0)}px`);
     root.style.setProperty('--ruban-course', `${(H * COURSE).toFixed(0)}px`);
-    // La section commence en meme temps que le hero — elle remonte de
-    // toute sa hauteur, mesuree (sur un petit ecran le hero est plus haut
-    // qu'un ecran) — et dure cette hauteur, un ecran et la course. Sa vue
-    // est ainsi collee des le premier pixel, sans bascule a l'arrivee.
-    const heroH = hero.offsetHeight;
-    queue = H * QUEUE;
-    root.style.marginTop = `-${heroH}px`;
-    root.style.height = `${(heroH + H + H * COURSE + queue).toFixed(0)}px`;
-    // La pause de la fin : la section suivante (la ronde) remonte d'autant
-    // et se forme par-dessus le dernier travail, qui ne bouge plus.
-    html.style.setProperty('--ruban-queue', `${queue.toFixed(0)}px`);
-    // Tout le defilement, du haut du hero a la fin de la course, fait
-    // avancer le ruban : il bouge deja pendant qu'on y entre.
-    origine = hero.getBoundingClientRect().top + scrollY;
-    const finPage = root.getBoundingClientRect().top + scrollY + root.offsetHeight - queue - H;
-    plage = Math.max(1, finPage - origine);
+    // La vue est collee le temps de la course : le ruban avance de son
+    // premier travail (au point de mire en haut de la section) au dernier.
+    root.style.height = `${(H + H * COURSE).toFixed(0)}px`;
+    origine = root.getBoundingClientRect().top + scrollY;
+    plage = Math.max(1, root.offsetHeight - H);
 
     // L'abscisse du ruban qui se projette au point de mire : c'est la
     // qu'une carte est nommee, eclairee, et la que la regle amene.
@@ -362,19 +312,15 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
       sur(g, u, p);
       if (g.W / 2 + p.x * g.P / (g.P - p.z) >= g.W * MIRE) { uMire = u; break; }
     }
-    // A l'entree, le premier travail est au point de mire ; a la fin, le
-    // dernier. Chaque travail y passe donc. Avant, le ruban partait du
-    // bord gauche et finissait au bord droit : les trois premiers comme
-    // les deux derniers n'etaient jamais nommes. Pendant la traversee,
-    // le ruban avance deja — le premier travail arrive par la droite.
+    // Quand la vue se colle, le premier travail est au point de mire ; a
+    // la fin, le dernier. Chaque travail y passe donc. Pendant que la
+    // section monte a l'ecran, le ruban avance deja : le premier travail
+    // arrive par la droite.
     const dern = cartes[cartes.length - 1];
-    const entree = cartes[0].c - uMire, fin = dern.c - uMire;
-    voyage = Math.max(0, (fin - entree) * plage / Math.max(1, plage - plongee));
-    depart = entree - voyage * plongee / plage;
+    depart = cartes[0].c - uMire;
+    voyage = Math.max(0, dern.c - uMire - depart);
     // Ou la page doit etre pour que chaque carte soit au point de mire.
-    for (const c of cartes) c.y = origine + clamp(voyage ? plage * (c.c - uMire - depart) / voyage : plage, plongee, plage);
-
-    situePastille();
+    for (const c of cartes) c.y = origine + clamp(voyage ? plage * (c.c - uMire - depart) / voyage : 0, 0, plage);
 
     habille();
   }
@@ -478,97 +424,25 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
   function dessine(y, dt) {
     const W = g.W, H = g.H;
 
-    const d = clamp(y / plongee, 0, 1);
-    if (d <= 0) {
+    // Hors de l'ecran, rien a dessiner. Collee, la vue est « dedans » :
+    // la barre prend l'encre du lieu, les cartes se cliquent, les films
+    // jouent. En entrant et en sortant, elle n'est qu'au « bord ».
+    if (y <= -H || y >= plage + H) {
       vue.toggleAttribute('data-ferme', true);
       html.dataset.plongee = 'dehors';
-      if (zoome) { scene.style.removeProperty('transform'); scene.style.removeProperty('opacity'); zoome = false; }
-      if (gonflee) { noyaux.forEach((n, i) => n.setAttribute('r', rayons0[i])); gonflee = false; }
-      situePastille();   // elle a pu changer : l'ouverture la dessine, la main l'ouvre
       anime();           // dehors, aucune presentation ne tourne
       return;
     }
-
-    /* La traversee ------------------------------------------------
-     * Une seule matiere, un seul mouvement, des le premier pixel :
-     *   elle gonfle   ses propres noyaux grossissent jusqu'a remplir la
-     *                 cage — c'est son bord a elle, celui du filtre de
-     *                 fusion, pas un voile pose dessus — pendant que la
-     *                 camera avance deja vers la pastille ;
-     *   elle s'ouvre  un jour s'ouvre en son centre, a la forme de la
-     *                 cage, et decouvre le monde ; autour, la matiere
-     *                 vit toujours ; la paroi se voit de l'interieur ;
-     *   elle avale    la capsule prend de l'avance et couvre l'ecran,
-     *                 pendant que le hero s'efface derriere.
-     * Avant : un voile plat se repandait sous le noyau net avec un bord
-     * flou, puis se perforait — deux textures, une tache, et 160 px de
-     * defilement ou rien ne bougeait.                                  */
-    // Chaque plongee part de la pastille telle qu'elle est a cet instant :
-    // les polices, l'ouverture et la main ont pu la deplacer depuis.
-    if (!zoome) situePastille();
-    const gonfle = smooth(0, 0.24, d);
-    const z = lerpLog(1, ZOOM, smooth(0, 0.78, d));
-    const jour = smooth(0.2, 0.56, d);
-    const c = smooth(0.56, 1, d);
-    const pr = pill0;
-    const pcx = pr.left + pr.width / 2, pcy = pr.top + pr.height / 2;
-    const Hf = H * 1.3, Wf = W + H * 1.3;
-    const pw = pr.width * z, ph = pr.height * z;
-    // Le jour a la forme de la cage et grandit jusqu'a elle ; puis la
-    // capsule, elle, grandit jusqu'a l'ecran.
-    const jw = Math.max(2, pw * jour), jh = Math.max(1, ph * jour);
-    const cap = {
-      x: lerp(pcx, W / 2, c),
-      y: lerp(pcy, H / 2, c),
-      w: lerpLog(jw, Math.max(jw, Wf), c),
-      h: lerpLog(jh, Math.max(jh, Hf), c),
-    };
-    const dedans = c >= 1 || couvre(cap, W, H);
-    html.dataset.plongee = dedans ? 'dedans' : 'bord';
-
-    // La matiere gonfle dans le repere de son dessin : ses noyaux
-    // grossissent, le filtre les fond, la cage les coupe.
-    for (let i = 0; i < noyaux.length; i++) noyaux[i].setAttribute('r', (rayons0[i] * (1 + gonfle * GONFLE)).toFixed(1));
-    gonflee = true;
-    // Tant qu'elle n'est pas ouverte, il n'y a rien a voir du monde.
-    vue.toggleAttribute('data-ferme', jour <= 0);
-
-    // Le hero, vu de plus pres. L'origine est le centre de la pastille :
-    // c'est vers elle qu'on avance.
-    if (!zoome) { scene.style.transformOrigin = `${pcx.toFixed(1)}px ${pcy.toFixed(1)}px`; zoome = true; }
-    scene.style.transform = `scale(${z.toFixed(4)})`;
-    scene.style.opacity = (1 - smooth(0.6, 0.9, d)).toFixed(3);
-
-    // Le jour, puis la capsule, decoupent ce qu'on voit du monde : tant
-    // qu'elle n'a pas couvert l'ecran, on ne voit le ruban qu'au travers.
-    if (dedans) {
-      vue.style.clipPath = 'none';
-    } else {
-      const t2 = cap.y - cap.h / 2, l2 = cap.x - cap.w / 2;
-      vue.style.clipPath = `inset(${t2.toFixed(1)}px ${(W - l2 - cap.w).toFixed(1)}px ${(H - t2 - cap.h).toFixed(1)}px ${l2.toFixed(1)}px round ${(cap.h / 2).toFixed(1)}px)`;
-    }
-    paroi.style.width = `${cap.w.toFixed(1)}px`;
-    paroi.style.height = `${cap.h.toFixed(1)}px`;
-    paroi.style.transform = `translate(${(cap.x - cap.w / 2).toFixed(1)}px, ${(cap.y - cap.h / 2).toFixed(1)}px)`;
-    // La paroi apparait quand le jour atteint les bords de la cage, et
-    // s'efface une fois l'ecran couvert.
-    paroi.style.opacity = (smooth(0.4, 0.58, d) * (1 - smooth(0.8, 0.97, d))).toFixed(3);
-    // Le monde est plus loin que la paroi : il grandit moins vite.
-    monde.style.transform = c < 1 ? `scale(${lerp(0.72, 1, smooth(0.2, 1, d)).toFixed(4)})` : '';
-    const lu = smooth(0.7, 0.97, d);
-    // A la fin, pendant que la ronde arrive par-dessus, les textes
-    // s'effacent les premiers : il ne reste que les cartes qui filent.
-    const sortie = queue ? clamp((y - plage) / (queue * 0.4), 0, 1) : 0;
-    const op = Math.min(lu, 1 - sortie);
-    for (const el of textes) el.style.opacity = op < 1 ? op.toFixed(3) : '';
+    vue.toggleAttribute('data-ferme', false);
+    html.dataset.plongee = y >= -1 && y <= plage + 1 ? 'dedans' : 'bord';
 
     /* Le ruban ----------------------------------------------------- */
     // Rien ne sert de replacer seize cartes si ni le defilement ni la
     // main n'ont bouge : la scene est alors immobile, et la boucle ne
     // fait plus que respirer la matiere du menu.
-    // Au-dela de la course, le ruban continue de filer vers la gauche :
-    // ses derniers travaux sortent pendant que la ronde se forme.
-    const s = depart + voyage * clamp(y / plage, 0, 1 + queue / plage);
+    // Avant et apres la course, le ruban file deja, puis encore : il
+    // arrive en mouvement et repart en mouvement.
+    const s = depart + voyage * clamp(y / plage, -H / plage, 1 + H / plage);
     if (sRendu !== null && Math.abs(s - sRendu) < 0.02) { anime(); remueMatiere(dt); return; }
     sRendu = s;
 
@@ -720,8 +594,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
   // La fiche d'un travail : un clic sur n'importe quelle carte a l'ecran,
   // ou sur « La fiche » a cote du nom (celle du travail vise). C'est la
   // section des fiches qui l'ouvre ; on lui dit laquelle, et d'ou — pour
-  // y rendre le focus en fermant. Pas avant d'etre dedans : pendant la
-  // traversee, c'est le hero qui a la main.
+  // y rendre le focus en fermant. Seulement quand la vue est collee.
   const ouvreFiche = (c, depuis) => {
     if (!actif || !c?.fiche || html.dataset.plongee !== 'dedans') return;
     dispatchEvent(new CustomEvent('fiche:ouvrir', { detail: { id: c.fiche, depuis }, cancelable: true }));
@@ -737,7 +610,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
   addEventListener('ruban:aller', auPointe);
 
   function demarre() {
-    if (actif || env.reduced || !pill || !scene) return;
+    if (actif || env.reduced) return;
     actif = true;
     root.dataset.scene = '';
     html.dataset.ruban = '';
@@ -803,14 +676,10 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     delete root.dataset.scene;
     delete html.dataset.ruban;
     delete html.dataset.plongee;
-    html.style.removeProperty('--plongee');
-    html.style.removeProperty('--ruban-queue');
     root.style.removeProperty('--ruban-course');
-    root.style.removeProperty('margin-top'); root.style.removeProperty('height');
-    for (const el of [vue, monde, fond, paroi, ...textes]) el.removeAttribute('style');
+    root.style.removeProperty('height');
+    for (const el of [vue, monde, fond, ...textes]) el.removeAttribute('style');
     if (vague) { vague.removeAttribute('style'); vague.removeAttribute('data-passe'); }
-    scene.style.removeProperty('transform'); scene.style.removeProperty('opacity'); scene.style.removeProperty('transform-origin'); zoome = false;
-    if (gonflee) { noyaux.forEach((n, i) => n.setAttribute('r', rayons0[i])); gonflee = false; }
     vue.removeAttribute('data-ferme');
     for (const c of cartes) {
       c.el.style.removeProperty('transform');

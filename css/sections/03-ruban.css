@@ -156,56 +156,32 @@
 }
 
 /* ══ La scene ══════════════════════════════════════════════════════
- * La section commence en meme temps que le hero (elle remonte de toute
- * sa hauteur) et dure la traversee, une hauteur d'ecran et la course du
- * ruban. Sa vue est collee en haut des le premier pixel : pendant la
- * traversee elle passe par-dessus le hero, decoupee a la forme de la
- * capsule. Avant, elle etait fixee puis devenait collee a l'arrivee de
- * la section : une bascule de position, donc une couche a refaire, a
- * l'instant meme ou l'on arrive.                                     */
+ * Une section comme les autres : elle dure un ecran et la course du
+ * ruban, et sa vue reste collee pendant la course. Ce qui se clique
+ * (les cartes, le lien du site, la regle) prend la main une fois la vue
+ * collee.                                                            */
 .ruban[data-scene] {
-  margin-top: calc(-100svh - var(--plongee, 90svh));
-  height: calc(100svh + var(--plongee, 90svh) + var(--ruban-course, 300svh));
-  /* La section couvre le hero : elle ne doit pas lui prendre la main.
-     Sans cela, le survol de la pastille du titre ne passait plus. Ce qui
-     se clique dans le ruban (le lien du site, la regle) reprend la sienne. */
+  height: calc(100svh + var(--ruban-course, 300svh));
   pointer-events: none;
-  /* Le sol n'appartient qu'a la vue : pendant la traversee, ce qui
-     entoure la capsule doit rester la page. */
-  background: none;
+  background: var(--ruban-sol);
 }
 .ruban[data-scene] .ruban__vue {
   position: sticky;
   top: 0;
-  z-index: 30;             /* au-dessus du hero, sous la barre */
+  z-index: 1;
   display: block;
   height: 100svh;
   padding: 0;
   overflow: hidden;
   background: var(--ruban-sol);
-  pointer-events: none;    /* rien ici ne se clique ; le hero garde la main */
+  pointer-events: none;    /* seuls les cartes, le lien et la regle se cliquent */
   contain: layout paint;
 }
-/* Fermee tant que la matiere du titre n'est pas ouverte : c'est elle
-   qu'on regarde gonfler, et il n'y a rien a voir du monde. */
+/* Fermee hors de l'ecran : rien a peindre. */
 .ruban[data-scene] .ruban__vue[data-ferme] { visibility: hidden; }
 /* Pas seulement cachee : les cartes portent leur propre visibilite, et
    un jour de deux pixels laissait passer un point de carte. */
 .ruban[data-scene] .ruban__vue[data-ferme] .ruban__monde { opacity: 0; }
-
-/* Agrandi pendant la traversee, le hero ne doit pas elargir la page. */
-html[data-ruban] .hero { overflow: clip; }
-
-/* Le hero attend pendant la traversee : il reste en place une course
-   de plus, le temps que la capsule l'avale. */
-html[data-ruban] .hero::after {
-  content: "";
-  display: block;
-  height: var(--plongee, 90svh);
-}
-html[data-ruban] .hero__stage { position: sticky; top: 0; }
-/* Une fois dedans, il n'y a plus rien a peindre dessous. */
-html[data-plongee="dedans"] .hero__stage { visibility: hidden; }
 
 .ruban[data-scene] .ruban__monde {
   position: absolute;
@@ -689,8 +665,7 @@ html[data-plongee="dedans"] .ruban[data-scene] .carte { pointer-events: auto; cu
  * Elle ne disparait plus : elle prend l'encre du lieu. Le mur est
  * clair le jour, profond la nuit, et la barre suit — c'est la meme
  * barre que partout ailleurs, sans plaque, simplement accordee.    */
-html[data-plongee="dedans"] .nav,
-html[data-plongee="bord"] .nav {
+html[data-plongee="dedans"] .nav {
   --nav-ink: var(--ruban-encre);
   --bg: var(--ruban-sol);
 }
@@ -699,24 +674,6 @@ html[data-plongee="dedans"] .nav__dot { color: var(--forme-1); }
 /* La marque de la section : la forme dans sa cage, vivante, comme dans
    le titre. Elle ne porte plus le menu. */
 .ruban__menu { display: contents; }
-
-/* La traversee. La matiere qui gonfle et s'ouvre est celle du titre,
-   dans le hero, sous la vue ; ici, seulement la paroi de la capsule,
-   vue de l'interieur : un lisere chaud quand le jour atteint les bords. */
-.ruban__paroi { display: none; }
-.ruban[data-scene] .ruban__paroi {
-  display: block;
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 3;
-  border-radius: var(--r-full);
-  transform-origin: 0 0;
-  will-change: transform, opacity;
-  box-shadow:
-    inset 0 0 0 1.5px color-mix(in srgb, var(--forme-1) 70%, transparent),
-    inset 0 0 3.5rem color-mix(in srgb, var(--forme-2) 55%, transparent);
-}
 
 @media (orientation: portrait) {
   /* L'en-tete tient sur une ligne : le nom de la section et les annees ;
