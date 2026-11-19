@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Le studio · Spynel Kouton (démo)</title>
+  <meta name="description" content="Démo : le studio de Spynel Kouton, designer et développeur à Cotonou, en maquette d'argile.">
+  <meta name="robots" content="noindex">
+  <link rel="preload" as="image" href="/img/quartier.webp" fetchpriority="high">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"></noscript>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body class="verrou">
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <div class="entree" id="entree">
+    <img class="affiche" src="/img/quartier.webp" alt="" width="1152" height="864" fetchpriority="high">
+    <div class="entree-texte">
+      <h1>Spynel Kouton</h1>
+      <p>Designer et développeur à Cotonou. Entre dans mon studio.</p>
+      <div class="choix">
+        <button type="button" data-son="1">Entrer avec le son</button>
+        <button type="button" data-son="0" class="discret">Sans le son</button>
+      </div>
+    </div>
+  </div>
+
+  <main id="recit">
+    <section class="arret" id="rue" aria-labelledby="t-rue">
+      <div class="carte">
+        <p class="surtitre">La rue</p>
+        <h2 id="t-rue">Le studio, en coupe</h2>
+        <p>Une maison, un étage par métier. Défile pour entrer.</p>
+      </div>
+    </section>
+    <section class="passage" aria-hidden="true"></section>
+    <section class="arret" id="rdc" aria-labelledby="t-rdc">
+      <div class="carte">
+        <p class="surtitre">Rez-de-chaussée</p>
+        <h2 id="t-rdc">L’imprimerie</h2>
+        <p>Affiches, campagnes et visuels de marque.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="etages" aria-label="Étages">
+    <a href="#rue">Rue</a>
+    <a href="#rdc">Rez-de-chaussée</a>
+  </nav>
+  <button type="button" class="son" id="son" aria-pressed="false" hidden>Son coupé</button>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

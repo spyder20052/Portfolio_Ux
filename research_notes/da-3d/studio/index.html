@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le studio en coupe</title>
+<meta name="claude:search" content="Dossier de conception d'un portfolio en 3D illustrée parcouru au défilement : une maison-atelier ouverte en coupe, étage par étage, avec un personnage 2D animé en sprites et un sound design. On y lit le plan des étages, les transitions, la caméra libre, le système du personnage, la liste des sons et des prompts de génération à copier.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;800&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#151413);--ink:light-dark(#1b1b1f,#efeae3);--mute:light-dark(#5b564f,#b2aba2);--line:light-dark(#e6e0d6,#2d2a26);--soft:light-dark(#f4efe6,#1e1c1a);--kraft:#c8a571;--blue:#2d5da8;--red:#d9472b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Gabarito,system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px);font-weight:800;margin-bottom:14px}
+h2{font-size:clamp(26px,3.4vw,38px);font-weight:800;margin-bottom:12px}
+h3{font-size:20px;font-weight:600;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit;text-underline-offset:3px}
+img{max-width:100%;display:block}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.lead{font-size:18px;color:var(--mute)}
+.small{font-size:13px;color:var(--mute)}
+nav.scroll{display:flex;gap:18px;overflow-x:auto;white-space:nowrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-weight:600;font-size:15px}
+nav.scroll a{flex:none;text-decoration:none;padding:8px 0}
+nav.scroll a:hover,nav.scroll a:focus-visible{text-decoration:underline}
+.hero{background:var(--kraft);color:#1b1b1f}
+.hero .lead{color:#3a2f22}
+.hero .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.mosaic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mosaic img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px}
+.mosaic img:first-child{grid-column:span 2;grid-row:span 2;height:100%;aspect-ratio:auto}
+.rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
+.rule{background:rgba(255,255,255,.55);border-radius:14px;padding:14px 16px}
+.rule b{display:block;font-family:Gabarito,sans-serif;font-size:18px;margin-bottom:4px}
+.rule span{font-size:15px}
+.cut{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,4vw,48px);align-items:start}
+.house{border:3px solid var(--ink);border-radius:6px;overflow:hidden}
+.floor{display:grid;grid-template-columns:5.5em minmax(0,1fr);border-top:2px solid var(--ink);background:var(--soft)}
+.floor:first-child{border-top:0}
+.floor .lv{background:var(--ink);color:var(--bg);font:600 14px Gabarito,sans-serif;padding:12px 10px;display:flex;align-items:center}
+.floor .ct{padding:12px 14px}
+.floor .ct b{font-family:Gabarito,sans-serif;font-size:18px}
+.floor .ct div{font-size:14px;color:var(--mute)}
+.floor.roof{background:light-dark(#fbe3c8,#3a2a1c)}
+.floor.street{background:light-dark(#e9e2d6,#25221f)}
+.floor.hidden{background:repeating-linear-gradient(45deg,var(--soft) 0 10px,var(--bg) 10px 20px)}
+.arrow{font-size:14px;color:var(--mute);margin-top:8px}
+.fl{border-top:1px solid var(--line)}
+.fl .in{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.tag{display:inline-block;font-size:14px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--ink);color:var(--bg);margin-bottom:10px}
+dl{margin:0;display:grid;gap:10px}
+dt{font-family:Gabarito,sans-serif;font-weight:600;font-size:16px}
+dd{margin:0;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px}
+.refs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-content:start}
+.refs img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px}
+.trans{margin-top:14px;border-left:4px solid var(--red);padding:8px 0 8px 14px;font-size:15px}
+.trans b{color:var(--red)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.box{background:var(--soft);border-radius:14px;padding:18px}
+.box h3{font-size:19px}
+.box p,.box li{font-size:15px}
+.box ul{padding-left:18px;margin:0}
+.style{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.style .im{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.style .im img{aspect-ratio:1/1;object-fit:cover;width:100%}
+.style .tx{padding:14px 16px}
+.style.rec{outline:3px solid var(--red)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:Gabarito,sans-serif;font-weight:600}
+td code{font-size:13px}
+.stems{display:grid;gap:6px;margin-top:14px}
+.stem{display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.stem .bar{display:flex;gap:3px}
+.stem .bar i{flex:1;height:22px;border-radius:4px;background:var(--line)}
+.stem .bar i.on{background:var(--blue)}
+.stemh{display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px;font-size:12px;color:var(--mute)}
+.stemh div{display:flex;gap:3px}.stemh span{flex:1;text-align:center}
+.prompt{margin-top:20px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.prompt header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;background:var(--soft)}
+.prompt header h3{margin:0;font-size:18px}
+.prompt pre{margin:0;padding:16px;white-space:pre-wrap;font:14px/1.55 ui-monospace,Menlo,monospace;overflow-x:auto}
+.prompt .att{padding:0 16px 14px;font-size:14px;color:var(--mute)}
+.prompt .att code{overflow-wrap:anywhere}
+button{font:600 15px "Hanken Grotesk",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+ol.steps{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+ol.steps li{display:grid;grid-template-columns:8em minmax(0,1fr);gap:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+ol.steps b{font-family:Gabarito,sans-serif;font-weight:600}
+.ask{background:var(--blue);color:#fff}
+.ask .box{background:rgba(255,255,255,.12)}
+.fam{margin-top:26px}
+.fam h3{font-size:22px}
+.mg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}
+.mg a{position:relative;display:block;text-decoration:none}
+.mg img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px}
+.mg span{position:absolute;left:6px;top:6px;background:var(--ink);color:var(--bg);font:600 13px Gabarito,sans-serif;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;padding:0 6px}
+.why{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,40px);align-items:start}
+.why img{width:100%;border-radius:10px;max-height:520px;object-fit:cover;object-position:top}
+.why ol{padding-left:20px;margin:0}.why li{margin-bottom:8px}
+.fam.rec h3::after{content:"  · recommandée";color:var(--red);font-size:16px}
+@media(max-width:900px){.mg{grid-template-columns:repeat(3,minmax(0,1fr))}.why{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.hero .top,.cut,.fl .in,.grid3,.grid2{grid-template-columns:minmax(0,1fr)}.rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.rules{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;font-weight:600}.stack td:empty{display:none}ol.steps li{grid-template-columns:minmax(0,1fr);gap:2px}.stem,.stemh{grid-template-columns:5em minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="in top">
+    <div>
+      <h1>Le studio en coupe</h1>
+      <p class="lead">Ta maison-atelier de Cotonou, ouverte comme une maquette. On la monte étage par étage au simple défilement. Chaque étage est une expérience, le passage d'un étage à l'autre est un spectacle, et ton personnage en papier vit dedans.</p>
+      <p style="color:#3a2f22">Direction B, retenue le 19 décembre. Ce dossier détaille ce qu'on construira : rien n'est codé avant ta validation des étages et du personnage.</p>
+    </div>
+    <div class="mosaic">
+      <img src="pin-cw5.jpg" alt="Maison en coupe à plusieurs étages avec toit-terrasse">
+      <img src="pin-cw11.jpg" alt="Petit immeuble étroit sur une rue, la nuit">
+      <img src="pin-st4.jpg" alt="Pièce aux écrans en vue isométrique, la nuit">
+      <img src="pin-cp0.jpg" alt="Portrait en papier découpé en couches">
+      <img src="pin-st5.jpg" alt="Atelier d'artiste en vue isométrique">
+      <img src="pin-cut3.jpg" alt="Restaurant illustré en coupe">
+    </div>
+  </div>
+  <div class="in rules">
+    <div class="rule"><b>Un seul geste obligatoire</b><span>Le défilement fait tout le trajet. Rien à apprendre.</span></div>
+    <div class="rule"><b>Le regard libre</b><span>On tourne autour de la maison, on s'approche, on prend du recul, à tout moment.</span></div>
+    <div class="rule"><b>Un personnage vivant</b><span>Il travaille, se déplace, et répond à ce que fait le visiteur.</span></div>
+    <div class="rule"><b>Le son raconte</b><span>Une musique lo-fi qui vient d'une radio de l'atelier, et des bruits jusqu'aux plus petits.</span></div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#maison">La maison, à refaire</a>
+  <a href="#coupe">La coupe</a>
+  <a href="#etages">Étage par étage</a>
+  <a href="#camera">La caméra</a>
+  <a href="#perso">Le personnage</a>
+  <a href="#son">Le son</a>
+  <a href="#technique">Technique</a>
+  <a href="#ordre">L'ordre de travail</a>
+  <a href="#prompts">Prompts</a>
+  <a href="#reponse">Ta réponse</a>
+</nav>
+
+<section class="band" id="maison">
+  <div class="in">
+    <h2>La maison, à refaire</h2>
+    <div class="why">
+      <img src="maisons/maison-v1.webp" alt="Première image générée de la maison, refusée">
+      <div>
+        <p class="lead">Ton verdict : « vilain ». Pourquoi, en comparant aux meilleures coupes de Pinterest :</p>
+        <ol>
+          <li><b>Vue de face, à plat.</b> Les étages ressemblent aux rayons d'une étagère. Les belles coupes sont vues de trois quarts et d'en haut : deux murs et un sol, donc du volume.</li>
+          <li><b>Tout est saturé.</b> Orange du couchant partout, câbles arc-en-ciel, rayures sur la façade : l'œil ne se repose nulle part.</li>
+          <li><b>Pas de point focal.</b> Les objets ont tous la même taille et la même importance, répartis partout à égalité.</li>
+          <li><b>Le rendu « IA douillet ».</b> Plastique verni, les mêmes vagues en guise d'œuvres sur chaque mur.</li>
+          <li><b>Sans lien avec ton personnage.</b> Lui est en feutre mat, la maison en plastique peint.</li>
+        </ol>
+        <p>Trois familles sortent du lot. Désigne une famille, ou directement les numéros que tu préfères : j'écris le nouveau prompt avec ces images à joindre.</p>
+      </div>
+    </div>
+    <div class="fam rec"><h3>Argile douce</h3><p>Une maquette en pâte à modeler mate, des volumes arrondis, peu de couleurs, une lumière douce de studio. C'est la même matière que ton personnage en feutre : il aurait l'air chez lui. C'est aussi la plus légère à faire tourner sur téléphone.</p><div class="mg"><a href="https://www.pinterest.com/pin/793689134378188995/" target="_blank" rel="noopener"><img src="maisons/m-c2.jpg" alt="Référence 1 : argile douce" loading="lazy"><span>1</span></a><a href="https://www.pinterest.com/pin/677721443945792105/" target="_blank" rel="noopener"><img src="maisons/m-c4.jpg" alt="Référence 2 : argile douce" loading="lazy"><span>2</span></a><a href="https://www.pinterest.com/pin/509329039124012331/" target="_blank" rel="noopener"><img src="maisons/m-c5.jpg" alt="Référence 3 : argile douce" loading="lazy"><span>3</span></a><a href="https://www.pinterest.com/pin/417286721746205278/" target="_blank" rel="noopener"><img src="maisons/m-c8.jpg" alt="Référence 4 : argile douce" loading="lazy"><span>4</span></a><a href="https://www.pinterest.com/pin/1025905990103862681/" target="_blank" rel="noopener"><img src="maisons/m-a8.jpg" alt="Référence 5 : argile douce" loading="lazy"><span>5</span></a></div></div><div class="fam"><h3>Maquette de nuit</h3><p>Une maquette en 3D vue de trois quarts, la nuit, avec des fenêtres et des pièces qui s'allument. La plus spectaculaire, et elle sert l'ambiance lo-fi. Plus coûteuse : lumières et reflets à calculer.</p><div class="mg"><a><img src="maisons/m-a6.jpg" alt="Référence 6 : maquette de nuit" loading="lazy"><span>6</span></a><a href="https://www.pinterest.com/pin/772508142352842668/" target="_blank" rel="noopener"><img src="maisons/m-e11.jpg" alt="Référence 7 : maquette de nuit" loading="lazy"><span>7</span></a><a href="https://www.pinterest.com/pin/545357836148872528/" target="_blank" rel="noopener"><img src="maisons/m-f0.jpg" alt="Référence 8 : maquette de nuit" loading="lazy"><span>8</span></a><a href="https://www.pinterest.com/pin/480759328976838647/" target="_blank" rel="noopener"><img src="maisons/m-a7.jpg" alt="Référence 9 : maquette de nuit" loading="lazy"><span>9</span></a><a href="https://www.pinterest.com/pin/1096556209288203432/" target="_blank" rel="noopener"><img src="maisons/m-e8.jpg" alt="Référence 10 : maquette de nuit" loading="lazy"><span>10</span></a><a href="https://www.pinterest.com/pin/969188782723510922/" target="_blank" rel="noopener"><img src="maisons/m-g6.jpg" alt="Référence 11 : maquette de nuit" loading="lazy"><span>11</span></a></div></div><div class="fam"><h3>Coupe dessinée</h3><p>Une illustration plate ou à l'encre, comme une planche de livre ou une affiche, où chaque pièce raconte une scène. La plus riche à lire, la moins « 3D » : la caméra tournerait moins.</p><div class="mg"><a href="https://www.pinterest.com/pin/702913454387612533/" target="_blank" rel="noopener"><img src="maisons/m-a2.jpg" alt="Référence 12 : coupe dessinée" loading="lazy"><span>12</span></a><a href="https://www.pinterest.com/pin/313281717847472922/" target="_blank" rel="noopener"><img src="maisons/m-d5.jpg" alt="Référence 13 : coupe dessinée" loading="lazy"><span>13</span></a><a href="https://www.pinterest.com/pin/459296862024376641/" target="_blank" rel="noopener"><img src="maisons/m-d8.jpg" alt="Référence 14 : coupe dessinée" loading="lazy"><span>14</span></a><a href="https://www.pinterest.com/pin/812125745356805719/" target="_blank" rel="noopener"><img src="maisons/m-d10.jpg" alt="Référence 15 : coupe dessinée" loading="lazy"><span>15</span></a><a href="https://www.pinterest.com/pin/1109222583261175152/" target="_blank" rel="noopener"><img src="maisons/m-g2.jpg" alt="Référence 16 : coupe dessinée" loading="lazy"><span>16</span></a><a href="https://www.pinterest.com/pin/193303008982643211/" target="_blank" rel="noopener"><img src="maisons/m-g7.jpg" alt="Référence 17 : coupe dessinée" loading="lazy"><span>17</span></a></div></div>
+  </div>
+</section>
+
+<section class="band" id="coupe">
+  <div class="in cut">
+    <div>
+      <h2>Une maison étroite, cinq niveaux, un secret</h2>
+      <p>On part de la rue, au coucher du soleil, et on monte jusqu'au toit. Monter, c'est progresser : chaque étage montre un métier, et le toit sert de conclusion avec la vue sur la ville et le contact.</p>
+      <p>Les projets sont rangés par métier, d'après les fiches existantes du site. Une trappe au rez-de-chaussée mène au labo, à la cave. Elle n'est pas sur le chemin : on la trouve en fouillant.</p>
+      <p class="small">La répartition des projets est une proposition : déplace-les comme tu veux.</p>
+    </div>
+    <div>
+      <div class="house" id="house"></div>
+      <div class="arrow">Le défilement fait monter la caméra, de la rue jusqu'au toit.</div>
+    </div>
+  </div>
+</section>
+
+<div id="floors"></div>
+
+<section class="band" id="camera" style="background:var(--soft)">
+  <div class="in">
+    <h2>La caméra : un rail, et la liberté autour</h2>
+    <p class="lead">Le défilement déplace la caméra le long d'un rail qui monte dans la maison. À chaque étage, elle marque une pause : la courte scène de l'étage se joue au rythme du défilement, puis on repart. Le visiteur garde toujours la main sur son point de vue.</p>
+    <div class="grid3">
+      <div class="box"><h3>Tourner</h3><p>Glisser à la souris ou au doigt fait tourner la caméra autour de la maison (jusqu'à 40° de chaque côté) et l'incline un peu. L'angle choisi est conservé : en continuant à défiler, on monte avec son propre point de vue. Le bouton « Recentrer » remet l'angle d'origine.</p></div>
+      <div class="box"><h3>S'approcher, reculer</h3><p>Pincer, ou molette avec Ctrl, fait passer du plan serré sur l'étage au plan large sur toute la maison. Le bouton « Vue d'ensemble » montre la coupe entière : on touche un étage pour s'y rendre directement.</p></div>
+      <div class="box"><h3>Au clavier</h3><p>Flèches pour tourner, + et − pour s'approcher, Page suivante et Page précédente pour changer d'étage, les chiffres 0 à 5 pour aller à un étage. Tout le parcours se fait sans souris.</p></div>
+    </div>
+    <p class="small" style="margin-top:14px">En mouvement réduit, les trajets deviennent des fondus entre plans fixes, sans rotation automatique. Une option d'ambiance (jour, coucher de soleil, nuit) est possible plus tard : elle double le travail d'éclairage, donc on la garde en bonus.</p>
+  </div>
+</section>
+
+<section class="band" id="perso">
+  <div class="in">
+    <h2>Le personnage : beau, attachant, jamais immobile</h2>
+    <p class="lead">C'est toi, en papier : la seule chose plate d'un monde en volume. Trois styles possibles, à départager sur de vraies images générées. Je recommande le papier découpé en couches : c'est la même matière que la maquette, il a du relief, et il est déjà en pièces, donc animable.</p>
+    <div class="grid3" id="styles"></div>
+
+    <h3 style="margin-top:36px">Comment on obtient des dizaines d'animations sans le dessiner mille fois</h3>
+    <div class="grid3" style="margin-top:12px">
+      <div class="box"><h3>Un pantin en pièces</h3><p>La feuille de référence validée est découpée en pièces : tête, buste, bras, avant-bras, mains, cuisses, jambes, pieds. Elles sont montées sur un squelette dans Blender, et chaque animation est rendue en planche de sprites, toujours fidèle au modèle.</p></div>
+      <div class="box"><h3>Des calques qui se combinent</h3><p>Le corps, le visage et l'objet tenu sont trois planches séparées. Huit expressions, une trentaine de gestes et une vingtaine d'objets se combinent en centaines de situations sans multiplier les fichiers.</p></div>
+      <div class="box"><h3>Le retournement</h3><p>Quand il change de direction, la feuille pivote sur elle-même et montre son dos de papier. C'est le geste de Paper Mario : il évite de dessiner huit angles et rappelle à chaque fois qu'il est en papier.</p></div>
+    </div>
+
+    <h3 style="margin-top:36px">Ses comportements</h3>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Famille</th><th>Animations</th><th>Ce qui les déclenche</th></tr></thead>
+      <tbody id="behav"></tbody>
+    </table></div>
+    <p class="small" style="margin-top:10px">Environ 35 animations de 8 à 16 images, jouées à 12 images par seconde, et chargées étage par étage.</p>
+  </div>
+</section>
+
+<section class="band" id="son" style="background:var(--soft)">
+  <div class="in">
+    <h2>Le son : une radio dans l'atelier, et la maison qui respire</h2>
+    <p class="lead">La musique ne tombe pas du ciel. Elle sort d'une vieille radio posée au 1er étage : on l'entend étouffée depuis la rue, nette quand on passe devant, lointaine depuis le toit. Les bruits viennent de l'endroit où ils se produisent, à gauche ou à droite selon l'angle de la caméra.</p>
+    <div class="grid2">
+      <div>
+        <h3>Un seul morceau, qui s'enrichit en montant</h3>
+        <p>Un morceau afro mélo lo-fi à tempo fixe, découpé en pistes. Chaque étage ajoute un instrument. Les entrées et sorties se font toujours sur une fin de mesure : ni coupure, ni accord cassé.</p>
+        <div class="stemh"><span></span><div id="stemh"></div></div>
+        <div class="stems" id="stems"></div>
+      </div>
+      <div>
+        <h3>Les règles du mixage</h3>
+        <ul style="padding-left:18px;margin:0">
+          <li>Seulement des sons réels, générés sur ElevenLabs. Aucun son fabriqué en code.</li>
+          <li>Des bruits rares et bas : la musique reste un fond, et un bruit ne recouvre jamais un autre.</li>
+          <li>Les sons d'interface sont presque inaudibles : un frottement de papier, jamais un bip.</li>
+          <li>À l'entrée, deux boutons : « Entrer avec le son » et « Entrer sans le son ». Ensuite, deux réglages séparés, pour la musique et pour les bruits.</li>
+          <li>Si une piste existe séparée, on la prend. Sinon, on sépare le morceau avec Demucs, un outil libre qui tourne sur ton Mac.</li>
+        </ul>
+      </div>
+    </div>
+    <h3 style="margin-top:32px">La liste des sons, jusqu'aux plus petits</h3>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Lieu</th><th>Son</th><th>Prompt ElevenLabs</th><th>Durée</th></tr></thead>
+      <tbody id="sfx"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band" id="technique">
+  <div class="in">
+    <h2>Technique : rapide sur un téléphone moyen</h2>
+    <div class="grid3">
+      <div class="box"><h3>Le rendu</h3><p>three.js sans React, en WebGPU avec repli WebGL2 (195 à 228 Ko gzip mesurés). La maison est un seul modèle découpé par étage, avec la lumière peinte dans la texture. Le personnage est un plan plat dont la texture change d'image.</p></div>
+      <div class="box"><h3>Le défilement</h3><p>La position de défilement est lissée à chaque image, puis appliquée à la caméra : aucun élément de la page ne bouge directement avec le défilement. C'est ce qui évite le tremblement. On mesure à processeur ralenti avant de te montrer quoi que ce soit.</p></div>
+      <div class="box"><h3>Le chargement</h3><p>Le premier écran est une image peinte de la façade avec ton nom, en HTML : c'est ce que mesure le LCP. Ensuite viennent la rue et le rez-de-chaussée, puis chaque étage pendant qu'on visite le précédent. Le son arrive après l'entrée.</p></div>
+      <div class="box"><h3>Le texte et le référencement</h3><p>Chaque étage a son vrai texte en HTML, synchronisé avec la 3D : lisible par un lecteur d'écran et indexé par Google. Chaque projet garde sa propre adresse, et un mode rapide présente tout le portfolio en page simple.</p></div>
+      <div class="box"><h3>La qualité selon l'appareil</h3><p>Trois paliers, choisis selon la puce graphique puis baissés dès que ça saccade. Le palier bas retire les ombres dynamiques, le flou de profondeur et une partie des petits objets.</p></div>
+      <div class="box"><h3>Le poids</h3><p>Moins de 1,5 Mo jusqu'au rez-de-chaussée inclus. La visite complète, son compris, dépassera ce chiffre : la limite s'applique au premier chargement, le reste arrive en marchant. C'est le point à valider avec toi.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="ordre" style="background:var(--soft)">
+  <div class="in">
+    <h2>L'ordre de travail, une section à la fois</h2>
+    <ol class="steps" id="order"></ol>
+  </div>
+</section>
+
+<section class="band" id="prompts">
+  <div class="in">
+    <h2>À générer maintenant</h2>
+    <p class="lead">Trois feuilles du personnage (une par style), l'image clé de la maison, et un premier essai de musique. Chaque prompt est complet, à coller tel quel, avec les fichiers à joindre. Les prompts des étages, des objets et de toutes les planches d'animation suivront quand le personnage et la maison seront validés.</p>
+    <div id="plist"></div>
+  </div>
+</section>
+
+<section class="band ask" id="reponse">
+  <div class="in">
+    <h2>Ce qu'il me faut pour avancer</h2>
+    <div class="grid3">
+      <div class="box"><h3>Les étages</h3><p>L'ordre des étages, les métiers, et quels projets vont où. Tu peux en ajouter, en retirer ou en déplacer.</p></div>
+      <div class="box"><h3>Le personnage</h3><p>Génère les trois feuilles et choisis-en une. C'est lui qui porte tout le site : on le verrouille avant tout le reste.</p></div>
+      <div class="box"><h3>La maison et la musique</h3><p>Génère l'image clé de la maison et l'essai de musique sur ElevenLabs : on jugera l'ambiance sur de vrais résultats.</p></div>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P='https://www.pinterest.com/pin/';
+
+const house=[
+ ['Toit','La terrasse','À propos et contact','roof'],
+ ['3e','La salle obscure','Films : Curious, Kôya, Vintage, Mr Crispy',''],
+ ['2e','La salle des écrans','Sites et interfaces : Arbitra, Astro, Scan 360, NextGen, Vintage, Haute Bande',''],
+ ['1er','L\'atelier des marques','Identités : Snaki, Crispy, Future Studio, Zitawi, Feller, ArbitraChain, Ilôt Foncier',''],
+ ['RDC','L\'imprimerie','Affiches et campagnes : In Haircare, Campagnes BDE, Clash of Code, Diversity, Vintage Social',''],
+ ['Rue','L\'arrivée','Ton nom, l\'entrée avec ou sans le son','street'],
+ ['Cave','Le labo, caché','Expériences : Experimental Lab, Design Lab','hidden']
+];
+document.getElementById('house').innerHTML=house.map(([l,n,d,c])=>`<div class="floor ${c}"><div class="lv">${esc(l)}</div><div class="ct"><b>${esc(n)}</b><div>${esc(d)}</div></div></div>`).join('');
+
+const floors=[
+ {id:'rue',lv:'Rue',name:'L\'arrivée',
+  see:'Une rue de Cotonou au coucher du soleil. Ta maison est étroite et coincée entre deux voisins, avec une enseigne peinte à la main, un rideau de fer à moitié levé et des fils électriques qui traversent la rue.',
+  perso:'Il descend d\'un zém en passager, paie le conducteur, se retourne et salue le visiteur.',
+  user:'Ton nom et une phrase s\'affichent, puis deux boutons : « Entrer avec le son » et « Entrer sans le son ». Dès le premier défilement, on peut tourner autour de la maison.',
+  proj:[],
+  trans:'Le mur de façade se décolle comme une bande de papier, en partant du coin supérieur, et révèle la maison en coupe. La caméra glisse vers le rez-de-chaussée.',
+  sound:'Rue lointaine, zém qui repart, rideau de fer qui se lève, papier qui se décolle.',
+  refs:['pin-cw11.jpg','pin-sg0.jpg']},
+ {id:'rdc',lv:'RDC',name:'L\'imprimerie',
+  see:'Une presse de sérigraphie, des affiches qui sèchent sur des fils tendus d\'un mur à l\'autre, des pots d\'encre et une table de massicot.',
+  perso:'Il abaisse le levier de la presse, et une nouvelle affiche sort à chaque projet. Il l\'accroche au fil avec une pince à linge.',
+  user:'Le défilement fait passer les affiches une à une. On peut détacher une affiche du fil pour la voir en grand. Cliquer sur la presse imprime la suivante.',
+  proj:['In Haircare','Campagnes BDE','Clash of Code','Diversity','Vintage Social'],
+  trans:'Il monte dans le monte-charge et tourne la manivelle. La caméra monte avec lui et traverse la dalle en coupe, avec ses tuyaux, ses gaines et des tubes d\'encre qui grimpent dans le mur.',
+  sound:'Presse en rythme, calée sur le tempo de la musique ; papier qui claque ; pince à linge ; chaîne du monte-charge.',
+  refs:['pin-cut9.jpg','pin-cut3.jpg']},
+ {id:'atelier',lv:'1er',name:'L\'atelier des marques',
+  see:'Une grande table à dessin, des pinceaux dans des bocaux, un mur de tampons, des étagères d\'emballages et d\'enseignes peintes. La vieille radio est posée ici : c\'est elle qui joue la musique.',
+  perso:'Il peint une enseigne au pinceau. Quand on choisit un projet, il prend l\'objet sur l\'étagère, le pose sur la table, et la planche d\'identité se déplie.',
+  user:'Chaque identité est un objet réel : boîte, enseigne, tasse, sac. Cliquer dessus ouvre le projet. On peut aussi prendre un tampon et tamponner un logo sur la feuille, juste pour le plaisir.',
+  proj:['Snaki','Crispy','Future Studio','Zitawi','Feller','ArbitraChain','Ilôt Foncier'],
+  trans:'Une goutte de peinture tombe du pinceau, glisse dans un câble et devient lumière : on suit cette lumière qui monte jusqu\'aux écrans.',
+  sound:'Pinceau sur bois, eau du bocal, tampon qui frappe, la radio en clair, l\'étagère qui grince.',
+  refs:['pin-st5.jpg','pin-cw9.jpg']},
+ {id:'ecrans',lv:'2e',name:'La salle des écrans',
+  see:'Un mur d\'écrans anciens et récents mélangés, des câbles partout, une chaise à roulettes. Chaque écran joue la vraie capture d\'un site ou d\'une application.',
+  perso:'Il roule d\'un écran à l\'autre sur sa chaise, tape au clavier, et se retourne vers le visiteur quand un site s\'ouvre.',
+  user:'Cliquer sur un écran fait plonger la caméra dedans : l\'écran remplit la page et devient la fiche du projet. Les reflets des écrans suivent le pointeur.',
+  proj:['Arbitra','Astro','Scan 360','NextGen','Vintage','Haute Bande'],
+  trans:'Coupure de courant : tous les écrans s\'éteignent d\'un coup, seul l\'escalier reste éclairé, et la caméra le monte dans le noir.',
+  sound:'Clavier, souris, ventilateur, souffle des vieux écrans, roulettes, puis le claquement de la coupure.',
+  refs:['pin-st4.jpg','pin-st3.jpg']},
+ {id:'salle',lv:'3e',name:'La salle obscure',
+  see:'Un cinéma de poche : six fauteuils rouges, un projecteur à bobines, un petit écran et une étagère de bobines étiquetées.',
+  perso:'Il s\'installe dans un fauteuil avec du pop-corn. Quand on choisit un film, il se lève, charge la bobine dans le projecteur, puis rit pendant la projection.',
+  user:'On choisit une bobine sur l\'étagère. Le film de présentation passe sur l\'écran, sans commandes, avec le son si on est entré avec.',
+  proj:['Curious','Kôya','Vintage','Mr Crispy'],
+  trans:'Il grimpe à l\'échelle jusqu\'à la trappe du plafond. Elle s\'ouvre, la lumière du soir entre, et la caméra passe sur le toit.',
+  sound:'Bobine qu\'on enclenche, ronron du projecteur, pop-corn, fauteuil qui grince, trappe qui s\'ouvre sur le vent.',
+  refs:['pin-st1.jpg','pin-st7.jpg']},
+ {id:'toit',lv:'Toit',name:'La terrasse',
+  see:'Citerne noire, antenne, plantes dans des bidons, une chaise en plastique, et un fil à linge où sont pincées des feuilles. Derrière, les toits de Cotonou et les palmiers au soleil couchant.',
+  perso:'Assis sur le rebord, il raconte qui tu es. Pour le contact, il plie le message en avion de papier et le lance au-dessus de la ville.',
+  user:'Les feuilles pincées au fil racontent ton parcours ; on peut décrocher celle du CV. Le formulaire de contact est un vrai formulaire : à l\'envoi, l\'avion part dans le coucher du soleil.',
+  proj:[],
+  trans:'Pour finir, la caméra recule jusqu\'à voir toute la maison. La nuit tombe, et les fenêtres des étages visités s\'allument une à une. Deux choix : remonter le temps, ou écrire.',
+  sound:'Vent, oiseaux du soir, la ville au loin, l\'avion de papier qui part, et la musique qui se résout sur son dernier accord.',
+  refs:['pin-cw5.jpg','pin-pup7.jpg']}
+];
+document.getElementById('floors').innerHTML='<section class="band" id="etages" style="padding-bottom:0"><div class="in"><h2>Étage par étage</h2><p class="lead">Pour chaque étage : ce qu\'on voit, ce que fait ton personnage, ce que peut faire le visiteur, et comment on passe à l\'étage suivant.</p></div></section>'+floors.map(f=>`<section class="band fl" id="f-${f.id}"><div class="in"><div><span class="tag">${esc(f.lv)}</span><h2>${esc(f.name)}</h2><dl><div><dt>Ce qu'on voit</dt><dd>${esc(f.see)}</dd></div><div><dt>Le personnage</dt><dd>${esc(f.perso)}</dd></div><div><dt>Le visiteur</dt><dd>${esc(f.user)}</dd></div>${f.proj.length?`<div><dt>Les projets</dt><dd><div class="chips">${f.proj.map(p=>`<span class="chip">${esc(p)}</span>`).join('')}</div></dd></div>`:''}<div><dt>Le son</dt><dd>${esc(f.sound)}</dd></div></dl><div class="trans"><b>Transition.</b> ${esc(f.trans)}</div></div><div class="refs">${f.refs.map(r=>`<img src="${r}" alt="Référence d'ambiance" loading="lazy">`).join('')}</div></div></section>`).join('');
+
+const styles=[
+ ['S1 · Pantin gouache','Peint à la gouache sur papier épais, liseré blanc, attaches parisiennes visibles. Le plus artisanal, et le plus proche de tes figurines de Génie en coupe.',['pin-pup1.jpg','pin-pup6.jpg'],false],
+ ['S2 · Papier découpé en couches','Des papiers colorés superposés, avec leur épaisseur et une ombre fine entre les couches. Le plus beau en relief, de la même matière que la maquette. Recommandé.',['pin-cp0.jpg','pin-cp7.jpg'],true],
+ ['S3 · Cartoon à contour','Trait noir affiné, aplats et une seule ombre, liseré blanc d\'autocollant. Le plus expressif, et le plus proche du dessin animé.',['pin-sp0.jpg','pin-sp1.jpg'],false]
+];
+document.getElementById('styles').innerHTML=styles.map(([t,d,im,r])=>`<article class="style${r?' rec':''}"><div class="im">${im.map(i=>`<img src="${i}" alt="Référence de style pour ${esc(t)}" loading="lazy">`).join('')}</div><div class="tx"><h3>${esc(t)}</h3><p style="font-size:15px;margin:0">${esc(d)}</p></div></article>`).join('');
+
+const behav=[
+ ['Au repos','Respire, cligne des yeux, suit le pointeur du regard, s\'étire ; au bout de 20 s, s\'assoit puis s\'endort','Aucune action du visiteur. Il se réveille en sursaut au premier défilement.'],
+ ['Déplacements','Marche, monte l\'escalier, grimpe à l\'échelle, tourne la manivelle, roule sur sa chaise, se retourne','Le défilement d\'un point du rail à un autre.'],
+ ['Métiers','Abaisse le levier de la presse, accroche une affiche, peint, tamponne, tape au clavier, charge une bobine, mange du pop-corn, plie un avion, le lance','La scène de chaque étage, au rythme du défilement.'],
+ ['Réponses au visiteur','Regarde et sourit quand on le survole ; quatre réactions au hasard quand on clique sur lui ; s\'accroche quand on défile très vite ; montre du doigt et lève le pouce à l\'ouverture d\'un projet ; danse quand un message est envoyé','Survol, clic, vitesse de défilement, ouverture d\'un projet, envoi du contact.'],
+ ['Expressions','Content, surpris, concentré, éclat de rire, clin d\'œil, endormi, fier, gêné','Superposées à n\'importe quel geste.'],
+ ['Objets tenus','Levier, affiche, pinceau, tampon, tasse, souris, bobine, pop-corn, avion de papier, et environ dix autres','Un calque séparé, posé sur la main.']
+];
+document.getElementById('behav').innerHTML=behav.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+
+const lv=['Rue','RDC','1er','2e','3e','Toit'];
+const stems=[['Batterie douce',[0,1,1,1,1,1]],['Basse',[0,1,1,1,1,1]],['Kalimba',[0,0,1,1,1,1]],['Piano Rhodes',[0,0,0,1,1,1]],['Nappe',[1,0,0,0,1,1]],['Guitare highlife',[0,0,0,0,0,1]]];
+document.getElementById('stemh').innerHTML=lv.map(l=>`<span>${l}</span>`).join('');
+document.getElementById('stems').innerHTML=stems.map(([n,a])=>`<div class="stem"><span>${esc(n)}</span><div class="bar" role="img" aria-label="${esc(n)} : ${a.map((v,i)=>v?lv[i]:'').filter(Boolean).join(', ')}">${a.map(v=>`<i class="${v?'on':''}"></i>`).join('')}</div></div>`).join('');
+
+const sfx=[
+ ['Rue','Ambiance de rue au loin','Distant evening street ambience in a West African city, far-away motorbikes, faint voices, birds settling, no music','30 s, boucle'],
+ ['Rue','Zém qui repart','Small 125cc motorbike pulling away slowly on an asphalt street and fading into the distance','4 s'],
+ ['Rue','Rideau de fer','Metal roll-up shop shutter lifted halfway by hand, rattling, then stopping','3 s'],
+ ['Rue','Façade qui se décolle','Large sheet of thick paper slowly peeled off a surface, crisp tearing-free peel, close','2 s'],
+ ['RDC','Presse de sérigraphie','Manual screen printing press lever pulled down and released, wooden and metal clunk','1,5 s'],
+ ['RDC','Affiche qui claque','Large poster paper flapping once in the air then settling','1 s'],
+ ['RDC','Pince à linge','Wooden clothes peg clipping onto paper on a line, small and close','0,5 s'],
+ ['RDC','Monte-charge','Hand-cranked freight lift with chain and gears, steady cranking rising up','6 s, boucle'],
+ ['1er','Pinceau','Soft paintbrush strokes on a wooden sign board, slow, close','3 s'],
+ ['1er','Bocal d\'eau','Paintbrush swirled and tapped in a glass jar of water','2 s'],
+ ['1er','Tampon','Rubber stamp pressed firmly on paper on a wooden table, single thud','0,5 s'],
+ ['1er','Étagère','Wooden shelf creaking softly as a small box is taken','1 s'],
+ ['2e','Clavier','Mechanical keyboard typing in short relaxed bursts, close','5 s, boucle'],
+ ['2e','Souffle d\'écran','Old CRT monitor high-pitched soft hum and static, low level','10 s, boucle'],
+ ['2e','Chaise à roulettes','Office chair rolling across a tiled floor for one second','1,5 s'],
+ ['2e','Coupure de courant','Power cut in a small room: electrical clunk, fans winding down, screens switching off','2 s'],
+ ['3e','Bobine','Film reel loaded into an old projector, metal clicks and a snap','2 s'],
+ ['3e','Projecteur','Vintage 16mm film projector running, steady mechanical purr','10 s, boucle'],
+ ['3e','Pop-corn','Hand rummaging in a paper bag of popcorn, a few crunches','2 s'],
+ ['3e','Trappe','Wooden roof hatch pushed open, hinge creak, then evening wind rushing in','3 s'],
+ ['Toit','Vent du soir','Gentle warm evening wind on a rooftop, light flapping of laundry, birds far away','30 s, boucle'],
+ ['Toit','Avion de papier','Paper airplane thrown and gliding away with a soft whoosh','2 s'],
+ ['Partout','Pas sur bois','Light footsteps of sneakers on old wooden floor, a few steps','2 s'],
+ ['Partout','Papier du personnage','Thin cardboard figure rustling and bending softly, very close and quiet','1 s'],
+ ['Interface','Fiche qui s\'ouvre','Folded paper sheet unfolded quickly on a table, crisp','1 s'],
+ ['Interface','Survol','Fingertip brushing lightly across paper, barely audible','0,3 s']
+];
+document.getElementById('sfx').innerHTML=sfx.map(r=>`<tr>${r.map((c,i)=>`<td>${i==2?`<code>${esc(c)}</code>`:esc(c)}</td>`).join('')}</tr>`).join('');
+
+const order=[
+ ['0. Verrouiller','Le personnage (style et feuille de référence), l\'image clé de la maison, l\'essai de musique. Puis la DA figée dans DESIGN.md.'],
+ ['1. La rue','Le premier écran, l\'entrée avec ou sans le son, la façade qui se décolle, la caméra libre, le personnage au repos. Mesuré sur téléphone avant de te le montrer.'],
+ ['2. L\'imprimerie','Le premier étage complet, avec sa scène, ses affiches, la transition du monte-charge et ses sons.'],
+ ['3. L\'atelier','La radio et la musique en spatial, les objets-identités, le tampon.'],
+ ['4. Les écrans','La plongée dans l\'écran jusqu\'à la fiche, puis la coupure de courant.'],
+ ['5. La salle obscure','Les bobines, les films, la trappe.'],
+ ['6. Le toit','À propos, le contact en avion de papier, la fin à la tombée de la nuit.'],
+ ['7. Le labo','La cave cachée, en bonus.'],
+ ['8. Finitions','Mode rapide, référencement, Lighthouse mobile et ordinateur, clavier, mouvement réduit, puis la mise en ligne.']
+];
+document.getElementById('order').innerHTML=order.map(([t,d])=>`<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('');
+
+const R='/Users/kspynel/TEK3/Project/Portfolio/research_notes/da-3d/';
+const base=`Character reference sheet for a premium 2D character who will live inside a 3D cartoon world on a website. Based on the attached photo: a young Black man, about 20 years old, a designer; short black hair, thin black rectangular glasses, crisp white shirt with sleeves rolled to the elbow, dark straight trousers, white sneakers. Personality: warm, curious, playful, a little mischievous, instantly likeable. Cartoon proportions: head about one third of the body height, large expressive eyes behind the glasses, a clear readable silhouette. Show four full-body views standing on one shared baseline, same scale, evenly spaced: front, three-quarter, side profile facing right, back. Below them, one row of eight head close-ups with these expressions: happy, surprised, focused, laughing, wink, sleepy, proud, embarrassed. Plain flat light grey background (#EDEDED), even flat lighting, no cast shadow on the background, no text, no labels, no logo, no watermark. 16:9, very high resolution.`;
+const prompts=[
+ ['1. Personnage, style S1 · Pantin gouache',base+`\n\nSTYLE: a hand-made paper puppet painted in gouache on thick watercolor paper, flat colors with a light dry-brush texture, a clean white paper border about 3 mm wide around the whole silhouette like a sticker cut-out, small brass split-pin fasteners visible at the shoulders, elbows, hips and knees, like an articulated paper doll.`,['/Users/kspynel/TEK3/Project/Portfolio/public/profil.png (ta photo)',R+'pin-pup1.jpg',R+'pin-pup6.jpg']],
+ ['2. Personnage, style S2 · Papier découpé en couches (recommandé)',base+`\n\nSTYLE: layered cut-paper illustration. The character is built from several layers of matte coloured craft paper with visible paper thickness, very soft small shadows between the layers, fine paper grain, clean precise cut edges, a gentle relief like a paper diorama. Every body part is a separate paper piece (head, hair, glasses, torso, upper arms, forearms, hands, thighs, shins, shoes) so the character can later be animated as a cut-out puppet. Warm natural palette with the white shirt as the brightest area.`,['/Users/kspynel/TEK3/Project/Portfolio/public/profil.png (ta photo)',R+'pin-cp0.jpg',R+'pin-cp7.jpg']],
+ ['3. Personnage, style S3 · Cartoon à contour',base+`\n\nSTYLE: clean modern 2D cartoon animation style, confident tapered dark outlines, flat cel shading with a single shadow tone, warm saturated but controlled palette, a thick white sticker outline around the whole silhouette.`,['/Users/kspynel/TEK3/Project/Portfolio/public/profil.png (ta photo)',R+'pin-sp0.jpg',R+'pin-sp1.jpg']],
+ ['4. Image clé · La maison en coupe',`Cutaway cross-section of a narrow four-storey house-studio in Cotonou, Benin, squeezed between two neighbouring buildings on a street at golden hour, rendered as a premium stylized hand-painted 3D diorama, cartoon and not realistic, three-quarter front view from slightly above. The front wall is removed so every floor is visible like a dollhouse; the cut edges of walls and floor slabs show a clean section with pipes and cables inside. Ground floor: a small print shop with a hand-operated screen-printing press and colourful posters drying on lines across the room, a metal roll-up shutter half open on the street. First floor: a sign-painting and branding atelier with a large drawing table, brushes in jars, a wall of rubber stamps, shelves of packaging and painted wooden signs, and an old radio. Second floor: a screen room with a wall of mixed old CRT and modern monitors glowing, tangled cables and a rolling office chair. Third floor: a tiny cinema with six red seats, a reel film projector casting a beam onto a small screen. Rooftop terrace: black plastic water tank, TV antenna, potted plants in reused cans, a plastic chair, a laundry line with sheets of paper held by clothes pegs, and a sunset sky over low Cotonou rooftops and palm trees. A hand-cranked freight lift runs up one side through all floors, and a wooden ladder leads to a roof hatch. Ochre and laterite walls, corrugated tin roof edges, terrazzo and wooden floors, warm lamp light on each floor. Chunky rounded shapes, bevelled edges, hand-painted textures, subtle tilt-shift depth of field. No people, no text, no logos, no watermark. Vertical 4:5, very high resolution.`,[R+'pin-cw5.jpg',R+'pin-cw11.jpg',R+'pin-cut9.jpg',R+'pin-st5.jpg']],
+ ['5. Essai de musique · ElevenLabs Music',`Instrumental afro-melodic lo-fi loop for a cozy design studio in Cotonou at golden hour. 80 BPM, steady and relaxed. Soft dusty drums with a gentle shaker and a light Afrobeats-influenced rimshot groove, a round warm bass, mellow Rhodes electric piano chords, a short kalimba melody that repeats, sparse clean highlife-style guitar licks, a very subtle warm pad and light vinyl crackle. No vocals, no risers, no drops, no big build: the arrangement stays even from start to end so it can loop seamlessly. 16 bars, ending exactly on the bar line so the end connects back to the start.`,['rien à joindre']]
+];
+document.getElementById('plist').innerHTML=prompts.map(([t,p,a],i)=>`<article class="prompt"><header><h3>${esc(t)}</h3><button type="button" data-i="${i}">Copier</button></header><pre id="p${i}">${esc(p)}</pre><div class="att">À joindre : ${a.map(x=>`<code>${esc(x)}</code>`).join(', ')}</div></article>`).join('');
+document.getElementById('plist').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const t=document.getElementById('p'+b.dataset.i).textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copié'}catch(_){b.textContent='Sélectionne le texte'}setTimeout(()=>b.textContent='Copier',1800)});
+}
+</script>
+</body>
+</html>

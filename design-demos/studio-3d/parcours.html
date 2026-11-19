@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Spynel Kouton · designer graphique et développeur, Cotonou</title>
+  <meta name="description" content="La maison-atelier de Spynel Kouton, designer graphique et développeur à Cotonou : affiches, identités, sites et films, un étage par métier.">
+  <meta name="robots" content="noindex">
+  <link rel="preload" as="image" href="/img/quartier-detoure.webp" fetchpriority="high">
+  <link rel="preload" as="font" type="font/woff2" href="/polices/mourier.woff2" crossorigin>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <style>
+    @font-face { font-family: "Mourier"; src: url("/polices/mourier.woff2") format("woff2"); font-display: block; }
+    @font-face { font-family: "Lack"; src: url("/polices/lack.woff2") format("woff2"); font-display: swap; }
+
+    :root { --fond: #efece3; --encre: #2a2420; --doux: #6f6458; --brique: #90563a; --cobalt: #496185; --fil: #8a6a4c; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { background: var(--fond); color: var(--encre); font: 400 1rem/1.45 "Lack", system-ui, sans-serif; overflow-x: clip; }
+    a { color: inherit; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 3px; border-radius: 4px; }
+    .lu { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    /* La longueur du défilement : c'est elle qui fait voyager la caméra. */
+    .course { height: calc(100svh + var(--trajets, 5) * var(--seg, 150svh)); }
+
+    .barre { position: fixed; z-index: 8; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
+      padding: clamp(.9rem, 2.4svh, 1.6rem) clamp(1.1rem, 3vw, 2.6rem); }
+    .marque { font-size: 1.15rem; text-decoration: none; letter-spacing: -.01em; }
+    .marque b { color: var(--brique); font-weight: 400; }
+    .barre nav { display: flex; align-items: center; gap: clamp(1rem, 2.4vw, 2.2rem); font-size: .95rem; }
+    .barre nav a { text-decoration: none; }
+    .barre nav a:hover { color: var(--brique); }
+    .son { font: inherit; font-size: .95rem; border: 0; background: none; color: var(--doux); cursor: pointer; padding: .2rem 0; }
+    .son[aria-pressed="true"] { color: var(--brique); }
+
+    /* La scène : la maison en coupe, que la caméra parcourt. */
+    .scene { position: fixed; inset: 0; overflow: hidden; }
+    .monde { position: absolute; left: 0; top: 0; width: 1152px; height: 864px; transform-origin: 0 0; will-change: transform, opacity; }
+    .monde img { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .monde .ombre { position: absolute; left: 12%; right: 10%; bottom: 6%; height: 16%; background: radial-gradient(closest-side, rgba(90,62,40,.16), transparent); filter: blur(6px); }
+    .nom { position: absolute; inset: 0; margin: 0; font: 400 100px/.82 "Mourier", monospace; letter-spacing: .02em; color: var(--brique); pointer-events: none; }
+    .nom span { position: absolute; white-space: nowrap; }
+
+    /* Le voile : la lumière se pose sur l'étage où l'on est, le reste de la maison s'efface dans le papier. */
+    .voile { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+    /* L'imprimerie détaillée, qui sort du rez-de-chaussée quand on y plonge. */
+    .piece { position: absolute; left: 50%; top: 60%; translate: -50% -50%; width: min(50vw, 64svh); opacity: 0; will-change: transform, opacity; }
+    .piece img { position: relative; display: block; width: 100%; height: auto; }
+    .mot { position: absolute; left: 50%; top: 3%; translate: -50% 0; margin: 0; white-space: nowrap; font: 400 min(13vw, 17svh)/.8 "Mourier", monospace;
+      letter-spacing: .02em; color: var(--brique); pointer-events: none; }
+
+    /* Chaque arrêt : seulement ce qui est à voir à cet étage. */
+    .arret { position: fixed; z-index: 5; inset: 0; pointer-events: none; opacity: 0; visibility: hidden; }
+    .arret.la { visibility: visible; }
+    .arret.la .vivant { pointer-events: auto; }
+
+    .bande { position: absolute; left: 0; right: 0; top: clamp(4.2rem, 10svh, 6rem); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+    .bande::-webkit-scrollbar { display: none; }
+    .bande ol { position: relative; display: flex; align-items: flex-start; gap: clamp(.9rem, 1.6vw, 1.6rem); margin: 0; list-style: none;
+      padding: 0 clamp(1.1rem, 4vw, 3.4rem) 1.6rem; width: max-content; min-width: 100%; justify-content: center; }
+    .bande li { scroll-snap-align: center; }
+    .etiquette { margin-top: 2px; padding: .35rem .55rem .3rem; font-size: .75rem; line-height: 1.2; color: var(--doux); background: #e6dfd2; border-radius: 3px; text-align: center; }
+    .etiquette b { display: block; color: var(--encre); font-weight: 400; font-size: .82rem; }
+    .oeuvre { display: block; padding: 0; border: 0; background: none; cursor: zoom-in; color: inherit; font: inherit; text-align: left; }
+    .oeuvre img { display: block; width: auto; height: var(--h, clamp(140px, min(22svh, 11.2vw), 210px)); }
+    .arret li { opacity: 0; translate: 0 -28px; transition: opacity .5s ease var(--retard, 0s), translate .7s cubic-bezier(.2,.9,.25,1.15) var(--retard, 0s); }
+    .arret.la li { opacity: 1; translate: 0 0; }
+
+    /* Rez-de-chaussée : les affiches sèchent sur un fil. */
+    .fil ol::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 1.5px; background: var(--fil); opacity: .75; }
+    .fil .oeuvre { transform-origin: 50% 0; transform: rotate(var(--r, 0deg)); animation: balance var(--d, 6s) ease-in-out infinite alternate; }
+    .fil .oeuvre img { box-shadow: 0 10px 18px -10px rgba(60,40,25,.45), 0 1px 2px rgba(60,40,25,.2); }
+    @keyframes balance { from { transform: rotate(calc(var(--r, 0deg) - 1.2deg)); } to { transform: rotate(calc(var(--r, 0deg) + 1.2deg)); } }
+    /* Atelier des marques : les identités épinglées. */
+    .epingle .oeuvre { position: relative; transform: rotate(var(--r, 0deg)); background: #fff; padding: 6px; box-shadow: 0 12px 20px -14px rgba(60,40,25,.5); }
+    .epingle .oeuvre::before { content: ""; position: absolute; left: 50%; top: -5px; translate: -50% 0; width: 11px; height: 11px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #c9876a, var(--brique)); box-shadow: 0 2px 3px rgba(60,40,25,.35); }
+    .epingle .oeuvre img { --h: clamp(120px, min(19svh, 9.6vw), 180px); }
+    /* Salle des écrans : les sites dans leur écran. */
+    .ecrans .oeuvre { background: #1f1b18; padding: 14px 6px 6px; border-radius: 8px; position: relative; box-shadow: 0 14px 22px -16px rgba(30,20,10,.6); }
+    .ecrans .oeuvre::before { content: ""; position: absolute; left: 8px; top: 5px; width: 18px; height: 4px; border-radius: 2px;
+      background: radial-gradient(circle, #6f6458 1.6px, transparent 2px) 0 0 / 6px 4px repeat-x; }
+    .ecrans .oeuvre img { --h: clamp(110px, min(18svh, 9vw), 170px); border-radius: 3px; }
+    /* Salle obscure : les films, avec leur générique. */
+    .films .oeuvre { position: relative; background: #141110; padding: 8px 8px 26px; border-radius: 2px; box-shadow: 0 14px 24px -16px rgba(20,10,5,.7); }
+    .films .oeuvre img { --h: clamp(110px, min(18svh, 9vw), 170px); }
+    .films .oeuvre span { position: absolute; left: 10px; bottom: 5px; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: #e9e2d4; }
+    .films .oeuvre span::before { content: "▶ "; color: #c9876a; }
+
+    /* La rue : une ligne, et l'invitation à descendre. */
+    .metier { position: absolute; left: clamp(1.1rem, 3vw, 2.6rem); bottom: clamp(1.2rem, 4.5svh, 2.6rem); margin: 0; font-size: .82rem;
+      letter-spacing: .06em; text-transform: uppercase; color: var(--brique); }
+    .indice { position: absolute; right: clamp(1.1rem, 3vw, 2.6rem); bottom: clamp(1rem, 4svh, 2.2rem); margin: 0; display: grid; justify-items: center; gap: .5rem;
+      font-size: .8rem; color: var(--doux); }
+    .indice::after { content: ""; width: 1px; height: 2.4rem; background: linear-gradient(var(--doux), transparent); transform-origin: top; animation: descend 1.8s ease-in-out infinite; }
+    @keyframes descend { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+    /* Le toit : une carte postale. */
+    .carte { position: absolute; left: 50%; top: clamp(4.6rem, 11svh, 6.6rem); translate: -50% 0; width: min(25rem, calc(100vw - 2.5rem)); margin: 0;
+      padding: 1.2rem 1.3rem 1.1rem; background: #fbf8f1; border-radius: 4px; box-shadow: 0 18px 30px -22px rgba(60,40,25,.6); rotate: -1.2deg; }
+    .carte p { margin: 0 0 .8rem; }
+    .carte .qui { font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--brique); margin-bottom: .4rem; }
+    .carte ul { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: 0; padding: 0; list-style: none; font-size: .95rem; }
+    .carte a { text-decoration-color: rgba(144,86,58,.45); text-underline-offset: 3px; }
+
+    /* L'ascenseur : un bouton par étage. */
+    .etages { position: fixed; z-index: 7; right: clamp(1.1rem, 3vw, 2.6rem); top: 58%; translate: 0 -50%; margin: 0; list-style: none;
+      display: flex; flex-direction: column; gap: .45rem; padding: .6rem .5rem .6rem .9rem; border-radius: 1.6rem;
+      background: rgba(239,236,227,.86); backdrop-filter: blur(6px); box-shadow: 0 10px 24px -18px rgba(60,40,25,.5); }
+    .etages a { display: flex; align-items: center; justify-content: flex-end; gap: .7rem; text-decoration: none; font-size: .9rem; color: var(--doux); }
+    .etages a:hover, .etages a[aria-current="step"] { color: var(--encre); }
+    .etages i { font: normal 400 .95rem/1 "Lack", system-ui, sans-serif; width: 2.3rem; height: 2.3rem; display: grid; place-items: center; border-radius: 50%;
+      color: var(--encre); background: radial-gradient(circle at 50% 35%, #fbfaf6, #ddd5c7); box-shadow: inset 0 -1px 2px rgba(60,40,25,.25), 0 1px 0 #fff;
+      transition: background .3s, color .3s; }
+    .etages a[aria-current="step"] i { color: #fff; background: radial-gradient(circle at 50% 35%, #b07656, var(--brique)); }
+
+    /* L'œuvre en grand. */
+    dialog { border: 0; padding: 0; background: transparent; max-width: none; max-height: none; width: 100vw; height: 100svh; }
+    dialog::backdrop { background: rgba(239,236,227,.95); }
+    .vue { height: 100%; display: grid; grid-template-columns: auto minmax(14rem, 19rem); gap: clamp(1.5rem, 4vw, 4rem); align-items: center;
+      justify-content: center; padding: 4.5rem clamp(1rem, 4vw, 4rem) 2rem; }
+    .vue img, .vue video { display: block; max-height: calc(100svh - 7rem); max-width: min(62vw, 1000px); width: auto; height: auto; box-shadow: 0 30px 50px -30px rgba(60,40,25,.6); }
+    .vue video { background: #141110; }
+    .vue .surtitre { margin: 0 0 .4rem; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--brique); }
+    .vue h2 { margin: 0 0 1rem; font-weight: 400; font-size: 2rem; line-height: 1.05; }
+    .vue .lien { display: inline-block; margin-bottom: 1.2rem; }
+    .vue .lien[hidden] { display: none; }
+    .boutons { display: flex; gap: .5rem; }
+    .boutons button { font: inherit; font-size: 1.15rem; line-height: 1; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 0; cursor: pointer; background: #e4ddd0; color: var(--encre); }
+    .boutons .fermer { background: var(--encre); color: var(--fond); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fil .oeuvre, .indice::after { animation: none; }
+      .arret li { transition: opacity .2s; translate: none; }
+    }
+
+    /* Téléphone : même voyage, composé pour la hauteur. */
+    @media (max-aspect-ratio: 4/5) {
+      .barre { background: linear-gradient(var(--fond) 55%, transparent); }
+      .barre nav a:not(.contact) { display: none; }
+      .bande { top: 4.2rem; }
+      .bande ol { justify-content: flex-start; }
+      .oeuvre img { --h: 150px; }
+      .epingle .oeuvre img, .ecrans .oeuvre img, .films .oeuvre img { --h: 120px; }
+      .piece { width: 100vw; top: 57%; }
+      .mot { font-size: 15.5vw; top: 2%; }
+      .metier { left: 1.25rem; right: 1.25rem; text-align: center; bottom: 10.5rem; font-size: .74rem; text-wrap: balance; }
+      .indice { right: auto; left: 50%; translate: -50% 0; bottom: 5.6rem; }
+      .etages { top: auto; translate: none; left: 0; right: 0; bottom: 0; flex-direction: row; justify-content: space-between; gap: .2rem; border-radius: 1.2rem 1.2rem 0 0;
+        padding: .7rem .9rem max(.8rem, env(safe-area-inset-bottom)); }
+      .etages li { flex: 1; }
+      .etages a { flex-direction: column-reverse; gap: .35rem; justify-content: center; font-size: .75rem; }
+      .etages i { width: 2.45rem; height: 2.45rem; }
+      .vue { grid-template-columns: 1fr; align-content: start; overflow: auto; padding-top: 1.2rem; }
+      .vue img, .vue video { max-width: 100%; max-height: 60svh; margin: 0 auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="barre">
+    <a class="marque" href="#rue" data-etage="0">kspynel<b>.</b></a>
+    <nav aria-label="Principal">
+      <a href="#rdc" data-etage="1">Réalisations</a>
+      <a href="#toit" data-etage="5">À propos</a>
+      <a class="contact" href="mailto:kspynel@gmail.com">Contact</a>
+      <button type="button" class="son" id="son" aria-pressed="false">Son</button>
+    </nav>
+  </header>
+
+  <div class="course" aria-hidden="true"></div>
+
+  <div class="scene">
+    <div class="monde" id="monde">
+      <div class="ombre"></div>
+      <h1 class="nom" aria-label="Spynel Kouton"><span aria-hidden="true">Spynel</span><span aria-hidden="true">Kouton</span></h1>
+      <img src="/img/quartier-detoure.webp" alt="La maison-atelier en coupe : l’imprimerie, l’atelier des marques, la salle des écrans, la salle de projection et le toit." width="1152" height="864" fetchpriority="high">
+    </div>
+    <div class="voile" id="voile"></div>
+    <div class="piece" id="piece">
+      <p class="mot" aria-hidden="true">Affiches</p>
+      <img data-src="/img/rdc-detoure.webp" data-srcset="/img/rdc-detoure-720.webp 720w, /img/rdc-detoure.webp 855w" sizes="(max-aspect-ratio: 4/5) 100vw, 50vw" alt="L’imprimerie : la table de sérigraphie, les encres et le meuble à plans." width="855" height="775">
+    </div>
+  </div>
+
+  <ul class="etages" aria-label="Étages de la maison">
+    <li><a href="#toit" data-etage="5"><span>Toit</span><i aria-hidden="true">T</i></a></li>
+    <li><a href="#e3" data-etage="4"><span>Films</span><i aria-hidden="true">3</i></a></li>
+    <li><a href="#e2" data-etage="3"><span>Sites</span><i aria-hidden="true">2</i></a></li>
+    <li><a href="#e1" data-etage="2"><span>Identités</span><i aria-hidden="true">1</i></a></li>
+    <li><a href="#rdc" data-etage="1"><span>Affiches</span><i aria-hidden="true">0</i></a></li>
+    <li><a href="#rue" data-etage="0"><span>Rue</span><i aria-hidden="true">R</i></a></li>
+  </ul>
+
+  <main>
+    <section class="arret" id="rue" aria-labelledby="t-rue">
+      <h2 class="lu" id="t-rue">La rue</h2>
+      <p class="metier">Designer graphique et développeur · Cotonou</p>
+      <p class="indice">Défile pour entrer</p>
+    </section>
+    <section class="arret" id="rdc" aria-labelledby="t-rdc">
+      <h2 class="lu" id="t-rdc">Rez-de-chaussée : les affiches</h2>
+      <div class="bande fil vivant"><ol data-travaux="affiches"></ol></div>
+    </section>
+    <section class="arret" id="e1" aria-labelledby="t-e1">
+      <h2 class="lu" id="t-e1">Premier étage : les identités</h2>
+      <div class="bande epingle vivant"><ol data-travaux="identites"></ol></div>
+    </section>
+    <section class="arret" id="e2" aria-labelledby="t-e2">
+      <h2 class="lu" id="t-e2">Deuxième étage : les sites</h2>
+      <div class="bande ecrans vivant"><ol data-travaux="sites"></ol></div>
+    </section>
+    <section class="arret" id="e3" aria-labelledby="t-e3">
+      <h2 class="lu" id="t-e3">Troisième étage : les films</h2>
+      <div class="bande films vivant"><ol data-travaux="films"></ol></div>
+    </section>
+    <section class="arret" id="toit" aria-labelledby="t-toit">
+      <h2 class="lu" id="t-toit">Le toit : à propos et contact</h2>
+      <div class="carte vivant">
+        <p class="qui">Spynel Kouton</p>
+        <p>Designer graphique et développeur à Cotonou. CTO de Vintage depuis octobre 2025.</p>
+        <ul>
+          <li><a href="mailto:kspynel@gmail.com">kspynel@gmail.com</a></li>
+          <li><a href="https://www.instagram.com/__ktn_spynel__/" rel="noopener" target="_blank">Instagram</a></li>
+          <li><a href="https://www.tiktok.com/@kspynel__" rel="noopener" target="_blank">TikTok</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+
+  <dialog id="vue" aria-labelledby="vue-titre">
+    <div class="vue">
+      <div id="vue-media"></div>
+      <div>
+        <p class="surtitre" id="vue-nature"></p>
+        <h2 id="vue-titre"></h2>
+        <a class="lien" id="vue-lien" target="_blank" rel="noopener" hidden>Voir le site</a>
+        <div class="boutons">
+          <button type="button" data-pas="-1" aria-label="Précédent">←</button>
+          <button type="button" data-pas="1" aria-label="Suivant">→</button>
+          <button type="button" class="fermer" data-fermer aria-label="Fermer">×</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module">
+    // ── Les travaux, étage par étage, tels que les nomment ses fiches ──
+    import { TRAVAUX } from "./src/travaux.js"
+    const angles = [-2.2, 1.4, -0.8, 2.1, -1.6, 1.1, -2.4, 1.8];
+    const ouvrables = [];
+    for (const [cle, liste] of Object.entries(TRAVAUX)) {
+      const ol = document.querySelector(`[data-travaux="${cle}"]`); let n = 0;
+      liste.forEach((t, i) => {
+        const li = document.createElement('li'); li.style.setProperty('--retard', (i * 0.06) + 's');
+        if (t.etiquette) { li.innerHTML = `<div class="etiquette"><b>${t.etiquette[0]}</b>${t.etiquette[1]}</div>`; ol.append(li); return; }
+        const dos = t.dos || 'travaux', idx = ouvrables.length;
+        ouvrables.push({ ...t, dos, groupe: cle });
+        li.innerHTML = `<button type="button" class="oeuvre" style="--r:${angles[n % 8] * (cle === 'affiches' ? 1 : 0.6)}deg;--d:${5 + (n % 3) * 1.3}s" aria-label="Voir ${t.titre}">
+          <img data-src="/${dos}/fil/${t.f}.webp" alt="" width="${t.l}" height="${t.h}" decoding="async">${t.film ? `<span>${t.titre}</span>` : ''}</button>`;
+        li.firstElementChild.addEventListener('click', () => ouvre(idx));
+        ol.append(li); n++;
+      });
+    }
+
+    // ── La boîte qui montre une œuvre en grand ──
+    const vue = document.getElementById('vue'), media = document.getElementById('vue-media');
+    let courantVue = 0;
+    function montre(i) {
+      const groupe = ouvrables[courantVue].groupe;
+      const meme = ouvrables.map((o, k) => k).filter((k) => ouvrables[k].groupe === groupe);
+      if (typeof i === 'object') i = meme[(meme.indexOf(courantVue) + i.pas + meme.length) % meme.length];
+      courantVue = i; const o = ouvrables[i];
+      media.innerHTML = o.film
+        ? `<video controls playsinline preload="metadata" poster="/travaux/${o.f}.webp" width="${o.l}" height="${o.h}"><source src="/travaux/films/${o.film}.mp4" type="video/mp4"></video>`
+        : `<img src="/${o.dos}/${o.f}.webp" alt="${o.titre}" width="${o.l}" height="${o.h}">`;
+      document.getElementById('vue-nature').textContent = o.nature;
+      document.getElementById('vue-titre').textContent = o.titre;
+      const lien = document.getElementById('vue-lien'); lien.hidden = !o.lien; if (o.lien) lien.href = o.lien;
+    }
+    function ouvre(i) { courantVue = i; montre(i); vue.showModal(); }
+    vue.addEventListener('click', (e) => {
+      if (e.target.closest('[data-fermer]')) vue.close();
+      const pas = e.target.closest('[data-pas]'); if (pas) montre({ pas: Number(pas.dataset.pas) });
+    });
+    vue.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'VIDEO') return;
+      if (e.key === 'ArrowRight') montre({ pas: 1 });
+      if (e.key === 'ArrowLeft') montre({ pas: -1 });
+    });
+    vue.addEventListener('close', () => { media.innerHTML = ''; });
+
+    // ── La caméra : un point de la maison, posé à un endroit de l'écran, à une échelle ──
+    const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).has('reduit');
+    const monde = document.getElementById('monde'), piece = document.getElementById('piece'), voile = document.getElementById('voile');
+    const arrets = [...document.querySelectorAll('.arret')];
+    const liens = [...document.querySelectorAll('.etages a')];
+    const [motA, motB] = document.querySelectorAll('.nom span');
+    const W = 1152, H = 864, TOUR = { g: 0.363, d: 0.655, sommet: 0.13 };
+    // Le centre de chaque étage dans l'image de la maison (en pixels de l'image).
+    const ETAGES = [null, [639, 605], [632, 505], [632, 398], [632, 290], [598, 168]];
+    const PAUSE = 0.42; // part de chaque segment où la caméra reste à l'étage
+    let cams = [], plonge = null, vw = 0, vh = 0, seg = 1;
+
+    function camRue() {
+      const portrait = vw / vh < 0.8;
+      const ref = 100; motA.style.fontSize = motB.style.fontSize = ref + 'px';
+      const la = motA.offsetWidth, lb = motB.offsetWidth, h0 = motA.offsetHeight;
+      let s, tx, ty, fa, xa, ya, xb, yb;
+      if (!portrait) {
+        s = Math.min(vw * 0.8, vh * 1.24) / W; tx = (vw - W * s) / 2; ty = vh * 0.5 - H * s * 0.44;
+        const glisse = W * s * 0.022, marge = vw * 0.05;
+        const gauche = tx + TOUR.g * W * s, droite = tx + TOUR.d * W * s;
+        fa = ref * Math.min((gauche + glisse - marge) / la, (vw - marge - (droite - glisse)) / lb);
+        xa = gauche + glisse - la * fa / ref; xb = droite - glisse;
+        ya = yb = ty + H * s * 0.215 - h0 * fa / ref / 2;
+      } else {
+        s = vw * 1.38 / W; tx = (vw - W * s) / 2;
+        const marge = 20; fa = ref * (vw - marge * 2) / Math.max(la, lb);
+        const ht = h0 * fa / ref, haut = Math.max(64, vh * 0.085);
+        xa = marge; xb = vw - marge - lb * fa / ref; ya = haut; yb = haut + ht * 0.92;
+        ty = haut + ht * 0.92 + ht * 0.8 - H * s * TOUR.sommet;
+      }
+      // Le nom vit dans la maison : on convertit sa place à l'écran en pixels de l'image.
+      motA.style.fontSize = motB.style.fontSize = (fa / s) + 'px';
+      motA.style.left = ((xa - tx) / s) + 'px'; motA.style.top = ((ya - ty) / s) + 'px';
+      motB.style.left = ((xb - tx) / s) + 'px'; motB.style.top = ((yb - ty) / s) + 'px';
+      return { fx: (vw / 2 - tx) / s, fy: (vh / 2 - ty) / s, X: vw / 2, Y: vh / 2, s };
+    }
+
+    function mesure() {
+      vw = innerWidth; vh = innerHeight;
+      const portrait = vw / vh < 0.8;
+      seg = vh * 1.5;
+      document.documentElement.style.setProperty('--seg', seg + 'px');
+      const sEtage = portrait ? vw * 0.62 / 245 : Math.min(vw * 0.3 / 245, vh * 0.3 / 110);
+      const Y = vh * (portrait ? 0.6 : 0.62);
+      cams = [camRue()];
+      for (let k = 1; k < ETAGES.length; k++) {
+        const [fx, fy] = ETAGES[k];
+        cams.push({ fx, fy, X: vw / 2, Y, s: sEtage * (k === 5 ? 0.8 : 1) });
+      }
+      // Au rez-de-chaussée, la caméra plonge dans la pièce : l'imprimerie détaillée prend le relais.
+      plonge = { fx: ETAGES[1][0], fy: ETAGES[1][1], X: vw / 2, Y: vh * (portrait ? 0.57 : 0.6), s: piece.offsetWidth * 0.9 / 245 };
+      cams[1] = plonge;
+      lire();
+    }
+
+    const lisse = (x) => x * x * (3 - 2 * x);
+    const doux = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const borne = (x) => Math.min(1, Math.max(0, x));
+    function mix(a, b, t, bosse = 0) {
+      const s = Math.exp(Math.log(a.s) + (Math.log(b.s) - Math.log(a.s)) * t) * (1 - bosse * Math.sin(Math.PI * t));
+      return { fx: a.fx + (b.fx - a.fx) * t, fy: a.fy + (b.fy - a.fy) * t, X: a.X + (b.X - a.X) * t, Y: a.Y + (b.Y - a.Y) * t, s };
+    }
+
+    let cible = 0, actuel = 0, dernier = -1, ici = -1, attendu = -1;
+    // Les images d'un étage ne se chargent qu'à son approche (ou quand la page se repose) : la maison d'abord.
+    const charges = new Set();
+    function charge(i) {
+      if (charges.has(i)) return; charges.add(i);
+      const imgs = [...arrets[i].querySelectorAll('img[data-src]')];
+      if (i === 1) imgs.push(piece.querySelector('img'));
+      imgs.forEach((im) => { if (im.dataset.srcset) im.srcset = im.dataset.srcset; im.src = im.dataset.src; });
+    }
+    addEventListener('load', () => setTimeout(() => {
+      const suite = (i) => { if (i < arrets.length) (window.requestIdleCallback || setTimeout)(() => { charge(i); suite(i + 1); }); };
+      suite(1);
+    }, 1500));
+    function lire() { cible = Math.min(cams.length - 1, scrollY / seg); }
+    addEventListener('scroll', lire, { passive: true });
+    addEventListener('resize', mesure);
+
+    function rendu(p) {
+      const k = Math.min(cams.length - 2, Math.floor(p)), f = p - k;
+      let t = borne((f - PAUSE) / (1 - PAUSE));
+      if (p >= cams.length - 1) t = 1;
+      let cam, opMonde = 1, opPiece = 0, echPiece = 1;
+      if (reduit) {
+        // Mouvement réduit : pas de voyage, un fondu d'un étage à l'autre.
+        const avant = t < 0.5; cam = avant ? cams[k] : cams[k + 1];
+        const fondu = Math.abs(1 - 2 * t);
+        const etage = avant ? k : k + 1;
+        opMonde = etage === 1 ? 0 : fondu; opPiece = etage === 1 ? fondu : 0;
+      } else if (k === 0) {
+        // La rue → la plongée dans l'imprimerie.
+        const e = doux(t); cam = mix(cams[0], cams[1], e);
+        opMonde = 1 - lisse(borne((t - 0.6) / 0.3));
+        opPiece = lisse(borne((t - 0.58) / 0.34)); echPiece = 0.55 + 0.45 * lisse(borne((t - 0.55) / 0.45));
+      } else if (k === 1) {
+        // L'imprimerie → le monte-charge jusqu'au premier.
+        const e = doux(t); cam = mix(cams[1], cams[2], e, 0.12);
+        opPiece = 1 - lisse(borne(t / 0.3)); echPiece = 1 - 0.4 * lisse(borne(t / 0.3));
+        opMonde = lisse(borne(t / 0.3));
+      } else {
+        cam = mix(cams[k], cams[k + 1], doux(t), 0.22);
+      }
+      if (!reduit && k === 0 && t === 0) { opMonde = 1; opPiece = 0; }
+      if (p >= cams.length - 1) cam = cams[cams.length - 1];
+      monde.style.transform = `translate3d(${cam.X - cam.fx * cam.s}px, ${cam.Y - cam.fy * cam.s}px, 0) scale(${cam.s})`;
+      monde.style.opacity = opMonde;
+      const lx = 245 * cam.s * 0.62, ly = 120 * cam.s * 0.62;
+      voile.style.background = `radial-gradient(ellipse ${lx}px ${ly}px at ${cam.X}px ${cam.Y}px, rgba(239,236,227,0) 55%, rgba(239,236,227,.9) 100%)`;
+      voile.style.opacity = reduit ? (k === 0 && t < 0.5 ? 0 : 1) : (k === 0 ? doux(t) : 1 - Math.sin(Math.PI * t) * 0.75);
+      piece.style.opacity = opPiece; piece.style.transform = `scale(${echPiece})`;
+      motA.parentElement.style.opacity = 1 - borne(p / 0.45);
+
+      // Ce qui est à voir à chaque étage n'apparaît qu'à l'arrêt.
+      const etage = t < 0.5 ? k : k + 1;
+      arrets.forEach((a, i) => {
+        let v;
+        if (i === k) v = 1 - borne((f - PAUSE) / 0.14);
+        else if (i === k + 1) v = borne((t - 0.86) / 0.14);
+        else v = 0;
+        if (p >= cams.length - 1 && i === cams.length - 1) v = 1;
+        a.style.opacity = v;
+        if (i === k || (i === k + 1 && p > k + 0.03)) charge(i);
+        const la = v > 0.5; if (la !== a.classList.contains('la')) { a.classList.toggle('la', la); a.inert = !la; }
+      });
+      if (etage !== ici) {
+        ici = etage;
+        liens.forEach((a) => { if (Number(a.dataset.etage) === etage) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
+      }
+    }
+
+    let horloge = performance.now();
+    function image(now) {
+      const dt = Math.min(0.05, (now - horloge) / 1000); horloge = now;
+      actuel += (cible - actuel) * (1 - Math.exp(-dt * (reduit ? 40 : 6)));
+      if (Math.abs(cible - actuel) < 0.0005) actuel = cible;
+      if (actuel !== dernier) { rendu(actuel); dernier = actuel; }
+      // Arrivé à l'étage demandé : le clavier reprend sur ses travaux.
+      if (attendu >= 0 && Math.abs(actuel - attendu) < 0.02) {
+        const premier = arrets[attendu].querySelector('button, a');
+        if (premier) premier.focus({ preventScroll: true });
+        attendu = -1;
+      }
+      requestAnimationFrame(image);
+    }
+
+    // L'ascenseur et les liens : on remonte ou on descend jusqu'à l'étage, en passant par les autres.
+    document.querySelectorAll('[data-etage]').forEach((a) => a.addEventListener('click', (e) => {
+      e.preventDefault();
+      const n = Number(a.dataset.etage);
+      attendu = n;
+      scrollTo({ top: n * seg, behavior: reduit ? 'auto' : 'smooth' });
+      history.replaceState(null, '', a.hash);
+    }));
+
+    // Le son : la musique du studio, coupée par défaut.
+    const boutonSon = document.getElementById('son'); let audio = null, gain = null;
+    boutonSon.addEventListener('click', async () => {
+      const actif = boutonSon.getAttribute('aria-pressed') !== 'true';
+      boutonSon.setAttribute('aria-pressed', String(actif));
+      if (!audio) {
+        audio = new AudioContext(); gain = audio.createGain(); gain.gain.value = 0; gain.connect(audio.destination);
+        const tampon = await fetch('/son/musique.m4a').then((r) => r.arrayBuffer()).then((b) => audio.decodeAudioData(b));
+        const src = audio.createBufferSource(); src.buffer = tampon; src.loop = true; src.connect(gain); src.start();
+      }
+      gain.gain.setTargetAtTime(actif ? 0.3 : 0, audio.currentTime, actif ? 0.8 : 0.25);
+    });
+
+    const img = monde.querySelector('img');
+    Promise.all([img.decode().catch(() => {}), document.fonts.load('100px Mourier')]).then(() => {
+      document.querySelectorAll('.arret').forEach((a) => (a.inert = true));
+      mesure();
+      const depart = ['#rue', '#rdc', '#e1', '#e2', '#e3', '#toit'].indexOf(location.hash);
+      if (depart > 0) { scrollTo(0, depart * seg); lire(); }
+      actuel = cible; rendu(actuel); requestAnimationFrame(image);
+    });
+  </script>
+</body>
+</html>

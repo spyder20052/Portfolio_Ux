@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Vintage · Et recommencez.</title>
+<style>
+  @font-face { font-family: Fraunces; src: url(assets/fonts/Fraunces-normal.woff2) format('woff2'); font-weight: 100 900; font-style: normal; }
+  @font-face { font-family: Inter; src: url(assets/fonts/Inter-normal.woff2) format('woff2'); font-weight: 300 800; font-style: normal; }
+  :root { --ciel: #4A8BBE; --creme: #FFF1D4; --alice: #F4FAFF; --encre: #1F1A17; --cerulean: #3E92CC; --tomate: #FC5130; }
+  html, body { margin: 0; overflow: hidden; background: var(--alice); }
+  body { font-family: Inter, sans-serif; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+  .abs { position: absolute; left: 0; top: 0; }
+  img { display: block; user-select: none; }
+  #stage { position: absolute; left: 0; top: 0; overflow: hidden; }
+  #monde, #cam, #vmonde, #nappe, #avant, #dessus { position: absolute; left: 0; top: 0; }
+  #cam { transform-origin: 0 0; }
+  .fond { position: absolute; inset: 0; }
+  .titre { position: absolute; left: 0; top: 0; transform-origin: 0 0; white-space: nowrap;
+           font: 800 140px/1.1 Fraunces, serif; letter-spacing: -0.025em; font-optical-sizing: auto; }
+  .titre .l1 { display: block; height: 1.1em; }
+  .titre .item { display: block; height: 1.45em; }
+  .titre .l1 span, .titre .item span { display: inline-block; }
+  .titre .l2 { height: 1.25em; margin-bottom: -.15em; overflow: hidden; }
+  .titre em { font-style: normal; }
+  .page { position: absolute; left: 0; top: 0; overflow: hidden; }
+  .chrome-url { font: 500 15px/1 Inter, sans-serif; color: #3D4F5F; letter-spacing: 0; }
+  .prix { font: 700 29.0625px/1.2 Fraunces, serif; color: var(--cerulean); white-space: nowrap; font-optical-sizing: auto; }
+  .ancien { font: 600 13.5625px/1.43 Inter, sans-serif; color: #3D4F5F; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .remise { font: 700 13px/1.43 Inter, sans-serif; color: #C0341B; background: #FDECE8; border-radius: 7.75px; padding: 1.86px 7.75px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .compteur { font: 500 11px/1 Inter, sans-serif; color: #1F1A17; }
+  .adresse { font: 600 34px/1 Inter, sans-serif; color: #3D4F5F; white-space: nowrap; letter-spacing: -0.01em; }
+  .montant { font: 800 150px/1 Fraunces, serif; color: var(--creme); white-space: nowrap; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .barre-texte { font: 400 15.5px/1 Inter, sans-serif; color: rgba(255,255,255,.75); white-space: nowrap; }
+  .barre-texte b { font-weight: 700; color: #fff; }
+  .statut { font: 600 16px/1 Inter, sans-serif; color: #fff; letter-spacing: -0.01em; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="assets/donnees.js"></script>
+<script src="../outils/motion.js"></script>
+<script src="film.js"></script>
+</body>
+</html>

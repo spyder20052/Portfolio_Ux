@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio Visites</title>
+<style>
+  :root {
+    --surface: #fdf6e7; --panel: #fffaf0; --ink: #1b4923; --ink-2: rgb(27 73 35 / 0.72); --ink-3: rgb(27 73 35 / 0.5);
+    --line: rgb(27 73 35 / 0.12); --mark: #387b27; --mark-soft: rgb(56 123 39 / 0.14); --focus: #be5314;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --surface: #14261a; --panel: #1a3122; --ink: #fcefd4; --ink-2: rgb(252 239 212 / 0.74); --ink-3: rgb(252 239 212 / 0.5);
+      --line: rgb(252 239 212 / 0.12); --mark: #6da215; --mark-soft: rgb(109 162 21 / 0.2); --focus: #f8c47b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface); color: var(--ink); font: 15px/1.5 ui-sans-serif, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 1040px; margin: 0 auto; padding: 32px 16px 56px; }
+  header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+  h1 { margin: 0; font-size: 1.7rem; letter-spacing: -0.01em; }
+  .sub { margin: 4px 0 0; color: var(--ink-2); font-size: 0.9rem; }
+  .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); }
+  .seg button { font: inherit; font-size: 0.85rem; border: 0; background: none; color: var(--ink-2); padding: 6px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+  @media (max-width: 520px) { .filters { width: 100%; } .seg { flex-wrap: wrap; border-radius: 18px; } }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+  .range { display: none; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--ink-2); }
+  .range.is-on { display: inline-flex; }
+  input[type="date"] { font: inherit; font-size: 0.85rem; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 5px 8px; }
+  .refresh { font: inherit; font-size: 0.85rem; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+  .tile-label { font-size: 0.82rem; color: var(--ink-2); }
+  .tile-value { font-size: 2.2rem; font-weight: 700; line-height: 1.1; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .tile-note { font-size: 0.8rem; color: var(--ink-3); margin-top: 2px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 12px; }
+  .card h2 { margin: 0 0 12px; font-size: 1rem; }
+  .card h2 span { font-weight: 400; color: var(--ink-2); font-size: 0.85rem; margin-left: 6px; }
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; height: 240px; overflow: visible; }
+  .axis text { fill: var(--ink-3); font-size: 11px; }
+  .grid line { stroke: var(--line); }
+  .bar { fill: var(--mark); pointer-events: none; }
+  .hit { fill: transparent; cursor: default; }
+  .hit:hover + .bar, .bar.is-hot { opacity: 0.8; }
+  .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--surface); font-size: 0.8rem; padding: 6px 10px; border-radius: 8px; white-space: nowrap; transform: translate(-50%, calc(-100% - 8px)); opacity: 0; transition: opacity 120ms; }
+  .tip.is-on { opacity: 1; }
+  .two { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .rank { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .rank li { display: grid; grid-template-columns: minmax(90px, 36%) 1fr auto; align-items: center; gap: 10px; font-size: 0.88rem; }
+  .rank .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+  .rank .bar-h { height: 10px; border-radius: 0 4px 4px 0; background: var(--mark); min-width: 2px; }
+  .rank .n { font-variant-numeric: tabular-nums; color: var(--ink-2); min-width: 3ch; text-align: right; }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; color: var(--ink-2); font-size: 0.85rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+  th { color: var(--ink-2); font-weight: 500; }
+  td + td, th + th { text-align: right; }
+  .empty, .error { color: var(--ink-2); padding: 24px 0; text-align: center; }
+  .error { color: var(--focus); }
+  .foot { color: var(--ink-3); font-size: 0.8rem; margin-top: 18px; }
+  @media (max-width: 900px) { .two { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 720px) { .tiles { grid-template-columns: 1fr 1fr; } .two { grid-template-columns: 1fr; } .tile-value { font-size: 1.8rem; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Visites du portfolio</h1>
+      <p class="sub" id="period-label">Chargement…</p>
+    </div>
+    <div class="filters">
+      <div class="seg" role="group" aria-label="Période">
+        <button type="button" data-days="1">Aujourd’hui</button>
+        <button type="button" data-days="7">7 jours</button>
+        <button type="button" data-days="30" aria-pressed="true">30 jours</button>
+        <button type="button" data-days="90">90 jours</button>
+        <button type="button" data-days="all">Tout</button>
+        <button type="button" data-days="custom">Dates</button>
+      </div>
+      <span class="range" id="range"><label>du <input type="date" id="from"></label><label>au <input type="date" id="to"></label></span>
+      <button type="button" class="refresh" id="refresh">Actualiser</button>
+    </div>
+  </header>
+
+  <section class="tiles" aria-label="Chiffres clés">
+    <div class="tile"><div class="tile-label">Visites</div><div class="tile-value" id="t-visits">0</div><div class="tile-note">ouvertures du site, une par session</div></div>
+    <div class="tile"><div class="tile-label">Visiteurs uniques</div><div class="tile-value" id="t-unique">0</div><div class="tile-note">navigateurs différents</div></div>
+    <div class="tile"><div class="tile-label">Moyenne par jour</div><div class="tile-value" id="t-avg">0</div><div class="tile-note" id="t-avg-note">sur la période</div></div>
+  </section>
+
+  <section class="card">
+    <h2>Visites par jour<span id="chart-note"></span></h2>
+    <div class="chart" id="chart"></div>
+    <details>
+      <summary>Voir le tableau</summary>
+      <table><thead><tr><th>Jour</th><th>Visites</th><th>Visiteurs uniques</th></tr></thead><tbody id="table"></tbody></table>
+    </details>
+  </section>
+
+  <div class="two">
+    <section class="card"><h2>Appareils</h2><ul class="rank" id="devices"></ul></section>
+    <section class="card"><h2>Provenance</h2><ul class="rank" id="sources"></ul></section>
+    <section class="card"><h2>Pages d’arrivée</h2><ul class="rank" id="pages"></ul></section>
+  </div>
+  <p class="foot" id="foot"></p>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const nf = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
+  const fromKey = (k) => new Date(k + 'T12:00:00Z');
+  const fmtDay = (k, opts = { weekday: 'short', day: 'numeric', month: 'short' }) => fromKey(k).toLocaleDateString('fr-FR', { ...opts, timeZone: 'UTC' });
+  let days = [];          /* [{ day, n, u, dev, src }] agrégés par jour UTC */
+  let firstVisit = null;
+  let period = '30';
+  let uniqueReq = 0;
+
+  const todayKey = () => new Date().toISOString().slice(0, 10);
+  function range() {
+    const today = todayKey();
+    if (period === 'custom') return [$('from').value || today, $('to').value || today];
+    if (period === 'all') return [days.length ? days[0].day : today, today];
+    const d = new Date(); d.setUTCDate(d.getUTCDate() - (Number(period) - 1));
+    return [d.toISOString().slice(0, 10), today];
+  }
+  function daysBetween(a, b) {
+    const out = []; const d = fromKey(a); const end = fromKey(b);
+    while (d <= end && out.length < 800) { out.push(d.toISOString().slice(0, 10)); d.setUTCDate(d.getUTCDate() + 1); }
+    return out;
+  }
+
+  function render() {
+    const [from, to] = range();
+    const sel = days.filter((d) => d.day >= from && d.day <= to);
+    const keys = daysBetween(from, to);
+    const per = Object.fromEntries(keys.map((k) => [k, { n: 0, u: 0, dev: {}, src: {} }]));
+    sel.forEach((d) => { if (per[d.day]) per[d.day] = { n: d.n, u: d.u, dev: d.dev, src: d.src, page: d.page }; });
+    const total = sel.reduce((s, d) => s + d.n, 0);
+    const req = ++uniqueReq;
+    $('t-unique').textContent = '…';
+    fetch(`/unique?from=${from}&to=${to}`).then((r) => r.json()).then((d) => { if (req === uniqueReq) $('t-unique').textContent = Number(d.unique || 0).toLocaleString('fr-FR'); }).catch(() => { if (req === uniqueReq) $('t-unique').textContent = '?'; });
+
+    $('period-label').textContent = from === to ? `Le ${fmtDay(from, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}` : `Du ${fmtDay(from, { day: 'numeric', month: 'long', year: 'numeric' })} au ${fmtDay(to, { day: 'numeric', month: 'long', year: 'numeric' })}`;
+    $('t-visits').textContent = total.toLocaleString('fr-FR');
+    $('t-avg').textContent = nf.format(total / Math.max(1, keys.length));
+    $('t-avg-note').textContent = `sur ${keys.length} jour${keys.length > 1 ? 's' : ''}`;
+
+    drawChart(keys, per);
+    $('table').innerHTML = keys.slice().reverse().filter((k) => per[k].n).map((k) => `<tr><td>${fmtDay(k, { weekday: 'long', day: 'numeric', month: 'long' })}</td><td>${per[k].n}</td><td>${per[k].u}</td></tr>`).join('') || '<tr><td colspan="3">Aucune visite sur cette période.</td></tr>';
+
+    const rank = (key, el, max = 8) => {
+      const counts = Object.entries(sel.reduce((m, d) => { for (const [k, v] of Object.entries(d[key])) m[k] = (m[k] || 0) + Number(v); return m; }, {})).sort((a, b) => b[1] - a[1]).slice(0, max);
+      const top = counts.length ? counts[0][1] : 1;
+      el.innerHTML = counts.map(([name, n]) => `<li><span class="name" title="${name}">${name}</span><span class="bar-h" style="width:${(n / top) * 100}%"></span><span class="n">${n}</span></li>`).join('') || '<li class="empty">Aucune donnée.</li>';
+    };
+    rank('dev', $('devices'));
+    rank('src', $('sources'));
+    rank('page', $('pages'));
+  }
+
+  function drawChart(days, per) {
+    const box = $('chart');
+    const W = box.clientWidth || 900, H = 240, L = 34, B = 26, T = 8, R = 4;
+    const max = Math.max(1, ...days.map((k) => per[k].n));
+    const step = max <= 5 ? 1 : max <= 12 ? 2 : Math.ceil(max / 5 / 5) * 5;
+    const top = Math.ceil(max / step) * step;
+    const y = (v) => T + (H - T - B) * (1 - v / top);
+    const bw = (W - L - R) / days.length;
+    const gap = bw > 6 ? 2 : 0;
+    const every = Math.ceil(days.length / Math.max(2, Math.floor((W - L) / 70)));
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Visites par jour"><g class="grid">`;
+    for (let v = 0; v <= top; v += step) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/>`;
+    s += '</g><g class="axis">';
+    for (let v = 0; v <= top; v += step) s += `<text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+    days.forEach((k, i) => { if (i % every === 0) s += `<text x="${L + i * bw + bw / 2}" y="${H - 6}" text-anchor="middle">${fmtDay(k, { day: 'numeric', month: 'short' })}</text>`; });
+    s += '</g><g>';
+    days.forEach((k, i) => {
+      const n = per[k].n; const x = L + i * bw + gap / 2; const w = Math.max(1, bw - gap); const h = y(0) - y(n);
+      const r = Math.min(4, w / 2, h);
+      const path = n ? `M${x},${y(0)} V${y(n) + r} Q${x},${y(n)} ${x + r},${y(n)} H${x + w - r} Q${x + w},${y(n)} ${x + w},${y(n) + r} V${y(0)} Z` : '';
+      s += `<rect class="hit" data-i="${i}" x="${L + i * bw}" y="${T}" width="${bw}" height="${H - T - B}"/>`;
+      if (n) s += `<path class="bar" data-bar="${i}" d="${path}"/>`;
+    });
+    s += '</g></svg><div class="tip" id="tip"></div>';
+    box.innerHTML = s;
+    const most = Math.max(0, ...days.map((k) => per[k].n));
+    $('chart-note').textContent = days.length > 1 && most > 0 ? `maximum ${most} le même jour` : '';
+    const tip = $('tip');
+    box.querySelectorAll('.hit').forEach((h) => {
+      h.addEventListener('mouseenter', () => {
+        const i = Number(h.dataset.i); const k = days[i];
+        box.querySelectorAll('.bar').forEach((b) => b.classList.toggle('is-hot', b.dataset.bar === String(i)));
+        tip.innerHTML = `<strong>${fmtDay(k, { weekday: 'long', day: 'numeric', month: 'long' })}</strong><br>${per[k].n} visite${per[k].n > 1 ? 's' : ''} · ${per[k].u} visiteur${per[k].u > 1 ? 's' : ''}`;
+        const r = box.getBoundingClientRect(); const hr = h.getBoundingClientRect();
+        tip.style.left = Math.min(Math.max(hr.left + hr.width / 2 - r.left, 80), r.width - 80) + 'px';
+        tip.style.top = (y(per[k].n) / H) * box.querySelector('svg').getBoundingClientRect().height + 'px';
+        tip.classList.add('is-on');
+      });
+      h.addEventListener('mouseleave', () => { tip.classList.remove('is-on'); box.querySelectorAll('.bar').forEach((b) => b.classList.remove('is-hot')); });
+    });
+  }
+
+  async function load(fresh) {
+    $('refresh').disabled = true;
+    try {
+      const r = await fetch('/data' + (fresh ? '?fresh=1' : ''));
+      const d = await r.json();
+      if (d.error) throw new Error(d.error);
+      days = d.days; firstVisit = d.firstVisit;
+      const all = days.reduce((s, x) => s + x.n, 0);
+      $('foot').textContent = `${all} visite${all > 1 ? 's' : ''} enregistrée${all > 1 ? 's' : ''} au total${firstVisit ? ` depuis le ${new Date(firstVisit).toLocaleString('fr-FR')}` : ''}. Données lues le ${new Date(d.readAt).toLocaleString('fr-FR')} depuis Redis Upstash. Les jours sont comptés en temps universel. Une visite = une ouverture du site par session de navigateur, sans cookie ni donnée personnelle.`;
+      render();
+    } catch (e) {
+      $('chart').innerHTML = `<p class="error">Lecture impossible : ${e.message}. Vérifiez la connexion à Vercel (npx vercel login), puis actualisez.</p>`;
+    } finally { $('refresh').disabled = false; }
+  }
+
+  document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+    period = b.dataset.days;
+    document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    $('range').classList.toggle('is-on', period === 'custom');
+    if (period === 'custom' && !$('from').value) { const d = new Date(); $('to').value = todayKey(); d.setUTCDate(d.getUTCDate() - 13); $('from').value = d.toISOString().slice(0, 10); }
+    render();
+  }));
+  ['from', 'to'].forEach((id) => $(id).addEventListener('change', render));
+  $('refresh').addEventListener('click', () => load(true));
+  window.addEventListener('resize', () => { clearTimeout(window._rt); window._rt = setTimeout(render, 150); });
+  load(false);
+})();
+</script>
+</body>
+</html>

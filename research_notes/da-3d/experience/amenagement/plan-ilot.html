@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Îlot · plan d'aménagement</title>
+<style>
+  @font-face { font-family: Lack; src: url("../../../../design-demos/studio-3d/public/polices/lack.woff2") format("woff2"); }
+  @font-face { font-family: Mourier; src: url("../../../../design-demos/studio-3d/public/polices/mourier.woff2") format("woff2"); }
+  html, body { margin: 0; background: #efe6da; color: #2a2421; font-family: Lack, system-ui, sans-serif; }
+  main { width: 1600px; align-items: start; display: grid; grid-template-columns: 1000px 1fr; gap: 48px; padding: 48px; box-sizing: border-box; }
+  h1 { font-family: Lack, system-ui, sans-serif; font-weight: 400; font-size: 44px; margin: 0 0 6px; }
+  .sous { margin: 0 0 28px; font-size: 18px; opacity: .7; }
+  ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; font-size: 16px; line-height: 1.35; }
+  li b { display: block; font-size: 17px; }
+  .n { width: 30px; height: 30px; border-radius: 50%; background: #2a2421; color: #efe6da; display: grid; place-items: center; font-size: 14px; }
+  .n.ok { background: #fff; color: #2a2421; border: 1.5px solid #2a2421; box-sizing: border-box; }
+  .jour { margin: 22px 0 8px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; opacity: .6; }
+  svg text { font-family: Lack, system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<main>
+<svg id="plan" width="1000" height="900" viewBox="0 0 1000 900"></svg>
+<section>
+  <h1>Le coin de Spynel</h1>
+  <p class="sous">L'îlot devient la rue devant sa maison-atelier : on y lit qui il est avant d'entrer.</p>
+  <div class="jour">Déjà là</div>
+  <ol id="la"></ol>
+  <div class="jour">Jour 1 · 4 générations HY 3D</div>
+  <ol id="j1"></ol>
+  <div class="jour">Jour 2</div>
+  <ol id="j2"></ol>
+  <div class="jour">Sans générateur</div>
+  <ol id="code"></ol>
+</section>
+</main>
+<script>
+// mètres -> pixels : x de -12 à 13, z de -12 à 5,5
+const K = 40, X0 = 12, Z0 = 13.4
+const px = (x) => (x + X0) * K, pz = (z) => (z + Z0) * K * 0.82 + 20
+const svg = document.getElementById('plan'), NS = 'http://www.w3.org/2000/svg'
+const el = (n, a, parent = svg) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); parent.appendChild(e); return e }
+const texte = (x, z, t, a = {}) => { const e = el('text', { x: px(x), y: pz(z), 'font-size': 15, fill: '#2a2421', 'text-anchor': 'middle', ...a }); e.textContent = t; return e }
+
+// socle de l'îlot
+el('ellipse', { cx: px(0.5), cy: pz(-3.2), rx: 12 * K, ry: 10 * K * 0.82, fill: '#e7dcc9', stroke: '#d8c8ae', 'stroke-width': 2 })
+// la venelle (mêmes points que TOUR dans ilot.js)
+const T = [[-10, -3.2], [-6.5, -2.0], [-3, -0.9], [0.5, -0.4], [4, -1.0], [7, -2.2], [10.5, -3.8]]
+const d = T.map(([x, z], i) => (i ? 'L' : 'M') + px(x) + ' ' + pz(z)).join(' ')
+el('path', { d, fill: 'none', stroke: '#f2eadc', 'stroke-width': 2.7 * K * 0.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })
+el('path', { d, fill: 'none', stroke: '#b8b1a7', 'stroke-width': 2.3 * K * 0.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })
+texte(-1.5, -0.55, 'venelle pavée', { fill: '#fff', 'font-size': 14, 'letter-spacing': '.08em' })
+
+const rond = (x, z, r, f, s = '#f2eadc') => el('ellipse', { cx: px(x), cy: pz(z), rx: r * K, ry: r * K * 0.82, fill: f, stroke: s, 'stroke-width': 4 })
+const boite = (x, z, w, h, f, rot = 0, s = 'none') => el('rect', { x: px(x - w / 2), y: pz(z - h / 2), width: w * K, height: h * K * 0.82, rx: 6, fill: f, stroke: s, 'stroke-width': 3, transform: `rotate(${rot} ${px(x)} ${pz(z)})` })
+const num = (x, z, n, deja) => { el('circle', { cx: px(x), cy: pz(z), r: 15, fill: deja ? '#fff' : '#2a2421', stroke: '#2a2421', 'stroke-width': 1.5 }); texte(x, z, n, { y: pz(z) + 5, fill: deja ? '#2a2421' : '#efe6da', 'font-size': 14 }) }
+
+// ---- fond : les maisons
+boite(-0.2, -9.2, 7.5, 3.2, '#f4ede2', 0, '#cdbb9f')          // maison-atelier
+boite(-0.2, -7.3, 7.5, 0.35, '#d9c6a8')                         // muret
+boite(0.4, -7.3, 1.4, 0.5, '#9b6a43')                           // portail à lattes
+boite(-8.6, -8.6, 5, 3.4, '#b9c39a', 0, '#9fa982')              // voisine vert sauge
+boite(7.6, -8.8, 5.2, 3.2, '#f0e5d3', 0, '#cdbb9f')             // voisine crème
+for (const x of [6.4, 7.4, 8.4]) boite(x, -9.4, 0.8, 0.9, '#5a6a80')   // panneaux solaires
+boite(0.4, -5.2, 1.2, 2.6, '#cfc6b8')                           // seuil pavé vers le portail
+// ---- bande arrière : massifs, zém, lampe
+rond(-5, -5, 1.9, '#8f9a55')
+rond(6.4, -4.7, 1.25, '#8f9a55')
+rond(9.8, -6.1, 1.15, '#8f9a55')
+boite(2.3, -2.5, 2.4, 1.1, 'none', -20, '#2a2421').setAttribute('stroke-dasharray', '6 5')
+boite(2.3, -2.5, 1.8, 0.6, '#e2b23a', -20)
+el('circle', { cx: px(3.7), cy: pz(-3.05), r: 6, fill: '#6b5a48' })
+for (const [x, z] of [[-3.2, -6.2], [2.6, -6.2]]) boite(x, z, 2.6, 0.7, '#7e8c48', 0, '#f2eadc')   // haies sur muret
+// ---- avant
+boite(0.6, 2.3, 6, 1.6, '#8f9a55', 0, '#f2eadc')
+texte(0.6, 2.45, 'Spynel', { 'font-family': 'Mourier', 'font-size': 26, y: pz(2.3) + 9 })
+boite(-5.4, 1.9, 2.0, 0.6, '#a88462')                           // banc
+boite(6.2, 2.3, 1.8, 1.6, '#4f7fb8', 0, '#f2eadc')               // kiosque
+for (const [x, z] of [[-2.9, 2.0], [4.1, 2.0], [-8.2, 0.6]]) boite(x, z, 1.1, 0.6, '#7e8c48', 0, '#e0d4c0')   // jardinières
+el('circle', { cx: px(-7.4), cy: pz(2.6), r: 7, fill: '#9a5a32' }); for (const a of [0, 1, 2]) el('circle', { cx: px(-7.0 + a * 0.3), cy: pz(3.0), r: 4, fill: '#e8c44a' })
+
+// numéros (mêmes que la légende)
+const P = {
+  la: [[-5, -5, 'Le flamboyant, en fosse plantée, hors de la venelle'], [6.4, -4.7, 'Les deux palmiers, en fosses'], [2.3, -1.6, 'Le zém, garé dans sa baie derrière la bordure'], [3.7, -3.05, 'Le lampadaire solaire, au-dessus du zém'], [0.6, 3.6, 'Le nom, planté dans son massif']],
+  j1: [[-0.2, -10.3, 'La maison-atelier de Spynel', 'Façade crème, claustra en briques, vitrine d\'affiches de ses réalisations : chaque affiche touchée ouvre un projet. C\'est la porte vers la maison en coupe.'], [6.2, 3.5, 'Le kiosque à bâche bleue', 'Avec son tabouret ; la bâche bat au vent, la radio grésille quand le son est mis.'], [-5.4, 2.9, 'Le banc béton et bois', 'Spynel peut s\'y asseoir quand on le laisse tranquille.'], [-2.9, 3.0, 'Jardinières et haies taillées', 'Le long des murets et sur la place, feuilles au vent.']],
+  j2: [[0.4, -6.4, 'Le muret crème et le portail à lattes', 'Le portail coulisse quand Spynel rentre.'], [-8.6, -10.6, 'La maison voisine vert sauge', ''], [7.6, -10.6, 'La maison voisine crème, panneaux solaires', ''], [-7.4, 3.8, 'La poule et ses poussins', 'Ils picorent et s\'écartent quand il approche.']],
+  code: [[0.4, -4.6, 'Le seuil pavé jusqu\'au portail, la baie du zém, l\'éclairage du soir', 'Peints dans le sol, comme la venelle.']],
+}
+let i = 0
+for (const [cle, liste] of Object.entries(P)) {
+  for (const [x, z, titre, detail = ''] of liste) {
+    i++
+    if (cle !== 'code' || true) num(x, z, i, cle === 'la')
+    const li = document.createElement('li')
+    li.innerHTML = `<span class="n ${cle === 'la' ? 'ok' : ''}">${i}</span><span><b>${titre}</b>${detail}</span>`
+    document.getElementById(cle).appendChild(li)
+  }
+}
+// boussole de lecture : la caméra regarde depuis le bas du plan
+texte(0.5, 5.3, '▲ le visiteur regarde d\'ici', { 'font-size': 13, opacity: .6 })
+</script>
+</body>
+</html>

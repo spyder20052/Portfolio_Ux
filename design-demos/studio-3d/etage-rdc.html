@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Affiches et campagnes · Spynel Kouton</title>
+  <meta name="description" content="Affiches et campagnes pour the ants, le BDE d'Epitech Bénin, et la soirée Halloween 2024.">
+  <meta name="robots" content="noindex">
+  <link rel="preload" as="image" href="/img/rdc-detoure.webp" imagesrcset="/img/rdc-detoure-720.webp 720w, /img/rdc-detoure.webp 855w" imagesizes="(max-aspect-ratio: 4/5) 100vw, 50vw" fetchpriority="high">
+  <link rel="preload" as="font" type="font/woff2" href="/polices/mourier.woff2" crossorigin>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <style>
+    @font-face { font-family: "Mourier"; src: url("/polices/mourier.woff2") format("woff2"); font-display: block; }
+    @font-face { font-family: "Lack"; src: url("/polices/lack.woff2") format("woff2"); font-display: swap; }
+
+    :root { --fond: #efece3; --encre: #2a2420; --doux: #6f6458; --brique: #90563a; --cobalt: #496185; --fil: #8a6a4c; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { background: var(--fond); color: var(--encre); font: 400 1rem/1.45 "Lack", system-ui, sans-serif; min-height: 100svh; overflow: hidden; }
+    a { color: inherit; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 3px; border-radius: 4px; }
+
+    .barre { position: fixed; z-index: 6; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
+      padding: clamp(.9rem, 2.4svh, 1.6rem) clamp(1.1rem, 3vw, 2.6rem); }
+    .marque { font-size: 1.15rem; text-decoration: none; letter-spacing: -.01em; }
+    .marque b { color: var(--brique); font-weight: 400; }
+    .barre nav { display: flex; gap: clamp(1rem, 2.4vw, 2.2rem); font-size: .95rem; }
+    .barre nav a { text-decoration: none; }
+    .barre nav a:hover { color: var(--brique); }
+
+    /* Le fil à sécher : tes affiches y pendent. */
+    .fil { position: absolute; z-index: 3; left: 0; right: 0; top: clamp(4.2rem, 10svh, 6rem); }
+    .fil-defile { overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+    .fil-defile::-webkit-scrollbar { display: none; }
+    .fil ol { position: relative; display: flex; align-items: flex-start; gap: clamp(.9rem, 1.6vw, 1.6rem); margin: 0; list-style: none;
+      padding: 0 clamp(1.1rem, 4vw, 3.4rem) 1.6rem; width: max-content; min-width: 100%; justify-content: center; }
+    .fil ol::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 1.5px; background: var(--fil); opacity: .75; }
+    .fil li { scroll-snap-align: center; }
+    .groupe { align-self: flex-start; margin-top: 2px; padding: .35rem .55rem .3rem; font-size: .72rem; line-height: 1.2; color: var(--doux); background: #e6dfd2; border-radius: 3px; text-align: center; }
+    .groupe b { display: block; color: var(--encre); font-weight: 400; font-size: .82rem; }
+    .affiche { display: block; padding: 0; border: 0; background: none; cursor: zoom-in; transform-origin: 50% 0; transform: rotate(var(--r, 0deg));
+      animation: balance var(--d, 6s) ease-in-out infinite alternate; will-change: transform; }
+    .affiche img { display: block; height: clamp(140px, min(22svh, 11.2vw), 210px); width: auto; box-shadow: 0 10px 18px -10px rgba(60,40,25,.45), 0 1px 2px rgba(60,40,25,.2); }
+    @keyframes balance { from { transform: rotate(calc(var(--r, 0deg) - 1.2deg)); } to { transform: rotate(calc(var(--r, 0deg) + 1.2deg)); } }
+
+    /* La pièce, avec le chiffre de l'étage en claustra derrière. */
+    .piece { position: absolute; left: 50%; bottom: clamp(.5rem, 3svh, 2rem); translate: -50% 0; width: min(50vw, 64svh); }
+    .piece img { position: relative; display: block; width: 100%; height: auto; }
+    .chiffre { position: absolute; left: 50%; top: 3%; translate: -50% 0; margin: 0; white-space: nowrap; font: 400 min(13vw, 17svh)/.8 "Mourier", monospace; letter-spacing: .02em; color: var(--brique);
+      color: var(--brique); pointer-events: none; }
+
+
+    .etages { position: absolute; z-index: 4; right: clamp(1.1rem, 3vw, 2.6rem); top: 58%; translate: 0 -50%; margin: 0; padding: 0; list-style: none;
+      display: flex; flex-direction: column; gap: .45rem; }
+    .etages a { display: flex; align-items: center; justify-content: flex-end; gap: .7rem; text-decoration: none; font-size: .9rem; color: var(--doux); }
+    .etages a:hover, .etages a[aria-current="page"] { color: var(--encre); }
+    .etages i { font: normal 400 .95rem/1 "Lack", system-ui, sans-serif; width: 2.3rem; height: 2.3rem; display: grid; place-items: center; border-radius: 50%;
+      color: var(--encre); background: radial-gradient(circle at 50% 35%, #fbfaf6, #ddd5c7); box-shadow: inset 0 -1px 2px rgba(60,40,25,.25), 0 1px 0 #fff; }
+    .etages a[aria-current="page"] i { color: #fff; background: radial-gradient(circle at 50% 35%, #b07656, var(--brique)); }
+
+    /* L'affiche sortie du fil, avec son cartel. */
+    dialog { border: 0; padding: 0; background: transparent; max-width: none; max-height: none; width: 100vw; height: 100svh; }
+    dialog::backdrop { background: rgba(239,236,227,.94); }
+    .vue { height: 100%; display: grid; grid-template-columns: auto minmax(14rem, 20rem); gap: clamp(1.5rem, 4vw, 4rem); align-items: center;
+      justify-content: center; padding: 4.5rem clamp(1rem, 4vw, 4rem) 2rem; }
+    .vue img { display: block; max-height: calc(100svh - 7rem); max-width: 60vw; width: auto; height: auto; box-shadow: 0 30px 50px -30px rgba(60,40,25,.6);
+      animation: sort .45s cubic-bezier(.2,.8,.2,1); }
+    @keyframes sort { from { opacity: 0; translate: 0 -24px; rotate: -2deg; } }
+    .cartel .surtitre { margin-bottom: .4rem; }
+    .cartel h2 { margin: 0 0 .6rem; font-weight: 400; font-size: 2rem; line-height: 1.05; }
+    .cartel p { margin: 0 0 1.2rem; color: var(--doux); }
+        .boutons { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .boutons button { font: inherit; font-size: 1.15rem; line-height: 1; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 0; cursor: pointer;
+      background: #e4ddd0; color: var(--encre); }
+    .boutons .fermer { background: var(--encre); color: var(--fond); }
+
+    @media (prefers-reduced-motion: reduce) { .affiche { animation: none; } .vue img { animation: none; } }
+
+    /* Téléphone : le fil défile au doigt, la pièce dessous, l’ascenseur en bas. */
+    @media (max-aspect-ratio: 4/5) {
+      body { overflow-x: clip; overflow-y: auto; }
+      .barre { background: linear-gradient(var(--fond) 60%, transparent); }
+      .barre nav a:not(.contact) { display: none; }
+      .fil { position: relative; top: auto; padding-top: 4.4rem; }
+      .fil ol { justify-content: flex-start; }
+      main { min-height: 100svh; display: flex; flex-direction: column; }
+      .piece { position: relative; left: auto; bottom: auto; translate: none; width: 100vw; margin: auto 0; }
+      .chiffre { font-size: 15.5vw; top: 2%; }
+      .piece { padding-bottom: 6.5rem; }
+            .etages { position: fixed; top: auto; translate: none; left: 0; right: 0; bottom: 0; flex-direction: row; justify-content: space-between;
+        gap: .4rem; padding: .8rem 1.25rem max(.9rem, env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--fond) 35%); }
+      .etages li { flex: 1; }
+      .etages a { flex-direction: column-reverse; gap: .35rem; justify-content: center; font-size: .78rem; }
+      .etages .loin { display: none; }
+      .etages i { width: 2.6rem; height: 2.6rem; }
+      .vue { grid-template-columns: 1fr; align-content: start; overflow: auto; padding-top: 1.2rem; }
+      .vue img { max-width: 100%; max-height: 62svh; margin: 0 auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="barre">
+    <a class="marque" href="/habillage.html">kspynel<b>.</b></a>
+    <nav aria-label="Principal">
+      <a href="/etage-rdc.html">Réalisations</a>
+      <a href="#toit">À propos</a>
+      <a class="contact" href="mailto:kspynel@gmail.com">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="fil" aria-label="Affiches au séchage">
+      <div class="fil-defile">
+        <ol id="fil"></ol>
+      </div>
+    </section>
+
+    <div class="piece">
+      <h1 class="chiffre">Affiches</h1>
+      <img src="/img/rdc-detoure.webp" srcset="/img/rdc-detoure-720.webp 720w, /img/rdc-detoure.webp 855w" sizes="(max-aspect-ratio: 4/5) 100vw, 50vw" fetchpriority="high" alt="L'imprimerie : la table de sérigraphie, les encres, le meuble à plans et les affiches au mur." width="855" height="775">
+    </div>
+
+
+    <ul class="etages" aria-label="Étages de la maison">
+      <li class="loin"><a href="#toit"><span>À propos</span><i aria-hidden="true">T</i></a></li>
+      <li><a href="#e3"><span>Films</span><i aria-hidden="true">3</i></a></li>
+      <li><a href="#e2"><span>Sites</span><i aria-hidden="true">2</i></a></li>
+      <li><a href="#e1"><span>Identités</span><i aria-hidden="true">1</i></a></li>
+      <li><a href="/etage-rdc.html" aria-current="page"><span>Affiches</span><i aria-hidden="true">0</i></a></li>
+      <li class="loin"><a href="/habillage.html"><span>La rue</span><i aria-hidden="true">R</i></a></li>
+    </ul>
+  </main>
+
+  <dialog id="vue" aria-labelledby="vue-titre">
+    <div class="vue">
+      <img id="vue-img" alt="">
+      <div class="cartel">
+        <p class="surtitre" id="vue-projet"></p>
+        <h2 id="vue-titre"></h2>
+        <p id="vue-texte"></p>
+        <div class="boutons">
+          <button type="button" data-pas="-1" aria-label="Affiche précédente">←</button>
+          <button type="button" data-pas="1" aria-label="Affiche suivante">→</button>
+          <button type="button" class="fermer" data-fermer aria-label="Fermer">×</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    // Tes affiches, telles que les décrivent tes fiches.
+    const BDE = { court: 'BDE', projet: 'Campagnes BDE', client: 'the ants, BDE d’Epitech Bénin', annee: '2026' };
+    const HAL = { court: 'Halloween', projet: 'Halloween BDE', client: 'the ants, BDE d’Epitech Bénin', annee: '2024' };
+    const AFFICHES = [
+      { f: 'movie-night', titre: 'La Movie Night', texte: 'La soirée ciné du 28 mars à Future Studio, popcorn et boisson offerts.', l: 1200, h: 1697, ...BDE },
+      { f: 'ma-campagne', titre: 'Ma campagne', texte: 'Ma candidature au poste de designer du BDE.', l: 1200, h: 2133, ...BDE },
+      { f: 'hack-snack', titre: 'Hack & Snack', texte: 'Une soirée pour coder, jouer et manger.', l: 1200, h: 1200, ...BDE },
+      { f: 'competition', titre: 'La compétition', texte: 'Hack & Snack puis Game & Chill, et les récompenses à gagner.', l: 1200, h: 1697, ...BDE },
+      { f: 'voeux', titre: 'Les vœux', texte: 'Les vœux du BDE pour la nouvelle année.', l: 1200, h: 1401, ...BDE },
+      { f: 'halloween', titre: 'L’affiche', texte: 'La soirée du samedi 1er novembre, à Cotonou, lieu mystère.', l: 1200, h: 1800, ...HAL },
+      { f: 'dj-charity', titre: 'DJ Charity', texte: 'L’une des deux têtes d’affiche de la soirée.', l: 1200, h: 1800, ...HAL },
+      { f: 'dj-alex-panda', titre: 'DJ Alex Panda', texte: 'L’autre tête d’affiche de la soirée.', l: 1200, h: 1800, ...HAL },
+    ];
+    const fil = document.getElementById('fil');
+    const angles = [-2.2, 1.4, -0.8, 2.1, -1.6, 1.1, -2.4, 1.8];
+    AFFICHES.forEach((a, i) => {
+      if (i === 0 || AFFICHES[i - 1].projet !== a.projet) {
+        const g = document.createElement('li'); g.className = 'groupe';
+        g.innerHTML = `<b>${a.court}</b>${a.annee}`; fil.append(g);
+      }
+      const li = document.createElement('li');
+      li.innerHTML = `<button type="button" class="affiche" style="--r:${angles[i]}deg;--d:${5 + (i % 3) * 1.3}s" aria-label="Voir l’affiche ${a.titre}">
+        <img src="/affiches/fil/${a.f}.webp" alt="" width="${a.l}" height="${a.h}" loading="${i < 4 ? 'eager' : 'lazy'}" decoding="async"></button>`;
+      li.firstElementChild.addEventListener('click', () => ouvre(i));
+      fil.append(li);
+    });
+
+    const vue = document.getElementById('vue'); let courant = 0;
+    function montre(i) {
+      courant = (i + AFFICHES.length) % AFFICHES.length; const a = AFFICHES[courant];
+      const img = document.getElementById('vue-img');
+      img.src = `/affiches/${a.f}.webp`; img.alt = `${a.titre}, affiche pour ${a.client}.`; img.width = a.l; img.height = a.h;
+      img.style.animation = 'none'; img.offsetWidth; img.style.animation = '';
+      document.getElementById('vue-projet').textContent = `${a.projet} · ${a.annee}`;
+      document.getElementById('vue-titre').textContent = a.titre;
+      document.getElementById('vue-texte').textContent = a.texte;
+    }
+    function ouvre(i) { montre(i); vue.showModal(); }
+    vue.addEventListener('click', (e) => {
+      if (e.target.closest('[data-fermer]')) vue.close();
+      const pas = e.target.closest('[data-pas]'); if (pas) montre(courant + Number(pas.dataset.pas));
+    });
+    vue.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') montre(courant + 1);
+      if (e.key === 'ArrowLeft') montre(courant - 1);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+  <!-- Mesure d'audience : une visite par session, sans cookie ni donnée personnelle (api/visit.mjs, lecture : npm run stats) -->
+  <script>
+    (function () {
+      if (/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname) || location.protocol === 'file:') return;
+      try {
+        if (sessionStorage.getItem('pf-visit')) return;
+        sessionStorage.setItem('pf-visit', '1');
+        var id = localStorage.getItem('pf-visitor');
+        if (!id) {
+          id = (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).replace(/[^a-z0-9]/gi, '').slice(0, 20).toLowerCase();
+          localStorage.setItem('pf-visitor', id);
+        }
+        var w = window.innerWidth;
+        var payload = JSON.stringify({ v: id, d: w < 700 ? 'm' : w < 1100 ? 't' : 'd', r: document.referrer, p: location.pathname });
+        if (!(navigator.sendBeacon && navigator.sendBeacon('/api/visit', payload))) {
+          fetch('/api/visit', { method: 'POST', body: payload, keepalive: true }).catch(function () {});
+        }
+      } catch (e) { /* stockage bloqué : la visite n'est pas comptée */ }
+    })();
+  </script>

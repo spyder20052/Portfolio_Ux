@@ -7,3 +7,11 @@ dist
 # Les rendus bruts du decor : lourds, et reproduits dans public/assets/hero/
 design-demos/entrees/*
 !design-demos/entrees/LISEZ-MOI.md
+
+# Films de présentation : rushes, assets dérivés et rendus sont lourds et se régénèrent
+design-demos/films/*/rush/*
+!design-demos/films/*/rush/*.py
+design-demos/films/*/assets/*
+!design-demos/films/*/assets/fonts/
+design-demos/films/*/out/
+design-demos/films/*/audio/

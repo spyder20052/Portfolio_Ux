@@ -1,0 +1,14 @@
+[
+  {"nom": "clic", "duree": 0.5, "prompt": "A single soft click of a modern computer mouse, close-up, crisp and subtle, no room reverb"},
+  {"nom": "tap", "duree": 0.5, "prompt": "A single soft finger tap on a smartphone glass screen, subtle, close-up, no reverb"},
+  {"nom": "souffle", "duree": 1.0, "prompt": "Smooth airy whoosh transition, soft and elegant, cinematic, no impact"},
+  {"nom": "cartes", "duree": 1.0, "prompt": "Paper cards quickly flipped and shuffled on a table, light and crisp"},
+  {"nom": "tampon", "duree": 0.6, "prompt": "Rubber stamp pressed firmly on paper, single realistic hit, close-up"},
+  {"nom": "feutre", "duree": 0.6, "prompt": "Marker pen quickly drawing a line on paper, realistic, close-up"},
+  {"nom": "nappe", "duree": 1.5, "prompt": "Deep soft cinematic swell rising into a warm low boom, smooth and modern"},
+  {"nom": "carton", "duree": 1.5, "prompt": "Clothes dropping into a cardboard box, then the flaps folding shut with a soft thud, realistic"},
+  {"nom": "deballage", "duree": 1.0, "prompt": "Cardboard box flaps opening quickly, satisfying unboxing sound, realistic"},
+  {"nom": "pieces", "duree": 1.0, "prompt": "A few coins dropping into a hand, soft and satisfying, close-up"},
+  {"nom": "rembobinage", "duree": 1.0, "prompt": "Cassette tape rewinding fast, mechanical whir, short"},
+  {"nom": "clavier", "duree": 1.0, "prompt": "Fast soft typing on a modern laptop keyboard, short burst"}
+]

@@ -1,0 +1,44 @@
+.dedans .indice,.dedans .signe { display:none }
+#visite { position:fixed; inset:0; color:#38271e }
+#visite button,#visite a { font:inherit; color:inherit; cursor:pointer }
+#visite button { border:0; background:none }
+#visite :focus-visible { outline:3px solid #496185; outline-offset:3px }
+#visite .defile { position:absolute; inset:0; overflow-y:hidden; touch-action:pinch-zoom; overscroll-behavior:contain; scroll-snap-type:y mandatory; scrollbar-width:none; outline-offset:-4px }
+.defile>div { height:100%; scroll-snap-align:start; scroll-snap-stop:always }
+#visite .retour,#visite .fermer { position:absolute; top:1rem; left:1rem; background:#fff9ec; padding:.55rem 1rem; border-radius:2rem; z-index:1 }
+.catalogue { position:absolute; left:68%; right:4%; top:50%; transform:translateY(-50%) }
+.catalogue small { color:#88402b; font-size:1rem }
+.catalogue h2 { font:inherit; font-size:clamp(2rem,3.2vw,4.2rem); line-height:1.04; letter-spacing:-.05em; margin:.5rem 0 1.6rem }
+.projets { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem }
+#visite .projets button { padding:0; display:flex; align-items:center; text-align:left; gap:.65rem; font-size:.94rem }
+.projets img { width:clamp(38px,4vw,65px); height:clamp(45px,5vw,74px); object-fit:cover; border-radius:3px }
+.projets button:hover span { text-decoration:underline }
+.projets p,.projets a { grid-column:1/-1 }
+.catalogue nav { display:flex; gap:.3rem; margin-top:2rem; border-top:1px solid #38271e40; padding-top:1rem }
+#visite nav button,#visite footer button { border-radius:2rem; padding:.65rem; min-width:2.6rem }
+#visite nav button[aria-current=step],#visite footer button { background:#38271e; color:#fff9ec }
+.catalogue>p { font-size:.85rem; color:#634f42 }
+#visite dialog { border:0; background:#f5efe4; color:inherit; padding:0; width:100%; height:100%; max-width:none; max-height:none }
+.media { height:calc(100% - 7rem); box-sizing:border-box; padding:4rem 3vw 0; display:grid; place-items:center; grid-template:100%/100% }
+.media>* { max-width:100%;max-height:100%;box-shadow:0 16px 44px #38271e25 }
+#visite footer { height:7rem; display:flex; align-items:center; justify-content:center; gap:2rem; text-align:center }
+#visite footer h2 { font:inherit; font-size:1.4rem; margin:0 }
+#visite footer span { font-size:.86rem }
+@media (max-width:760px),(max-aspect-ratio:1/1) {
+ .catalogue { inset:auto 0 0; transform:none; padding:1rem 5vw max(1rem,env(safe-area-inset-bottom)); background:#f5efe4; border-radius:1.3rem 1.3rem 0 0 }
+ .catalogue small { font-size:.8rem }
+ .catalogue h2 { font-size:1.6rem; margin:.2rem 0 .75rem }
+ .projets { display:flex; overflow-x:auto; scrollbar-width:none }
+ #visite .projets button { flex-direction:column; gap:.25rem; align-items:flex-start; font-size:.75rem; white-space:nowrap }
+ .projets img { width:5rem; height:3.65rem }
+ .catalogue nav { margin-top:.8rem; padding-top:.55rem; justify-content:space-between }
+ .catalogue>p { display:none }
+ .projets:has(a) { display:block }
+ #visite footer { gap:.6rem }
+}
+@media(max-height:600px) and (orientation:landscape) {
+ .catalogue { inset:3.6rem 1rem 0 67%; transform:none; overflow:auto; padding:.4rem }
+ .catalogue h2 { font-size:1.3rem; margin:.3rem 0 }
+ .projets { display:flex; overflow-x:auto }
+ .catalogue nav { margin-top:.4rem; padding-top:.4rem }
+}

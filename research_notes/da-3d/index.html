@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio 3D, trois mondes</title>
+<meta name="claude:search" content="Planche de direction artistique pour un portfolio en 3D interactive au style illustré et arcade. Elle réunit des références de sites 3D primés et d'images Pinterest, trois directions de monde à comparer avec leur parcours, un guide en papier animé, la méthode de fabrication des assets et des prompts de génération à copier.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;800&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141210);--ink:light-dark(#1e1a17,#efe9e1);--mute:light-dark(#5d554d,#b3aaa0);--line:light-dark(#e6e0d8,#2c2824);--soft:light-dark(#f6f2ec,#1d1a17);--zem:#f2c230;--lat:#b5502e;--lag:#1f5e8c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Gabarito,system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px);font-weight:800;margin-bottom:14px}
+h2{font-size:clamp(26px,3.4vw,38px);font-weight:800;margin-bottom:12px}
+h3{font-size:21px;font-weight:600;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit;text-underline-offset:3px}
+img{max-width:100%;display:block}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.lead{font-size:18px;color:var(--mute)}
+nav.scroll{display:flex;gap:18px;overflow-x:auto;white-space:nowrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-weight:600;font-size:15px}
+nav.scroll a{flex:none;text-decoration:none;padding:8px 0}
+nav.scroll a:hover,nav.scroll a:focus-visible{text-decoration:underline}
+.hero{background:var(--zem);color:#1e1a17}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,48px);align-items:center}
+.hero .lead{color:#3b3228}
+.mosaic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mosaic img{aspect-ratio:1/1;object-fit:cover;border-radius:10px;width:100%}
+.mosaic img:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:auto;height:100%}
+.verdict{margin-top:18px;background:#1e1a17;color:#fff;border-radius:14px;padding:16px 18px}
+.verdict b{color:var(--zem)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.fact{border-top:3px solid var(--ink);padding-top:12px}
+.fact.no{border-color:var(--lat)}
+.sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:22px}
+.site img{aspect-ratio:1.92/1;object-fit:cover;border-radius:10px;width:100%;background:var(--soft)}
+.site h3{font-size:18px;margin:10px 0 2px}
+.site .meta{font-size:13px;color:var(--mute);margin-bottom:4px}
+.site p{font-size:15px;margin:0}
+.guide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px}
+.dir{border-top:1px solid var(--line)}
+.dir .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.tag{display:inline-block;font-size:14px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--ink);color:var(--bg);margin-bottom:10px}
+.tag.rec{background:var(--lat);color:#fff}
+.refs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.refs img{aspect-ratio:1/1;object-fit:cover;border-radius:8px;width:100%}
+.sw{display:flex;gap:6px;margin:12px 0 4px;flex-wrap:wrap}
+.sw span{width:44px;height:44px;border-radius:8px;border:1px solid var(--line)}
+.swl{font-size:13px;color:var(--mute)}
+ol.steps{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+ol.steps li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+ol.steps b{font-family:Gabarito,sans-serif;font-weight:600}
+.risk{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15px;margin-top:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.box{background:var(--soft);border-radius:14px;padding:18px}
+.box h3{font-size:19px}
+.box p,.box li{font-size:15px}
+.box ul{padding-left:18px;margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:Gabarito,sans-serif;font-weight:600}
+.prompt{margin-top:22px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.prompt header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;background:var(--soft)}
+.prompt header h3{margin:0;font-size:18px}
+.prompt pre{margin:0;padding:16px;white-space:pre-wrap;font:14px/1.55 ui-monospace,Menlo,monospace;overflow-x:auto}
+.prompt .att{padding:0 16px 14px;font-size:14px;color:var(--mute)}
+.prompt .att code{overflow-wrap:anywhere}
+button{font:600 15px "Hanken Grotesk",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--lat);outline-offset:2px}
+.ask{background:var(--lag);color:#fff}
+.ask .box{background:rgba(255,255,255,.1)}
+.small{font-size:13px;color:var(--mute)}
+@media(max-width:860px){.hero .in,.guide,.dir .in,.facts,.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}ol.steps li{grid-template-columns:minmax(0,1fr);gap:2px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="in">
+    <div>
+      <h1>Un Cotonou de poche, traversé par un Spynel en papier</h1>
+      <p class="lead">Trois mondes en 3D illustrée pour refaire le portfolio, tirés d'une recherche sur les sites 3D primés et sur Pinterest. Un même guide les relie : toi, en pantin de papier peint, seule figure plate dans un monde en volume.</p>
+      <div class="verdict"><b>Ma recommandation : A, « Zém ».</b> Tu traverses la ville sur un taxi-moto. Chaque projet est une boutique, signalée par une enseigne peinte à la main. On peut y ajouter l'ouverture en coupe de B à l'intérieur des boutiques.</div>
+    </div>
+    <div class="mosaic">
+      <img src="pin-town4.jpg" alt="Ville miniature stylisée en 3D, vue de haut">
+      <img src="pin-sign3.jpg" alt="Enseigne de coiffeur peinte à la main, Afrique de l'Ouest">
+      <img src="pin-gan0.jpg" alt="Vue aérienne de Ganvié, îlots et maisons sur pilotis">
+      <img src="pin-moto5.jpg" alt="Moto cartoon en 3D aux formes rondes">
+      <img src="pin-cut3.jpg" alt="Restaurant illustré en coupe isométrique">
+      <img src="pin-gan5.jpg" alt="Maison jaune sur pilotis à Ganvié">
+    </div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#constats">Ce que font les autres</a>
+  <a href="#guide">Le guide en papier</a>
+  <a href="#a">A · Zém</a>
+  <a href="#b">B · La coupe</a>
+  <a href="#c">C · Ganvié la nuit</a>
+  <a href="#parcours">Le parcours</a>
+  <a href="#fabrication">Fabrication</a>
+  <a href="#prompts">Prompts</a>
+  <a href="#reponse">Ta réponse</a>
+</nav>
+
+<section class="band" id="constats">
+  <div class="in">
+    <h2>Les sites 3D primés se ressemblent tous</h2>
+    <p class="lead">14 sites ouverts et vérifiés le 19 décembre 2026, de 2024 à 2026, plus 70 images Pinterest relevées sur 9 tableaux et 4 recherches. La place est libre sur trois points.</p>
+    <div class="facts">
+      <div class="fact">
+        <h3>Ce que tout le monde fait</h3>
+        <p>Une île ou une planète fermée vue de haut, un petit véhicule ou un personnage en 3D, un écran de chargement en pourcentage. Le visiteur doit apprendre des contrôles avant de voir un seul projet. Les villes sont génériques, et le téléphone reçoit une version dégradée.</p>
+      </div>
+      <div class="fact no">
+        <h3>Ce que personne ne fait</h3>
+        <p>Aucun site primé trouvé ne met un personnage 2D illustré dans un monde 3D : on le voit dans le jeu vidéo (Octopath, Paper Mario), pas sur le web. Aucun monde ne dit d'où vient son auteur. Seuls Bruno Simon et Messenger sont vraiment pensés pour un doigt. Et la recherche n'a trouvé aucun portfolio 3D primé dont l'auteur soit établi en Afrique.</p>
+      </div>
+    </div>
+    <div class="sites" id="sites"></div>
+  </div>
+</section>
+
+<section class="band" id="guide" style="background:var(--soft)">
+  <div class="in guide">
+    <div>
+      <h2>Le guide : toi, en pantin de papier</h2>
+      <p>Chez Bruno Simon, c'est une voiture. Chez nous, c'est toi : une figurine découpée dans du papier épais, peinte à la gouache, avec un liseré blanc tout autour et des attaches parisiennes aux épaules, aux coudes, aux hanches et aux genoux. C'est la seule chose plate du monde, comme les figurines en papier de Génie en coupe dans leurs maquettes Blender.</p>
+      <p>Il réagit à tout : il se penche dans les virages, klaxonne, salue, sursaute quand on percute un cône, montre une enseigne du doigt. Quand il change de direction, la feuille se retourne. C'est le geste de Paper Mario, et ça évite de dessiner huit angles.</p>
+      <p>Les attaches parisiennes servent aussi à l'animer. On découpe le pantin en pièces, on le monte sur des os dans Blender, puis on rend chaque animation en planche de sprites. Toutes les images restent identiques au modèle, et une nouvelle animation ne coûte presque rien. Un pantin articulé, c'est ce qu'il est vraiment : l'effet marionnette n'est donc pas un défaut ici.</p>
+    </div>
+    <div>
+      <h3>Sa planche de sprites, premier jet</h3>
+      <div class="chips" id="anims"></div>
+      <h3 style="margin-top:20px">Expressions</h3>
+      <div class="chips" id="faces"></div>
+      <div class="refs" style="margin-top:20px;grid-template-columns:repeat(4,minmax(0,1fr))"><a href="https://www.pinterest.com/pin/318418636161168215/"><img src="pin-pup1.jpg" alt="Pantin en papier peint à attaches parisiennes" loading="lazy"></a><a href="https://www.pinterest.com/pin/857443216582144915/"><img src="pin-pup2.jpg" alt="Pantin en papier découpé, tenu à la main" loading="lazy"></a><a href="https://www.pinterest.com/pin/277815870744323594/"><img src="pin-pup6.jpg" alt="Robe en papier articulée par des attaches" loading="lazy"></a><a href="https://www.pinterest.com/pin/1110981801821403616/"><img src="pin-pup7.jpg" alt="Figurine plate en papier tenue dans la main" loading="lazy"></a></div><p class="small" style="margin-top:14px">Photo de référence : public/profil.png. Un autre style de personnage reste possible (cartoon lisse façon « Gary », pixel) si le papier ne te parle pas.</p>
+    </div>
+  </div>
+</section>
+
+<div id="dirs"></div>
+
+<section class="band" id="parcours" style="background:var(--soft)">
+  <div class="in">
+    <h2>Le parcours de A, du premier au dernier écran</h2>
+    <p class="lead">Chaque étape a son personnage, son action, son contact avec le visiteur et sa fin. Ce plan servira de feuille de route : on construira une étape à la fois, après ta validation.</p>
+    <ol class="steps" id="steps"></ol>
+  </div>
+</section>
+
+<section class="band" id="fabrication">
+  <div class="in">
+    <h2>Comment on fabrique un monde de modeleur sans modeleur</h2>
+    <p class="lead">Tu as refusé la 3D faite de formes simples en code, même texturée. Chaque objet part donc d'un dessin que tu génères. Il est passé en 3D, puis repris dans Blender au niveau d'un vrai modeleur.</p>
+    <div class="grid3">
+      <div class="box"><h3>1. Le dessin</h3><p>Un prompt par objet. L'objet est vu de trois quarts, en lumière plate et sans ombre, sur fond uni : c'est ce qui donne les meilleurs volumes à l'étape suivante. Une feuille de style commune fixe la palette, les biseaux et le grain de peinture.</p></div>
+      <div class="box"><h3>2. Le volume</h3><p>Meshy (3 modèles texturés par mois en gratuit, licence CC BY, usage commercial avec crédit). TRELLIS.2 (licence MIT) et Hunyuan3D 2.1 tournent sur les espaces Hugging Face, environ 5 minutes de GPU par jour avec un compte. Ces outils sortent des maillages trop lourds : ils ne servent que de point de départ.</p></div>
+      <div class="box"><h3>3. Blender</h3><p>Je pilote Blender par scripts : retopologie ou décimation, couleur repeinte en aplats dans un seul atlas de dégradés, lumière cuite dans la texture, contours, export glb compressé en Meshopt. Toi, tu valides objet par objet.</p></div>
+    </div>
+    <h3 style="margin-top:32px">Budgets, pour tenir sur un téléphone moyen</h3>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Couche</th><th>Cible</th><th>Pourquoi</th></tr></thead>
+      <tbody id="budget"></tbody>
+    </table></div>
+    <p class="small" style="margin-top:10px">Poids de three.js mesurés en gzip sur la version r187. Le reste est un budget proposé, pas encore mesuré. Le monde complet dépassera 1,5 Mo sur toute la visite : la limite vaut pour le premier chargement, le reste arrive pendant qu'on roule. C'est à valider avec toi.</p>
+  </div>
+</section>
+
+<section class="band" id="prompts" style="background:var(--soft)">
+  <div class="in">
+    <h2>Quatre images pour trancher</h2>
+    <p class="lead">Avant tout le reste : ton pantin, puis une image clé par monde. Chaque prompt est complet, à coller tel quel dans GPT-image, Midjourney ou Nano Banana, avec les fichiers indiqués en pièces jointes. La bibliothèque complète (bâtiments, enseignes, moto, accessoires, planches d'animation) viendra une fois le monde choisi.</p>
+    <div id="prompts-list"></div>
+  </div>
+</section>
+
+<section class="band ask" id="reponse">
+  <div class="in">
+    <h2>Ce qu'il me faut pour avancer</h2>
+    <div class="grid3">
+      <div class="box"><h3>Ton choix</h3><p>A, B ou C, ou un mélange (par exemple A avec les boutiques qui s'ouvrent en coupe comme dans B). Rien n'est construit avant.</p></div>
+      <div class="box"><h3>Les images</h3><p>Génère le pantin et les trois images clés avec les prompts ci-dessus : on choisira sur de vraies images, pas sur des mots.</p></div>
+      <div class="box"><h3>Ton avis sur le pantin</h3><p>Papier peint à attaches parisiennes, cartoon lisse ou pixel ? Le personnage porte tout le site : c'est le premier choix à verrouiller, avant même le monde.</p></div>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sites=[
+ ['site-bruno.jpg','Bruno Simon, 2025','https://bruno-simon.com','Three.js en WebGPU avec repli WebGL, physique Rapier','Le monde est l\'interface, presque sans HTML. Sur téléphone : un doigt pour conduire, et un bouton « I\'m stuck! » qui ramène au dernier point de reprise.'],
+ ['site-messenger.jpg','Messenger, abeto, 2025','https://messenger.abeto.co','Awwwards Site du jour et Developer Award','Toutes les couleurs du monde tiennent dans un atlas de 16 × 16 pixels : on change d\'ambiance d\'un coup. Jouable à un doigt, sans tutoriel.'],
+ ['site-igloo.jpg','Igloo Inc, 2024','https://www.igloo.inc','Webby 2026, Awwwards Site du jour et Developer Award','L\'interface est dessinée en WebGL, donc rien à recalculer pour le navigateur. Une intro générée par le code, qui ne pèse presque rien.'],
+ ['site-aurel.jpg','Aurel\'s Grand Theater, 2025','https://aurelienvigne.com','FWA du jour, Awwwards Site du jour (selon Codrops)','Un petit personnage casse des objets et débloque des pages secrètes. Chaque système tourne à sa propre cadence pour épargner la machine.'],
+ ['site-laxenaire.jpg','Martin Laxenaire, 2025','https://www.martin-laxenaire.fr','Awwwards mention honorable','Un ton cartoon rétro. Chaque scène-énigme peut se sauter. En mouvement réduit, tout le jeu disparaît au profit d\'une image fixe.'],
+ ['site-bricelab.jpg','Brice Deguigne, 2026','https://www.bricelab.dev','Three.js en WebGPU','La meilleure méthode trouvée pour le téléphone : qualité choisie selon la puce, baissée dès que ça saccade, puis mémorisée. Le premier chargement est passé de 8,8 Mo à 3 Mo.'],
+ ['site-paodao.jpg','Where Worlds Take Shape, 2026','https://paodao.fr','Awwwards Site du jour','Les projets se découvrent en explorant et par des mini-jeux, sans menu.'],
+ ['site-garance.jpg','Gary et la forêt infinie, 2025','https://play.garance.com','Awwwards Site du jour','Un personnage cartoon attachant porte tout le site. Le sujet (l\'épargne) passe par un geste de jeu plutôt que par du texte.']
+];
+document.getElementById('sites').innerHTML=sites.map(([i,t,u,m,p])=>`<article class="site"><a href="${u}"><img src="${i}" alt="Image de partage de ${esc(t)}" loading="lazy"></a><h3><a href="${u}">${esc(t)}</a></h3><div class="meta">${esc(m)}</div><p>${esc(p)}</p></article>`).join('');
+
+const anims=['Ralenti moteur','Démarrage au kick','Roule, boucle de 8 images','Freinage','Virage penché, gauche et droite','Klaxon','Saut sur un dos-d\'âne','Salut de la main','Rebond comique après un choc','Descend de la moto','Marche','Montre du doigt','Feuille qui se retourne','Célébration de fin'];
+const faces=['Content','Surpris','Concentré','Éclat de rire','Clin d\'œil','Décidé'];
+document.getElementById('anims').innerHTML=anims.map(a=>`<span class="chip">${esc(a)}</span>`).join('');
+document.getElementById('faces').innerHTML=faces.map(a=>`<span class="chip">${esc(a)}</span>`).join('');
+
+const P='https://www.pinterest.com';
+const dirs=[
+ {id:'a',rec:true,name:'A · Zém',idea:'Tu traverses un Cotonou-jouet sur un zémidjan, et chaque projet est une boutique avec son enseigne peinte.',
+  body:['Le monde est une maquette de quartier en 3D peinte à la main : murs ocre, toits de tôle, latérite rouge, un rond-point, des chaises en plastique sous un parasol. Les projets sont des boutiques. Leurs enseignes sont peintes à la main comme celles des coiffeurs d\'Afrique de l\'Ouest, avec le visuel du projet à la place des coupes de cheveux.',
+   'On se gare devant une boutique et sa façade se déplie comme du papier. La fiche du projet sort alors en grand, avec ses vrais visuels et son film. Sur ordinateur, on conduit au clavier ou on clique là où aller. Sur téléphone, le zém va là où le doigt touche. Un bouton « Visite guidée » fait tout le trajet seul.'],
+  sig:'Les enseignes peintes : une typographie et une imagerie que personne n\'a mises dans un site 3D, et qui viennent de chez toi.',
+  pal:[['#B5502E','latérite'],['#C09B61','ocre, relevé sur l\'enseigne'],['#F2C230','jaune zém'],['#7FC3E8','ciel'],['#1E1A17','encre']],
+  refs:[['pin-town4.jpg','Ville miniature stylisée',P+'/ideas/stylized-town/954091306977/'],['pin-sign3.jpg','Enseigne de coiffeur peinte',P+'/jemhunt/african-shop-signs/'],['pin-sg0.jpg','Mur peint et taxi-moto dans la rue',P+'/pin/877850152389674434/'],['pin-zm2.jpg','Rue ouest-africaine en bande dessinée',P+'/pin/553028029234309429/'],['pin-zm8.jpg','Car rapide illustré, chargé de bagages',P+'/pin/859413541436955123/'],['pin-hp0.jpg','Étal de marché peint à la main',P+'/dwightart/3d-environment-hand-painted-dan/']],
+  risk:'C\'est le plus proche de Bruno Simon, puisqu\'on conduit un véhicule. Trois choses nous en éloignent : le pilote en papier, une vraie ville, et une conduite pensée pour le pouce. Il faut aussi des collisions légères et un chemin qui ne se perd jamais.'},
+ {id:'b',name:'B · La coupe',idea:'Ta maison-atelier est ouverte en coupe comme une maison de poupée, et on la descend étage par étage.',
+  body:['C\'est une seule grande maquette posée sur un établi, filmée caméra à l\'épaule comme tes vidéos de Génie en coupe validées. Chaque étage est une section : l\'imprimerie pour les affiches, l\'atelier de peinture d\'enseignes pour les identités, la salle des écrans pour les interfaces et les sites, la régie pour les films. Le toit, avec sa citerne et son antenne, sert au contact.',
+   'Le défilement fait descendre la caméra, et le pantin joue l\'action de chaque étage : il tire une affiche sous la presse, peint une enseigne, allume un écran. Défiler à la verticale est le geste naturel du téléphone.'],
+  sig:'La coupe elle-même : la maison s\'ouvre, et on voit le travail se faire.',
+  pal:[['#C8A571','carton kraft'],['#F4EFE6','papier'],['#2D5DA8','bleu d\'atelier'],['#D9472B','rouge de presse'],['#1B1B1F','encre']],
+  refs:[['pin-cut3.jpg','Restaurant en coupe',P+'/ideas/isometric-cutaway/942827018762/'],['pin-cut9.jpg','Immeuble en coupe sur rue',P+'/ideas/isometric-cutaway/942827018762/'],['pin-cut1.jpg','Maison en coupe bichrome',P+'/ideas/isometric-cutaway/942827018762/']],
+  risk:'C\'est le plus sûr et le plus léger : un seul décor, une caméra sur rail. C\'est aussi le moins libre, le moins « arcade », et le plus proche d\'un défilement narratif classique. Le visiteur doit pouvoir jouer à chaque étage, sinon on retombe dans le « trop plat ».'},
+ {id:'c',name:'C · Ganvié la nuit',idea:'Un archipel de maisons sur pilotis au crépuscule, que tu traverses en pirogue. Chaque maison visitée allume sa lanterne.',
+  body:['Le monde est une lagune inspirée de Ganvié. Les îlots de jacinthes d\'eau forment une carte naturelle, et chaque maison sur pilotis est un projet. Le pantin pagaie, accoste, et la maison s\'éclaire de l\'intérieur. C\'est la suite de la nuit que tu aimais dans le hero Lo-Fi, avec la radio et une boucle afro mélo.',
+   'Plus tu visites, plus la lagune s\'allume. Une fois tout vu, le jour se lève et le marché flottant ouvre : c\'est le contact.'],
+  sig:'La lagune qui s\'allume au fil de ta visite : ta progression devient de la lumière.',
+  pal:[['#12303A','lagune de nuit'],['#5C6C67','roseaux, relevé sur Ganvié'],['#72582D','bois des pilotis, relevé'],['#FFB347','lanterne'],['#E8E4D0','lune']],
+  refs:[['pin-gan0.jpg','Ganvié vu du ciel',P+'/ideas/ganvie-village-benin/946692223274/'],['pin-gan5.jpg','Maison jaune sur pilotis',P+'/ideas/ganvie-village-benin/946692223274/'],['pin-gan1.jpg','Pirogue et chapeau tressé',P+'/ideas/ganvie-village-benin/946692223274/'],['pin-gan6.jpg','Îlots et toits de tôle',P+'/ideas/ganvie-village-benin/946692223274/'],['pin-gan11.jpg','Pirogue peinte',P+'/ideas/ganvie-village-benin/946692223274/'],['pin-town10.jpg','Façade peinte à la main',P+'/ideas/stylized-town/954091306977/']],
+  risk:'C\'est le plus poétique, mais l\'eau et la nuit coûtent cher : les reflets seront faux et peints, et la lumière cuite. Il faut aussi garder les textes lisibles dans le sombre. L\'énergie est plus calme que l\'« arcade » demandée.'}
+];
+document.getElementById('dirs').innerHTML=dirs.map(d=>`<section class="band dir" id="${d.id}"><div class="in"><div><span class="tag${d.rec?' rec':''}">${d.rec?'Recommandée':'Direction'}</span><h2>${esc(d.name)}</h2><p class="lead">${esc(d.idea)}</p>${d.body.map(p=>`<p>${esc(p)}</p>`).join('')}<p><b>Élément signature.</b> ${esc(d.sig)}</p><div class="sw">${d.pal.map(([h])=>`<span style="background:${h}" title="${h}"></span>`).join('')}</div><div class="swl">${d.pal.map(([h,n])=>`${h} ${esc(n)}`).join(' · ')}</div><div class="risk"><b>Le risque.</b> ${esc(d.risk)}</div></div><div class="refs">${d.refs.map(([i,a,u])=>`<a href="${u}"><img src="${i}" alt="${esc(a)}" loading="lazy"></a>`).join('')}</div></div></section>`).join('');
+
+const steps=[
+ ['Arrivée','En moins de 2,5 s, une image peinte de la ville s\'affiche avec ton nom et un bouton « Démarrer ». La 3D se charge derrière, sans pourcentage. Appuyer sur le bouton fait démarrer le moteur au kick, avec le vrai son.'],
+ ['Mise en selle','La caméra part d\'un gros plan flou façon maquette sur le pantin, qui monte sur le zém, puis recule pour découvrir le quartier. Une seule consigne s\'affiche, adaptée à l\'appareil : « touche la route » ou « flèches ».'],
+ ['Rond-point','C\'est le carrefour central. Les panneaux mènent aux identités, aux affiches, aux interfaces, aux sites, aux films, à l\'atelier et à la cabine. Le rond-point fait office de menu, sans aucune barre de navigation.'],
+ ['Boutiques','Une boutique par projet. On se gare et la façade se déplie. La fiche montre les visuels, le film en boucle et le lien. Le pantin réagit selon le projet : il goûte au maquis de Mr Crispy, essaie une veste chez Vintage.'],
+ ['Atelier','Ta maison, ouverte en coupe : qui tu es, ce que tu sais faire, ton CV. C\'est le pont avec la direction B.'],
+ ['Cabine','Le contact, dans une cabine téléphonique de quartier. Le formulaire est un vrai formulaire HTML, et le pantin décroche le combiné.'],
+ ['Coucher de soleil','La fin : la lagune au soleil couchant, le zém garé, et ta signature peinte sur un mur. Deux sorties : refaire un tour, ou écrire.'],
+ ['Toujours là','Un mode rapide en HTML (liste des projets, accessible et indexable), un bouton de son, la visite guidée, tout le parcours au clavier. En mouvement réduit, des plans fixes remplacent la conduite.']
+];
+document.getElementById('steps').innerHTML=steps.map(([t,d])=>`<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('');
+
+const budget=[
+ ['Premier écran','Image peinte, nom et bouton en HTML : moins de 150 Ko, LCP sous 2,5 s','Le canvas ne compte pas pour le LCP : c\'est cet écran qui est mesuré.'],
+ ['Moteur 3D','three.js sans React, en WebGPU avec repli WebGL2 : 195 à 228 Ko gzip','Le budget de 300 Ko de JavaScript est presque tout pris par le moteur. Il ne reste pas de place pour un framework.'],
+ ['Premier quartier','300 à 600 Ko : modèles glb en Meshopt et atlas WebP','Le décodeur Meshopt pèse 7,7 Ko, contre 75 Ko pour Draco.'],
+ ['Le reste du monde','Chargé par morceaux pendant qu\'on roule','Rien n\'attend derrière un écran de chargement.'],
+ ['Qualité','Trois paliers choisis selon l\'appareil, baissés dès que ça saccade','La méthode de Brice Deguigne : 50 à 60 images par seconde sur un téléphone moyen.']
+];
+document.getElementById('budget').innerHTML=budget.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+
+const R='/Users/kspynel/TEK3/Project/Portfolio/research_notes/da-3d/';
+const prompts=[
+ ['1. Ton pantin, la feuille de référence',
+ `Character reference sheet for a premium cartoon web game. The character is a young Black man, about 20 years old, a designer, based on the attached photo: short black hair, thin black rectangular glasses, crisp white shirt with sleeves rolled to the elbow, dark straight trousers, white sneakers. He is a hand-made PAPER PUPPET: cut out of thick watercolor paper, painted in gouache with flat colors and a light dry-brush texture, a clean white paper border about 3 mm wide all around the silhouette like a sticker cut-out, and small brass split-pin fasteners visible at the shoulders, elbows, hips and knees, like an articulated paper doll. Cartoon proportions: head about one quarter of the body height, large expressive eyes behind the glasses, friendly confident smile. Show four full-body views on one shared baseline, same scale, evenly spaced: front, three-quarter, side profile facing right, back. Under them, one row of six head close-ups with these expressions: happy, surprised, focused, laughing, wink, determined. Plain flat light grey background (#EDEDED), even flat lighting, no cast shadow on the background, no text, no labels, no logo, no watermark. Crisp edges, limited palette, very high resolution, 16:9.`,
+ ['/Users/kspynel/TEK3/Project/Portfolio/public/profil.png (ta photo)',R+'pin-pup1.jpg',R+'pin-pup6.jpg']],
+ ['2. Image clé A · Zém',
+ `Three-quarter top-down view of a miniature toy diorama of a lively street in Cotonou, Benin, rendered as a stylized hand-painted 3D cartoon game environment. Two-storey houses with ochre and laterite walls and corrugated tin roofs, hand-painted wooden shop signs in the West African barber-sign art style showing painted portraits and objects but no readable words, a small roundabout, red laterite earth along the asphalt, a few palm and neem trees, plastic chairs under a parasol, a small kiosk, a water tank on a roof. In the middle of the road, a yellow motorbike taxi (zemidjan) ridden by a flat paper-puppet character: a young Black man with glasses and a white shirt, painted on paper with a white cut-out border; he is the only flat 2D element in an otherwise volumetric 3D world. Warm late-morning sun, soft long shadows, tilt-shift miniature depth of field. Chunky rounded shapes, bevelled edges, hand-painted textures, saturated but controlled colors: laterite #B5502E, ochre #C09B61, taxi yellow #F2C230, sky #7FC3E8. Not realistic. No text, no logos, no watermark. 16:9, very high resolution.`,
+ [R+'pin-town4.jpg',R+'pin-sign3.jpg',R+'pin-sg0.jpg',R+'pin-zm8.jpg','la feuille de référence du pantin (prompt 1)']],
+ ['3. Image clé B · La coupe',
+ `A three-storey West African house-studio from Cotonou, cut open in cross-section like a dollhouse, standing as a handmade diorama on a wooden workbench, stylized hand-painted 3D cartoon. Materials read as cardboard, kraft paper and painted wood with crisp details. Ground floor: a small print shop with a hand press and posters drying on lines. First floor: a sign-painting atelier with brushes, paint pots and painted wooden boards. Second floor: a computer room with a large glowing monitor and sketches pinned on the wall. Rooftop: a water tank, a TV antenna and laundry on a line. Inside, a flat paper-puppet character (young Black man with glasses and a white shirt, painted paper cut-out with a white border and brass split pins) climbs the staircase. Warm studio light from the left, soft shadows, shallow depth of field. Palette: kraft #C8A571, paper white #F4EFE6, workshop blue #2D5DA8, press red #D9472B, ink #1B1B1F. Not realistic. No text, no logos, no watermark. 16:9, very high resolution.`,
+ [R+'pin-cut3.jpg',R+'pin-cut9.jpg','la feuille de référence du pantin (prompt 1)']],
+ ['4. Image clé C · Ganvié la nuit',
+ `Dusk, high three-quarter view of a stylized hand-painted 3D cartoon archipelago of wooden stilt houses on a calm lagoon, inspired by the lake village of Ganvie in Benin. Houses on thin wooden stilts with corrugated tin roofs, small floating islands of reeds and water hyacinth forming winding channels, moored pirogues, warm orange lanterns glowing in a few windows, still water with soft painted reflections, a few fireflies. In the foreground, a narrow pirogue paddled by a flat paper-puppet character (young Black man with glasses and a white shirt, painted paper cut-out with a white border). Cozy and magical, not realistic: chunky shapes, hand-painted textures. Palette: night lagoon #12303A, reeds #5C6C67, wood #72582D, lantern #FFB347, moon #E8E4D0. No text, no logos, no watermark. 16:9, very high resolution.`,
+ [R+'pin-gan0.jpg',R+'pin-gan5.jpg',R+'pin-gan1.jpg','la feuille de référence du pantin (prompt 1)']]
+];
+document.getElementById('prompts-list').innerHTML=prompts.map(([t,p,a],i)=>`<article class="prompt"><header><h3>${esc(t)}</h3><button type="button" data-i="${i}">Copier</button></header><pre id="p${i}">${esc(p)}</pre><div class="att">À joindre : ${a.map(x=>`<code>${esc(x)}</code>`).join(', ')}</div></article>`).join('');
+document.getElementById('prompts-list').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const t=document.getElementById('p'+b.dataset.i).textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copié'}catch(_){b.textContent='Sélectionne le texte'}setTimeout(()=>b.textContent='Copier',1800)});
+}
+</script>
+</body>
+</html>

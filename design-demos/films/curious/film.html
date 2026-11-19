@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Curious. · Just mix it.</title>
+<style>
+  @font-face { font-family: Outfit; src: url(assets/fonts/Outfit.ttf) format('truetype'); font-weight: 100 900; font-style: normal; }
+  :root { --creme: #FDF6E7; --encre: #1B4923; --profond: #11301A; }
+  html, body { margin: 0; overflow: hidden; background: var(--creme); }
+  body { font-family: Outfit, sans-serif; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+  .abs { position: absolute; left: 0; top: 0; }
+  img { display: block; user-select: none; }
+  #stage { position: absolute; left: 0; top: 0; overflow: hidden; background: var(--creme); }
+  #monde { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  #app { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+  .ombre { position: absolute; }
+  .ecran { position: absolute; left: 0; top: 0; overflow: hidden; background: var(--creme); }
+  .ecran img { position: absolute; left: 0; top: 0; }
+  .barre { position: absolute; left: 0; display: flex; align-items: center; justify-content: center; background: #F1E8D6;
+           box-shadow: inset 0 -1px 0 rgba(27, 73, 35, .10); }
+  .points { position: absolute; left: 18px; top: 50%; display: flex; gap: 8px; transform: translateY(-50%); }
+  .points i { display: block; width: 12px; height: 12px; border-radius: 50%; }
+  .url { display: flex; align-items: center; gap: 7px; height: 24px; padding: 0 16px; border-radius: 12px; background: rgba(255, 255, 255, .62);
+         font: 500 13px/1 Outfit, sans-serif; color: var(--encre); letter-spacing: .01em; white-space: nowrap; }
+  .coque { position: absolute; background: #0E1A12; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .10); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="assets/journaux.js"></script>
+<script src="../outils/motion.js"></script>
+<script src="film.js"></script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revoir la vision du portfolio 3D</title>
+<meta name="claude:search" content="Planche de proposition pour refaire un portfolio 3D de designer et développeur : diagnostic de la version refusée, veille de sites primés avec captures, puis trois directions illustrées par des images rendues avec ses modèles 3D. Une direction est recommandée. Ressemble à un dossier de direction artistique ou un moodboard argumenté.">
+<style>
+@font-face{font-family:Lack;src:url(lack.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#f6f4f0,#141311);--ink:light-dark(#1c1a17,#efebe4);--mute:light-dark(#6b655c,#a59d91);--line:light-dark(#dcd6cc,#2d2a26);--card:light-dark(#fff,#1d1b18);--acc:#e2481c;--zem:#f2b51b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lack,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+img{display:block;width:100%;height:auto;border-radius:10px}
+a{color:inherit}
+main{max-width:1240px;margin:0 auto;padding:0 20px 96px}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:0 0 12px;font-weight:600}
+h2{font-size:clamp(24px,3vw,34px);line-height:1.1;margin:0 0 10px;font-weight:600}
+h3{font-size:19px;line-height:1.2;margin:0 0 6px;font-weight:600}
+p{margin:0 0 12px;max-width:62ch}
+.mute{color:var(--mute)}
+small,.cap{font-size:13px;color:var(--mute)}
+section{padding:72px 0 0}
+header{padding:56px 0 0;display:grid;gap:28px;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:end}
+.duo{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.liste{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.liste li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.liste b{display:block;margin-bottom:2px}
+.refs{display:grid;gap:18px 12px;grid-template-columns:repeat(auto-fill,minmax(min(230px,44%),1fr));margin-top:22px}
+.refs figure{margin:0}
+.refs figcaption{margin-top:8px;font-size:14px;line-height:1.4}
+.refs figcaption a{font-weight:600}
+.refs figcaption span{display:block;color:var(--mute);font-size:13px}
+.constats{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:28px}
+.constats div{border-top:3px solid var(--ink);padding-top:12px}
+.constats div:last-child{border-color:var(--acc)}
+.dir{display:grid;gap:28px;grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start;padding-top:28px;border-top:1px solid var(--line);margin-top:40px}
+.dir.reco{border-top:3px solid var(--acc)}
+.etiquette{display:inline-block;font-size:13px;color:var(--acc);margin-bottom:6px}
+.etapes{list-style:none;padding:0;margin:14px 0;counter-reset:e}
+.etapes li{counter-increment:e;padding:6px 0 6px 34px;position:relative;border-bottom:1px solid var(--line);font-size:15px}
+.etapes li::before{content:counter(e);position:absolute;left:0;top:6px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;display:grid;place-items:center}
+.mini{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px}
+.mini a{font-size:12px;color:var(--mute);text-decoration:none}
+.mini img{border-radius:6px;margin-bottom:4px}
+.risque{font-size:14px;color:var(--mute)}
+.regles{counter-reset:r;list-style:none;padding:0;margin:22px 0 0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.regles li{counter-increment:r;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.regles li::before{content:counter(r);display:block;font-size:30px;line-height:1;color:var(--acc);margin-bottom:8px}
+.fin{margin-top:72px;padding:28px;border-radius:14px;background:var(--ink);color:var(--bg)}
+.fin p{max-width:none}
+.fin .mute{color:light-dark(#b9b2a7,#6b655c)}
+@media(max-width:820px){header,.dir,.duo,.constats{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <div>
+    <span class="etiquette">Portfolio 3D · 20 décembre 2026</span>
+    <h1>On garde tes cinq modèles. On refait tout le reste.</h1>
+    <p>Ton personnage, le zém, le flamboyant, les palmiers et le lampadaire restent. Ce qui change : la lumière, le cadrage et la manière de montrer tes projets.</p>
+  </div>
+  <figure style="margin:0">
+    <img src="img/plan.jpg" alt="Spynel debout de trois quarts face, devant son zém jaune et un flamboyant en fleurs, lumière dorée de fin d'après-midi" width="1600" height="900">
+    <figcaption class="cap">Image de principe rendue avec tes seuls modèles : une vraie lumière et un cadrage pensé. Ce n'est pas encore le décor final.</figcaption>
+  </figure>
+</header>
+
+<section>
+  <h2>Pourquoi la version actuelle est vilaine</h2>
+  <div class="duo">
+    <img src="img/avant-rue.jpg" alt="La rue actuelle vue de haut : maisons en blocs, kiosque, banc, arbres et zém posés sur un sol beige" width="1200" height="750">
+    <img src="img/avant-coupe.jpg" alt="La maison en coupe actuelle : imprimerie en bois avec affiches, liste de projets à droite" width="1200" height="750">
+  </div>
+  <ul class="liste">
+    <li><b>Deux mondes mélangés</b>Tes modèles ronds et peints sont posés à côté de façades en blocs lisses.</li>
+    <li><b>Aucun sujet</b>Tout est vu de haut, à la même distance. Il n'y a ni premier plan ni point d'arrivée pour l'œil.</li>
+    <li><b>Une lumière plate</b>Pas d'ombre franche ni d'occlusion : les objets flottent sur le sol.</li>
+    <li><b>Crème sur crème</b>Aucune couleur ne domine, donc rien ne ressort.</li>
+    <li><b>Tes projets à côté du monde</b>Ils sont rangés dans une liste. Le monde n'est qu'un décor.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Ce que font les meilleurs</h2>
+  <p class="mute">32 sites regardés le 20 décembre 2026 : le showcase GSAP d'abord, puis les sites Three.js d'Awwwards et les références connues. Voici ceux qui comptent, avec ce qu'on leur prend.</p>
+  <div class="refs" id="refs"></div>
+  <div class="constats">
+    <div><h3>Ce que tout le monde fait</h3><p>Une grille de maquettes de téléphones, un grand titre en serif, un monde 3D posé sur un vide gris. On l'a vu vingt fois, et on l'oublie aussitôt.</p></div>
+    <div><h3>Ce qui marque</h3><p>Une seule lumière et une seule couleur dominante, de la première à la dernière image. Un mouvement continu, sans coupe. Et le travail montré dans le monde, sur un écran ou un mur, jamais dans une liste à côté.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>La méthode, quelle que soit la direction</h2>
+  <ol class="regles">
+    <li>Une bible visuelle : six couleurs, une seule matière (argile mate), une seule lumière.</li>
+    <li>La lumière calculée dans Blender puis figée dans les textures, comme chez Bruno Simon. C'est elle qui donne l'air professionnel.</li>
+    <li>Chaque image est composée pour la caméra : un premier plan, un sujet, un fond. Rien n'est posé au hasard.</li>
+    <li>Peu d'objets, tous finis et vérifiés en gros plan. Aucun bloc brut.</li>
+    <li>Une interface petite et sobre en Lack, qui laisse respirer la 3D.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Trois directions</h2>
+  <p class="mute">Les trois images sont rendues avec tes modèles, sans rien inventer d'autre, pour juger la lumière, le cadrage et l'ambiance.</p>
+  <div id="dirs"></div>
+</section>
+
+<div class="fin">
+  <h2>Ma recommandation : le plan-séquence</h2>
+  <p>C'est la seule direction où chaque image est cadrée d'avance : plus de vide, plus de désordre. Tes interfaces passent au premier plan, ce qu'un designer UI/UX doit montrer. Le défilement natif et la lumière précalculée la rendent fluide sur téléphone. Et ton personnage, ton zém et tes arbres en sont les vedettes.</p>
+  <p class="mute">Une fois la direction choisie : la bible visuelle, puis le premier tableau construit en entier et montré en film avant d'attaquer le suivant.</p>
+</div>
+
+</main>
+<script>
+{
+const R=[
+ ['01-bruno-simon-b','Bruno Simon','https://bruno-simon.com/','Référence connue','Une île, une couleur dominante, la lumière figée dans les textures.'],
+ ['03-messenger-b','Messenger (Abeto)','https://messenger.abeto.co/','Référence connue','Une petite planète dense, tout dans un seul style.'],
+ ['16-monet100-a','Monet 100','https://100yearsmonet.com/','Awwwards, site du jour 06/12/2026','Entrer par une porte, chaque salle est un tableau.'],
+ ['15-herasymenko-b','Yehor Herasymenko','https://herasymenkox.com/','Awwwards, site du jour 11/12/2026','L’écran d’un ordinateur comme scène pour le projet.'],
+ ['05-merci-michel-b','No Mercy Michel','https://no.merci-michel.com/','Awwwards, site du jour 16/12/2026','Un bouton qu’on a envie de presser, l’entrée comme un jeu.'],
+ ['32-georgi-c','Georgi Valkov','https://koigeorgi.com/','Awwwards (Three.js)','Une interface dans le monde, lisible comme un menu de jeu.'],
+ ['21-plastic-human-b','Plastic Human','https://plastichuman.org/','Showcase GSAP','Le défilement raconte, un chiffre énorme par écran.'],
+ ['23-walkman-b','Sony Walkman, 2026','https://sonywalkman.aiziza.com/','Showcase GSAP','Un objet célébré écran après écran.'],
+ ['17-kyrik-a','KYRIK','https://kyrik.studio/','Showcase GSAP','Des plans serrés de cinéma, la matière de près.'],
+ ['04-lusion-b','Lusion','https://lusion.co/','Référence connue','Des objets 3D au service d’une interface propre.'],
+ ['09-lantern-valley-b','Lantern Valley','https://lanternvalley.vercel.app/','Awwwards (Three.js)','Un petit monde où l’on marche. Le piège : le côté jouet.'],
+ ['18-dog-trail-a','Dog Trail','https://pixi-dog-trail.vercel.app/','Showcase GSAP','Un ciel peint qui ferme l’horizon : jamais de vide.'],
+ ['07-lexis-world-a','Le Monde de Lexi','https://lexisworld.org/','Awwwards (Three.js)','Une toute petite planète pour un public large.'],
+ ['28-quang-a','Quang Dinh','https://www.quangdinh.im/','Showcase GSAP','Le portfolio comme une émission : « défile pour le programme ».'],
+ ['13-kader-sylla-b','Kader Sylla','https://kikou-kader.com/','Awwwards (Three.js)','Un site personnel africain, vivant et photographique.'],
+ ['12-eugene-tykva-a','Eugene Tykva','https://eugenetkv.com/','Awwwards (Three.js)','Le mur de maquettes de téléphones, vu partout.'],
+ ['27-adrien-quechon-a','Adrien Quéchon','https://www.adrienquechon.com/','Showcase GSAP','Le grand titre en serif sur fond noir, vu partout.'],
+ ['31-dat-do-a','Đạt Đỗ','https://datdo.info/','Awwwards (Three.js)','Une grille éditoriale nette, mais aucune immersion.'],
+];
+document.getElementById('refs').innerHTML=R.map(([f,n,u,s,q])=>`<figure><a href="${u}"><img src="img/${f}.jpg" alt="Capture du site ${n}" loading="lazy" width="960" height="600"></a><figcaption><a href="${u}">${n}</a><span>${s}</span>${q}</figcaption></figure>`).join('');
+const pick=k=>R.filter(r=>k.includes(r[0]));
+const D=[
+ {img:'plan',reco:1,nom:'Le plan-séquence',alt:'Spynel devant son zém et le flamboyant, en contre-jour doré',idee:'Un seul mouvement de caméra, sans coupe, guidé par le défilement. Cinq tableaux composés comme des illustrations, de la fin d’après-midi jusqu’à la nuit.',
+  etapes:['Spynel sous le flamboyant, avec son nom.','Le téléphone sur le guidon du zém : une de tes interfaces défile pour de vrai.','Le mur de tes affiches, sous le lampadaire.','La nuit tombe, l’écran de l’ordinateur s’allume : le développement.','Il te salue, le zém démarre : le contact.'],
+  refs:['16-monet100-a','15-herasymenko-b','21-plastic-human-b'],
+  risque:'Risque : moins de jeu libre. Chaque tableau garde donc ses gestes : toucher le zém, faire tomber les pétales, renverser le nom.'},
+ {img:'course',nom:'La course',alt:'Spynel de dos sur son zém, sur un boulevard bordé de flamboyants et de lampadaires solaires',idee:'Tu montes sur le zém. Un boulevard de Cotonou en boucle, bordé de flamboyants et de lampadaires. Chaque réalisation est un arrêt : tu te gares et le projet s’ouvre.',
+  etapes:['Spynel enfourche le zém.','Arrêt 1 : les affiches.','Arrêt 2 : les identités.','Arrêt 3 : les interfaces et les sites.','Le bout du boulevard, face à la mer : le contact.'],
+  refs:['01-bruno-simon-b','09-lantern-valley-b','05-merci-michel-b'],
+  risque:'Risque : c’est très proche de Bruno Simon. Conduire au doigt sur téléphone est difficile, et un boulevard entier est long à construire.'},
+ {img:'planete',nom:'La petite planète',alt:'Une petite planète ronde, bordée de flamboyants, de palmiers et de lampadaires, avec Spynel et son zém au sommet',idee:'Cotonou en miniature sur un astre rond. Tu le fais tourner du doigt et Spynel y vit. Chaque quartier est une section ; le soir, les lampadaires s’allument tout autour.',
+  etapes:['La planète entière, ton nom au-dessus.','Le quartier des affiches.','La place des écrans : les interfaces.','L’atelier : le développement.','La plage, de l’autre côté : le contact.'],
+  refs:['03-messenger-b','07-lexis-world-a','28-quang-a'],
+  risque:'Risque : c’est proche de Messenger. Les textes se lisent mal sur une sphère, et chaque quartier doit être dense.'},
+];
+document.getElementById('dirs').innerHTML=D.map(d=>`<article class="dir${d.reco?' reco':''}">
+  <figure style="margin:0"><img src="img/${d.img}.jpg" alt="${d.alt}" loading="lazy" width="1600" height="900"></figure>
+  <div>${d.reco?'<span class="etiquette">Recommandée</span>':''}<h3 style="font-size:26px">${d.nom}</h3><p>${d.idee}</p>
+  <ol class="etapes">${d.etapes.map(e=>`<li>${e}</li>`).join('')}</ol>
+  <p class="risque">${d.risque}</p>
+  <div class="mini">${pick(d.refs).map(([f,n,u])=>`<a href="${u}"><img src="img/${f}.jpg" alt="" loading="lazy" width="960" height="600">${n}</a>`).join('')}</div></div>
+</article>`).join('');
+}
+</script>
+</body>
+</html>

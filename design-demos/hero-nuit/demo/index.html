@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Spynel Kouton, designer et développeur à Cotonou</title>
+  <meta name="description" content="Spynel Kouton, designer graphique et développeur à Cotonou : sites, applications et identités visuelles.">
+  <meta name="theme-color" content="#0B1A3D">
+  <link rel="preload" href="lofi/ciel.webp" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="hero.css">
+</head>
+<body>
+  <main>
+    <section class="hero" data-hero aria-labelledby="hero-titre">
+      <div class="scene" data-scene aria-hidden="true">
+        <div class="plan" data-p="0.04" data-s="0.8">
+          <img class="plan__img" src="lofi/ciel.webp" alt="" fetchpriority="high">
+          <div class="etoiles" data-etoiles></div>
+        </div>
+        <div class="plan" data-p="0.12" data-s="0.38"><img class="plan__img" src="lofi/collines.webp" alt=""></div>
+        <div class="plan" data-p="0.2" data-s="0.38" data-plan-nom><canvas class="nom" data-nom></canvas></div>
+        <div class="plan" data-p="0.28" data-s="0.38"><img class="plan__img" src="lofi/arbres.webp" alt=""></div>
+        <div class="plan plan--champ" data-p="0.55" data-s="0.38" data-champ>
+          <img class="plan__img" src="lofi/champ.webp" alt="">
+          <div class="lampe">
+            <div class="lampe__halo"></div>
+            <img class="lampe__img" src="lofi/lampe.webp" alt="">
+          </div>
+          <div class="lucioles" data-lucioles></div>
+        </div>
+      </div>
+      <div class="scene scene--avant" data-scene-avant aria-hidden="true">
+        <div class="plan plan--herbe" data-p="1.15" data-s="-0.12"><img class="plan__img" src="lofi/herbe.webp" alt=""></div>
+      </div>
+
+      <div class="ecran" aria-hidden="true">
+        <div class="grain" data-grain></div>
+        <div class="lignes"></div>
+      </div>
+
+      <h1 class="sr" id="hero-titre">Spynel Kouton, designer et développeur à Cotonou</h1>
+
+      <div class="osd">
+        <p class="osd__lecture" aria-hidden="true"><span data-tape>▸ LECTURE</span><span class="osd__temps" data-temps>00:00:00</span></p>
+        <nav class="osd__nav" aria-label="Sections">
+          <a href="#travaux" data-tape>TRAVAUX</a>
+          <a href="#a-propos" data-tape>À PROPOS</a>
+          <a href="#contact" data-tape>CONTACT</a>
+        </nav>
+        <p class="osd__lieu" aria-hidden="true" data-tape>COTONOU · 6°22′N 2°26′E</p>
+        <p class="osd__qui"><span data-tape>DESIGNER &amp; DÉVELOPPEUR</span><span data-tape>SITES · APPLIS · IDENTITÉS</span></p>
+        <p class="osd__heure" aria-hidden="true"><span data-tape data-heure-texte>--:-- À COTONOU</span></p>
+        <a class="osd__suite" href="#travaux"><span class="osd__suite-mot" data-tape>DÉFILER</span><span data-tape>↓</span><span class="curseur">▮</span></a>
+      </div>
+    </section>
+
+    <section class="suite" id="travaux" aria-label="Travaux"></section>
+  </main>
+  <script src="polices/nuit.js"></script>
+  <script src="hero.js"></script>
+</body>
+</html>

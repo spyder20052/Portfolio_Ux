@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Spynel Kouton · designer graphique et développeur, Cotonou</title>
+  <meta name="description" content="Entrez dans la maison-atelier de Spynel Kouton, designer graphique et développeur à Cotonou : affiches, identités, sites et films.">
+  <meta name="robots" content="noindex">
+  <link rel="preload" as="font" type="font/woff2" href="/polices/lack.woff2" crossorigin>
+  <link rel="preload" as="fetch" href="/monde/quartier.glb" crossorigin>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <style>
+    @font-face { font-family: "Lack"; src: url("/polices/lack.woff2") format("woff2"); font-display: swap; }
+    :root { --fond: #efece3; --encre: #2a2420; --doux: #6f6458; --brique: #90563a; --cobalt: #496185; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--fond); color: var(--encre); font: 400 1rem/1.4 "Lack", system-ui, sans-serif; overflow: hidden; }
+    canvas#monde { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    a:focus-visible, button:focus-visible, canvas:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 3px; }
+
+    /* Le chargement : le nom, et une rangée de blocs de claustra qui se posent un à un. */
+    .chargement { position: fixed; inset: 0; z-index: 10; display: grid; place-content: center; justify-items: center; gap: 1.1rem; background: var(--fond);
+      transition: opacity .8s ease, visibility .8s; }
+    .chargement.fini { opacity: 0; visibility: hidden; }
+    .chargement p { margin: 0; font-size: 1.25rem; letter-spacing: -.01em; }
+    .chargement p b { color: var(--brique); font-weight: 400; }
+    .blocs { display: flex; gap: 4px; }
+    .blocs i { width: 10px; height: 10px; border-radius: 2px; background: #ddd3c3; transition: background .25s; }
+    .blocs i.pose { background: var(--brique); }
+
+    /* L'invitation, posée à côté de l'îlot. */
+    .entree { position: fixed; z-index: 5; left: 50%; bottom: clamp(2rem, 9svh, 5rem); translate: -50% 0; display: grid; justify-items: center; gap: .7rem;
+      opacity: 0; transition: opacity .8s ease .2s; pointer-events: none; }
+    .entree.visible { opacity: 1; pointer-events: auto; }
+    .entree.partie { opacity: 0; pointer-events: none; transition-delay: 0s; }
+    .entrer { border: 0; border-radius: 999px; padding: .85rem 1.6rem; font-size: 1.05rem; background: var(--encre); color: var(--fond);
+      box-shadow: 0 10px 24px -14px rgba(42,36,32,.8); transition: transform .2s ease, background .2s; }
+    .entrer:hover { transform: translateY(-2px); background: var(--brique); }
+    .son { display: inline-flex; align-items: center; gap: .45rem; border: 0; border-radius: 999px; background: rgba(239,236,227,.86); font-size: .9rem; color: var(--encre); padding: .4rem .85rem; }
+    .son svg { width: 18px; height: 18px; }
+    .son[aria-pressed="false"] .onde { opacity: 0; }
+
+    .barre { position: fixed; z-index: 6; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center;
+      padding: clamp(.9rem, 2.4svh, 1.6rem) clamp(1.1rem, 3vw, 2.6rem); pointer-events: none; }
+    .barre > * { pointer-events: auto; }
+    .marque { font-size: 1.15rem; text-decoration: none; color: inherit; }
+    .marque b { color: var(--brique); font-weight: 400; }
+    .barre nav { display: flex; gap: 1.4rem; align-items: center; font-size: .95rem; }
+    .barre nav a { text-decoration: none; color: inherit; }
+    .barre .son { color: var(--encre); font-size: .95rem; }
+    .astuce { position: fixed; z-index: 5; left: 50%; bottom: clamp(1.2rem, 4svh, 2.2rem); translate: -50% 0; margin: 0; font-size: .88rem; color: var(--doux);
+      background: rgba(239,236,227,.86); padding: .45rem .9rem; border-radius: 999px; white-space: nowrap; opacity: 0; transition: opacity .6s; pointer-events: none; }
+    .astuce.visible { opacity: 1; }
+    .lu { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div class="chargement" id="chargement" role="status" aria-live="polite">
+    <p>kspynel<b>.</b></p>
+    <div class="blocs" aria-hidden="true"></div>
+    <span class="lu" id="charge-texte">Chargement du quartier</span>
+  </div>
+
+  <header class="barre">
+    <a class="marque" href="/ouverture.html">kspynel<b>.</b></a>
+    <nav aria-label="Principal">
+      <a href="/parcours.html">Version simple</a>
+      <a href="mailto:kspynel@gmail.com">Contact</a>
+    </nav>
+  </header>
+
+  <h1 class="lu">Spynel Kouton, designer graphique et développeur à Cotonou</h1>
+  <canvas id="monde" tabindex="0" aria-label="Le quartier de Spynel Kouton à Cotonou, en maquette 3D : sa maison-atelier ouverte en coupe, le portail, les lettres de son nom. Glisser pour tourner autour."></canvas>
+
+  <div class="entree" id="entree">
+    <button type="button" class="entrer" id="entrer">Entrer</button>
+    <button type="button" class="son" id="son" aria-pressed="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="onde" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>
+      </svg>
+      <span>Avec le son</span>
+    </button>
+  </div>
+  <p class="astuce" id="astuce">Glisse pour tourner autour · touche les lettres</p>
+
+  <script type="module" src="/src/ouverture.js"></script>
+</body>
+</html>

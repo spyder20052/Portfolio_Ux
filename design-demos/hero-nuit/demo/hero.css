@@ -1,0 +1,119 @@
+@font-face {
+  font-family: Nuit;
+  src: url(data:font/woff2;base64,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) format('woff2');
+  font-display: block;
+}
+:root {
+  --nuit: #0B1A3D;
+  --nuit-2: #10244F;
+  --encre: #F4F1E6;            /* un blanc chaud, comme un écran cathodique */
+  --encre-douce: rgba(244, 241, 230, .62);
+  --or: #F2C14E;
+  /* la police est dessinée sur une grille : 20 px = 2 px par pixel de dessin, toujours net */
+  --texte: 20px;
+  --marge: clamp(16px, 4.2vw, 64px);
+  --haut: max(var(--marge), env(safe-area-inset-top));
+  --bas: max(calc(var(--marge) - 4px), env(safe-area-inset-bottom));
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: var(--nuit); }
+body { color: var(--encre); font: var(--texte) / 1 Nuit, ui-monospace, monospace; -webkit-font-smoothing: none; font-smooth: never; }
+img { display: block; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--or); outline-offset: 4px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- La scène ---------- */
+.hero { position: relative; height: 100svh; min-height: 300px; overflow: hidden; background: var(--nuit); isolation: isolate; }
+.scene { position: absolute; left: 0; top: 0; z-index: 1; }
+.scene--avant { z-index: 3; pointer-events: none; }
+.plan { position: absolute; inset: 0; will-change: transform; }
+.plan__img { width: 100%; height: 100%; image-rendering: pixelated; user-select: none; -webkit-user-drag: none; }
+.plan--herbe .plan__img { transform-origin: 50% 100%; animation: vent 7s steps(14) infinite alternate; }
+@keyframes vent { from { transform: skewX(-1.2deg); } to { transform: skewX(1.4deg) translateX(-.3%); } }
+/* le bas s'assombrit par paliers, comme une trame : les textes du bas restent lisibles sur le champ doré */
+.hero::after { content: ""; position: absolute; inset: auto 0 0 0; height: max(26%, 150px); z-index: 4; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(11, 26, 61, 0) 0 16%, rgba(11, 26, 61, .14) 16% 30%, rgba(11, 26, 61, .28) 30% 44%, rgba(11, 26, 61, .44) 44% 58%, rgba(11, 26, 61, .6) 58% 72%, rgba(11, 26, 61, .76) 72% 86%, rgba(11, 26, 61, .88) 86%); }
+
+.nom { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+
+.etoiles { position: absolute; inset: 0 0 42% 0; }
+.etoile { position: absolute; width: var(--px, 3px); height: var(--px, 3px); background: var(--encre); opacity: .3; animation: scintille var(--d, 4s) steps(5) var(--r, 0s) infinite; }
+@keyframes scintille { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+
+.lampe { position: absolute; left: 15.5%; bottom: 23%; height: 18%; aspect-ratio: var(--ar-lampe, .99); translate: -50% 0; }
+.lampe__img { position: relative; width: 100%; height: 100%; image-rendering: pixelated; }
+.lampe__halo {
+  position: absolute; left: 50%; top: 58%; width: 560%; aspect-ratio: 1.6; translate: -50% -50%; pointer-events: none;
+  /* un halo en anneaux, comme une lumière tramée */
+  background: radial-gradient(closest-side, rgba(242, 193, 78, .30) 0 22%, rgba(242, 193, 78, .19) 22% 44%, rgba(242, 193, 78, .10) 44% 68%, rgba(242, 193, 78, .04) 68% 90%, transparent 90%);
+  mix-blend-mode: screen; animation: respire 6s steps(6) infinite alternate;
+}
+@keyframes respire { from { opacity: .8; } to { opacity: 1; } }
+
+.lucioles { position: absolute; inset: 0; }
+.luciole { position: absolute; left: 0; top: 0; width: var(--px, 3px); height: var(--px, 3px); background: var(--or); box-shadow: 0 0 0 var(--px, 3px) rgba(242, 193, 78, .25); will-change: transform, opacity; }
+
+/* ---------- L'écran : grain, lignes, vignette ---------- */
+.ecran { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.grain { position: absolute; inset: -64px; opacity: .14; mix-blend-mode: overlay; background-size: 128px 128px; animation: grain .8s steps(1) infinite; }
+@keyframes grain {
+  0% { transform: translate(0, 0); } 12% { transform: translate(-37px, 21px); } 25% { transform: translate(18px, -44px); }
+  37% { transform: translate(-52px, -9px); } 50% { transform: translate(29px, 33px); } 62% { transform: translate(-14px, 48px); }
+  75% { transform: translate(44px, -27px); } 87% { transform: translate(-31px, -38px); } 100% { transform: translate(0, 0); }
+}
+.lignes {
+  position: absolute; inset: 0;
+  background:
+    repeating-linear-gradient(to bottom, rgba(0, 0, 10, .16) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse 120% 95% at 50% 45%, transparent 55%, rgba(3, 8, 24, .55) 100%);
+}
+
+/* ---------- L'affichage, façon cassette : petit, aux bords, comme un OSD ---------- */
+.osd { position: absolute; inset: 0; z-index: 6; pointer-events: none; text-shadow: 1px 0 rgba(255, 90, 120, .35), -1px 0 rgba(90, 200, 255, .35), calc(var(--texte) / 10) calc(var(--texte) / 10) 0 rgba(6, 14, 36, .9); }
+.osd > * { position: absolute; margin: 0; pointer-events: auto; letter-spacing: 0; white-space: nowrap; }
+.osd__lecture { left: var(--marge); top: var(--haut); display: grid; gap: 10px; }
+.osd__temps { color: var(--encre-douce); font-variant-numeric: tabular-nums; }
+.osd__nav { right: var(--marge); top: var(--haut); display: grid; justify-items: end; gap: 10px; }
+.osd__nav a { position: relative; }
+.osd__nav a::before { content: "▸"; position: absolute; right: calc(100% + 10px); opacity: 0; transition: opacity .2s steps(2); }
+.osd__nav a:hover::before, .osd__nav a:focus-visible::before { opacity: 1; }
+.osd__lieu, .osd__heure { top: 50%; color: var(--encre-douce); writing-mode: vertical-rl; }
+.osd__lieu { left: var(--marge); transform: translateY(-50%) rotate(180deg); }
+.osd__heure { right: var(--marge); transform: translateY(-50%); }
+.osd__qui { left: var(--marge); bottom: var(--bas); display: grid; gap: 10px; }
+.osd__qui span + span { color: var(--encre-douce); }
+.osd__suite { right: var(--marge); bottom: var(--bas); display: flex; gap: 8px; align-items: center; }
+.curseur { animation: curseur 1.1s steps(1) infinite; }
+@keyframes curseur { 50% { opacity: 0; } }
+
+[data-tape] { visibility: hidden; }
+.osd.est-pret [data-tape] { visibility: visible; }
+
+.suite { min-height: 100svh; background: var(--nuit); }
+
+/* Grands écrans : la police passe à 3 px par pixel de dessin, toujours nette */
+@media (min-width: 1900px) and (min-height: 1000px) { :root { --texte: 30px; } }
+
+/* Téléphones et petites tablettes */
+@media (max-width: 700px) {
+  .osd__lieu, .osd__heure { display: none; }
+  .osd__suite-mot { display: none; }
+  .osd__nav { gap: 8px; }
+  .osd__lecture { gap: 8px; }
+  .osd__qui { gap: 8px; }
+}
+/* Portrait : la lampe se fait plus petite pour laisser le nom lisible */
+@media (orientation: portrait) { .lampe { height: 13%; left: 15.5%; } }
+/* Téléphone couché : peu de hauteur */
+@media (max-height: 480px) and (orientation: landscape) {
+  .osd__lieu, .osd__heure { display: none; }
+  .osd__nav { grid-auto-flow: column; gap: 22px; }
+  .osd__lecture { grid-auto-flow: column; gap: 22px; }
+  .osd__qui span + span { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan--herbe .plan__img, .etoile, .lampe__halo, .grain, .curseur { animation: none; }
+}
