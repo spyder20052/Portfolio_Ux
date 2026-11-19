@@ -177,10 +177,10 @@
   pointer-events: none;    /* seuls les cartes, le lien et la regle se cliquent */
   contain: layout paint;
 }
-/* Fermee hors de l'ecran : rien a peindre. */
-.ruban[data-scene] .ruban__vue[data-ferme] { visibility: hidden; }
-/* Pas seulement cachee : les cartes portent leur propre visibilite, et
-   un jour de deux pixels laissait passer un point de carte. */
+/* Hors de l'ecran, le monde n'est pas peint ; la vue, elle, reste
+   atteignable au clavier : la regle, « La fiche » et le lien du site
+   ramenent la page au ruban quand on y arrive par Tab. Le monde est
+   eteint par l'opacite : les cartes portent leur propre visibilite. */
 .ruban[data-scene] .ruban__vue[data-ferme] .ruban__monde { opacity: 0; }
 
 .ruban[data-scene] .ruban__monde {

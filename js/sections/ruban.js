@@ -596,7 +596,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
   // section des fiches qui l'ouvre ; on lui dit laquelle, et d'ou — pour
   // y rendre le focus en fermant. Seulement quand la vue est collee.
   const ouvreFiche = (c, depuis) => {
-    if (!actif || !c?.fiche || html.dataset.plongee !== 'dedans') return;
+    if (!actif || !c?.fiche) return;
     dispatchEvent(new CustomEvent('fiche:ouvrir', { detail: { id: c.fiche, depuis }, cancelable: true }));
   };
   ficheBtn?.addEventListener('click', () => ouvreFiche(focus, ficheBtn));
@@ -608,6 +608,11 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     ouvreFiche(c, ficheBtn || el);
   });
   addEventListener('ruban:aller', auPointe);
+  // Au clavier, on peut arriver dans la vue avant qu'elle soit collee :
+  // la page vient au travail vise.
+  vue.addEventListener('focusin', () => {
+    if (actif && html.dataset.plongee !== 'dedans') scrollTo(focus?.y ?? origine, 0.6);
+  });
 
   function demarre() {
     if (actif || env.reduced) return;
