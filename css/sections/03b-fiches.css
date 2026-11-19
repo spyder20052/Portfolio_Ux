@@ -244,29 +244,35 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
   .fiche__hero { height: 62svh; }
 }
 
-/* ══ La boite ══════════════════════════════════════════════════════
- * Tout l'ecran : le sol, teinte a peine. Elle defile en elle-meme ; la
- * page, dessous, ne bouge pas. En haut, le compteur qui roule et
- * fermer ; en bas, la nature, le lien, les deux fleches, sur un degrade
- * de sol.                                                             */
+/* ══ Le panneau ════════════════════════════════════════════════════
+ * Il sort du bas et monte a 92 % de l'ecran ; la page reste derriere,
+ * assombrie, et un clic a cote le referme. Le sol, teinte a peine. Il
+ * defile en lui-meme ; la page, dessous, ne bouge pas. En haut, la
+ * poignee (on la tire vers le bas pour fermer), le compteur qui roule
+ * et fermer ; en bas, la nature, le lien, les deux fleches, sur un
+ * degrade de sol.                                                     */
 .fiche-boite {
+  --boite-h: 92svh;
   position: fixed;
-  inset: 0;
+  inset: auto 0 0;
   width: 100%;
-  height: 100%;
+  height: var(--boite-h);
   max-width: none;
   max-height: none;
   margin: 0;
   padding: 0;
   border: 0;
+  border-radius: 28px 28px 0 0;
   --fond: color-mix(in srgb, var(--teinte, var(--ruban-sol)) 12%, var(--ruban-sol));
   background: var(--fond);
   color: var(--ruban-encre);
   overflow: hidden;
+  box-shadow: 0 -24px 60px -20px color-mix(in srgb, #000 40%, transparent);
   transition: background-color 0.5s var(--e-out);
 }
+@media (max-width: 899px) { .fiche-boite { --boite-h: 94svh; border-radius: 20px 20px 0 0; } }
 .fiche-boite:not([open]) { display: none; }
-.fiche-boite::backdrop { background: transparent; }
+.fiche-boite::backdrop { background: color-mix(in srgb, #0A0C12 55%, transparent); }
 .fiche-boite__corps {
   position: relative;
   height: 100%;
@@ -284,12 +290,12 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
    Le script fait reculer le visuel a mesure (`--p`, de 0 a 1 sur sa
    hauteur) : il descend un peu, se retire, s'efface. */
 .fiche-boite .fiche__hero {
-  --bande: calc(100svh - 12.6rem);
+  --bande: calc(var(--boite-h) - 12.6rem);
   position: sticky;
   top: 0;
   z-index: 0;
   margin: 0;
-  height: 100svh;
+  height: var(--boite-h);
   padding: 5.4rem var(--gutter) 7.2rem;
   border-radius: 0;
 }
@@ -321,7 +327,7 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
   transition: background-color 0.5s var(--e-out);
 }
 @media (max-width: 899px) {
-  .fiche-boite .fiche__hero { --bande: calc(88svh - 10.6rem); height: 88svh; padding: 4.6rem var(--gutter) 6rem; }
+  .fiche-boite .fiche__hero { --bande: calc(var(--boite-h) * 0.92 - 10.6rem); height: calc(var(--boite-h) * 0.92); padding: 4.6rem var(--gutter) 6rem; }
   .fiche-boite .fiche__suite { margin-top: -10svh; padding-top: 5.6rem; border-radius: 20px 20px 0 0; }
 }
 .fiche-boite .fiche__compte { display: none; }   /* la boite a le sien, qui roule */
@@ -342,13 +348,26 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
   align-items: baseline;
   padding: 1.2rem var(--gutter) 2.4rem;
   background: linear-gradient(to bottom, var(--fond) 55%, transparent);
-  pointer-events: none;
+  /* Toute la bande du haut se tire vers le bas : elle prend la main. */
+  touch-action: none;
+  cursor: grab;
   font-size: var(--step--1);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 @media (max-width: 899px) { .fiche-boite__haut { padding-bottom: 2.2rem; } }
-.fiche-boite__haut > * { pointer-events: auto; }
+.fiche-boite[data-tire] .fiche-boite__haut { cursor: grabbing; }
+/* La poignee : le signe qu'on peut tirer le panneau vers le bas. */
+.fiche-boite__poignee {
+  position: absolute;
+  top: 0.55rem;
+  left: 50%;
+  width: 2.6rem;
+  height: 4px;
+  margin-left: -1.3rem;
+  border-radius: var(--r-full);
+  background: color-mix(in srgb, var(--ruban-encre) 28%, transparent);
+}
 .fiche-boite__compte { margin: 0; color: var(--ruban-doux); font-variant-numeric: tabular-nums; }
 .fiche-boite__roule {
   position: relative;
@@ -438,12 +457,19 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
 .fiche-boite__lien:hover, .fiche-boite__lien:focus-visible { border-color: currentColor; }
 .fiche-boite__lien svg { width: 0.85em; height: 0.85em; }
 
-/* L'ouverture : la boite parait, le film et la phrase montent, les
-   pastilles se collent une a une. D'une fiche a l'autre, le contenu
-   s'efface et revient, un peu plus bas ; la teinte change. La fermeture
-   est un fondu court. */
-.fiche-boite[open] { animation: fiche-parait 0.3s var(--e-out) both; }
-.fiche-boite[data-sort] { animation: fiche-disparait 0.18s ease-in both; }
+/* L'ouverture : le panneau sort du bas, la page s'assombrit ; le film et
+   la phrase montent, les pastilles se collent une a une. D'une fiche a
+   l'autre, le contenu s'efface et revient, un peu plus bas ; la teinte
+   change. A la fermeture, il redescend d'ou il vient. */
+.fiche-boite[open] { animation: fiche-sort 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.fiche-boite[open]::backdrop { animation: fiche-parait 0.4s var(--e-out) both; }
+.fiche-boite[data-sort] { animation: fiche-rentre 0.32s cubic-bezier(0.5, 0, 0.75, 0) both; }
+.fiche-boite[data-sort]::backdrop { animation: fiche-disparait 0.32s ease-in both; }
+/* Tire a la main : il suit le doigt ; lache, il revient ou s'en va. Une
+   fois pose, l'ouverture ne doit pas se rejouer quand on le lache. */
+.fiche-boite[data-tire],
+.fiche-boite[data-pose]:not([data-sort]) { animation: none; }
+.fiche-boite[data-lache] { transition: translate 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.5s var(--e-out); }
 .fiche-boite[open] .fiche__hero .fiche__video,
 .fiche-boite[open] .fiche__hero .fiche__image { animation: fiche-arrive 0.7s var(--e-out) both; }
 .fiche-boite[open] .fiche__phrase { animation: fiche-monte 0.55s var(--e-out) both; animation-delay: 0.1s; }
@@ -457,13 +483,15 @@ html.js .fiches { display: none; }   /* avec le script, les fiches vivent dans l
 .fiche-boite__corps[data-sort] { opacity: 0; translate: 0 -10px; }
 .fiche-boite__corps[data-entre] { animation: fiche-revient 0.45s var(--e-out) both; transition: none; }
 @keyframes fiche-parait { from { opacity: 0; } }
+@keyframes fiche-sort { from { translate: 0 100%; } }
+@keyframes fiche-rentre { from { translate: 0 var(--tire, 0px); } to { translate: 0 100%; } }
 @keyframes fiche-disparait { to { opacity: 0; } }
 @keyframes fiche-monte { from { opacity: 0; translate: 0 16px; } }
 @keyframes fiche-arrive { from { opacity: 0; scale: 0.94; } }
 @keyframes fiche-colle { from { opacity: 0; scale: 0.5; rotate: 0deg; } }
 @keyframes fiche-revient { from { opacity: 0; translate: 0 14px; } }
 @media (prefers-reduced-motion: reduce) {
-  .fiche-boite, .fiche-boite *, .fiche-boite[open] .fiche__pastille, .fiche-boite[open] .fiche__lien, .fiche-boite[open] .fiche__oeil, .fiche-boite__corps[data-entre] {
+  .fiche-boite, .fiche-boite::backdrop, .fiche-boite *, .fiche-boite[open] .fiche__pastille, .fiche-boite[open] .fiche__lien, .fiche-boite[open] .fiche__oeil, .fiche-boite__corps[data-entre] {
     animation: none !important;
     transition: none !important;
   }

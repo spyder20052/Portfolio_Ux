@@ -1,8 +1,9 @@
 /**
  * Les fiches, legeres.
  *
- * La vue en details d'un travail, dans une boite modale qui prend
- * l'ecran : le film en grand, muet, sans commandes ; la phrase a
+ * La vue en details d'un travail, dans un panneau modal qui sort du bas
+ * et monte a 92 % de l'ecran (on le tire vers le bas, ou on clique a
+ * cote, pour le fermer) : le film en grand, muet, sans commandes ; la phrase a
  * pastilles ; toutes les images. D'une fiche a l'autre sans fermer : les
  * fleches, les touches gauche et droite, un balayage au doigt — le
  * contenu s'efface et revient, le compteur roule, la teinte change. A
@@ -19,7 +20,7 @@ import { defineSection } from '../lib/section.js';
 import { env } from '../lib/env.js';
 import { stopScroll, startScroll } from '../lib/scroll.js';
 
-const SORTIE = 180;    // ms, le fondu de fermeture
+const SORTIE = 320;    // ms, le panneau qui redescend
 const BASCULE = 230;   // ms, le contenu qui s'efface avant la fiche suivante
 const RETOUR = 450;    // ms, le contenu qui revient
 const H0 = { large: 300, etroit: 170 };   // px, la hauteur de rangee visee par la mosaique
@@ -38,6 +39,7 @@ export default defineSection('fiches', '[data-fiches]', (root) => {
   const prec = boite.querySelector('[data-fiche-prec]');
   const suiv = boite.querySelector('[data-fiche-suiv]');
   const annonce = boite.querySelector('[data-fiche-annonce]');
+  const haut = boite.querySelector('[data-fiche-haut]');
   const vp9 = document.createElement('video').canPlayType('video/webm; codecs="vp9"') === 'probably';
   let ouverte = null;    // la fiche dans la boite
   let place = null;      // la marque laissee a sa place dans l'annexe
@@ -281,9 +283,54 @@ export default defineSection('fiches', '[data-fiches]', (root) => {
     plusTard(() => boite.close(), SORTIE);
   }
 
+  /* ── Tirer le panneau vers le bas ──────────────────────────────────
+   * Par sa bande du haut (la poignee, le compteur). Il suit la main ;
+   * lache au-dela d'un quart de sa hauteur, ou d'un geste vif, il
+   * redescend et se ferme ; sinon il remonte a sa place.            */
+  let tire = null;
+  const auTireBas = (e) => {
+    if (e.button !== 0 || e.target.closest('button, a') || boite.hasAttribute('data-sort')) return;
+    tire = { y: e.clientY, t: performance.now(), dy: 0, id: e.pointerId };
+    haut.setPointerCapture(e.pointerId);
+    boite.removeAttribute('data-lache');
+    boite.setAttribute('data-tire', '');
+  };
+  const auTire = (e) => {
+    if (!tire || e.pointerId !== tire.id) return;
+    tire.dy = Math.max(0, e.clientY - tire.y);
+    boite.style.translate = `0 ${tire.dy.toFixed(1)}px`;
+  };
+  const auLache = (e) => {
+    if (!tire || e.pointerId !== tire.id) return;
+    const { dy, t } = tire; tire = null;
+    const vite = dy / Math.max(1, performance.now() - t) > 0.6;
+    boite.removeAttribute('data-tire');
+    if (dy > boite.clientHeight * 0.25 || (vite && dy > 30)) {
+      // Il repart d'ou la main l'a laisse.
+      boite.style.setProperty('--tire', `${dy.toFixed(1)}px`);
+      boite.style.removeProperty('translate');
+      ferme();
+    } else {
+      boite.setAttribute('data-lache', '');
+      boite.style.removeProperty('translate');
+      plusTard(() => boite.removeAttribute('data-lache'), 320);
+    }
+  };
+  // Un clic sur le fond assombri : la cible est la boite elle-meme, hors
+  // de son rectangle.
+  const auPose = (e) => { if (e.target === boite && e.animationName === 'fiche-sort') boite.setAttribute('data-pose', ''); };
+  const auClicFond = (e) => {
+    if (e.target !== boite) return;
+    const r = boite.getBoundingClientRect();
+    if (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right) ferme();
+  };
+
   const auFerme = () => {
     annule();
     boite.removeAttribute('data-sort');
+    boite.removeAttribute('data-tire'); boite.removeAttribute('data-lache'); boite.removeAttribute('data-pose');
+    boite.style.removeProperty('--tire'); boite.style.removeProperty('translate');
+    tire = null;
     corps.removeAttribute('data-sort'); corps.removeAttribute('data-entre');
     enCours = false;
     const lue = ouverte ? fiches.indexOf(ouverte) : -1;
@@ -335,6 +382,12 @@ export default defineSection('fiches', '[data-fiches]', (root) => {
   boite.addEventListener('close', auFerme);
   boite.addEventListener('cancel', auCancel);
   boite.addEventListener('keydown', auClavier);
+  boite.addEventListener('click', auClicFond);
+  boite.addEventListener('animationend', auPose);
+  haut?.addEventListener('pointerdown', auTireBas);
+  haut?.addEventListener('pointermove', auTire);
+  haut?.addEventListener('pointerup', auLache);
+  haut?.addEventListener('pointercancel', auLache);
   fermer?.addEventListener('click', ferme);
   prec?.addEventListener('click', () => va(-1));
   suiv?.addEventListener('click', () => va(1));
@@ -350,6 +403,12 @@ export default defineSection('fiches', '[data-fiches]', (root) => {
     boite.removeEventListener('close', auFerme);
     boite.removeEventListener('cancel', auCancel);
     boite.removeEventListener('keydown', auClavier);
+    boite.removeEventListener('click', auClicFond);
+    boite.removeEventListener('animationend', auPose);
+    haut?.removeEventListener('pointerdown', auTireBas);
+    haut?.removeEventListener('pointermove', auTire);
+    haut?.removeEventListener('pointerup', auLache);
+    haut?.removeEventListener('pointercancel', auLache);
     fermer?.removeEventListener('click', ferme);
     corps.removeEventListener('click', auClicCorps);
     corps.removeEventListener('pointerdown', auDoigtBas);
