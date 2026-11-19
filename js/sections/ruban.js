@@ -573,7 +573,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     demande();
   };
 
-  let minuteur = 0;
+  let minuteur = 0, taille = null;
   const auRedim = () => {
     clearTimeout(minuteur);
     minuteur = setTimeout(() => { if (!actif) return; mesure(); dessine(ys, 0.016); }, 120);
@@ -620,6 +620,10 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     dessine(ys, 0.016);
     addEventListener('scroll', demande, { passive: true });
     addEventListener('resize', auRedim);
+    // Une section au-dessus change de hauteur (les polices, une image) :
+    // la place du ruban dans la page change avec elle.
+    taille = new ResizeObserver(auRedim);
+    taille.observe(root.parentElement);
     addEventListener('pointermove', auPointeur, { passive: true });
     document.addEventListener('visibilitychange', demande);
     construitMenu();
@@ -667,6 +671,7 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     cancelAnimationFrame(raf); raf = 0;
     removeEventListener('scroll', demande);
     removeEventListener('resize', auRedim);
+    taille?.disconnect(); taille = null;
     removeEventListener('pointermove', auPointeur);
     document.removeEventListener('visibilitychange', demande);
     for (const t of minuteurs) clearTimeout(t);

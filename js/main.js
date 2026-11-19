@@ -22,7 +22,7 @@ import ecrire from './sections/ecrire.js';
 
 /** Les sections, dans l'ordre d'apparition a l'ecran. */
 // nav avant hero : le hero lit l'etat du bouton de la barre pour tracer ses courbes.
-const SECTIONS = [theme, nav, decor, hero, ruban, fiches, toi, ecrire];
+const SECTIONS = [theme, nav, decor, hero, toi, ruban, fiches, ecrire];
 
 /**
  * Le chargement s'efface quand les polices sont pretes — c'est d'elles

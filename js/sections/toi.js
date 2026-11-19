@@ -1,78 +1,58 @@
 /**
- * 06 — Toi.
+ * 02 — À propos.
  *
  * Du pixel a la photo : le portrait en pixels est la des le depart, la
- * photo se pose dessus a mesure qu'on descend, et les trois lignes
- * s'allument l'une apres l'autre. Une opacite, une echelle, trois
- * attributs : c'est tout ce que le script ecrit.
+ * photo se pose dessus pendant le premier ecran de la section. A cote,
+ * les lignes et les competences montent a leur place quand elles
+ * arrivent a l'ecran. Une opacite, une echelle, des attributs : c'est
+ * tout ce que le script ecrit.
  *
- * Le defilement reste natif, suivi avec un leger retard. Sans script
- * ou en mouvement reduit : la photo et les lignes, a plat.
+ * Le defilement reste natif. Sans script ou en mouvement reduit : la
+ * photo, les lignes et les competences, a plat.
  */
 import { defineSection } from '../lib/section.js';
 import { env, onEnvChange } from '../lib/env.js';
-import { clamp, smooth, ease } from '../lib/courbe.js';
+import { clamp, smooth } from '../lib/courbe.js';
 
-const RETARD = 0.09;   // s, constante de temps du suivi
-const COURSE = 1.5;    // hauteurs d'ecran de defilement
-const SEUILS = [0.08, 0.42, 0.74];   // ou chaque ligne s'allume, en progression
+const ENTREE = 0.88;   // une ligne monte quand son haut passe sous cette part de l'ecran
 
 export default defineSection('toi', '[data-toi]', (root) => {
   const photo = root.querySelector('[data-toi-photo]');
   const pixel = root.querySelector('[data-toi-pixel]');
   const lignes = [...root.querySelectorAll('[data-toi-ligne]')];
-  let actif = false, raf = 0, avant = 0, ys = 0, haut = 0, plage = 1;
+  let actif = false, raf = 0;
 
-  function mesure() {
-    haut = root.getBoundingClientRect().top + scrollY;
-    plage = Math.max(1, root.offsetHeight - innerHeight);
-    root.style.setProperty('--toi-course', `${(innerHeight * COURSE).toFixed(0)}px`);
-  }
-
-  function dessine(y) {
-    const d = clamp(y / plage, 0, 1);
-    // La photo vient sur les pixels entre le quart et les trois quarts
-    // de la course ; les pixels respirent un peu avant de disparaitre.
-    const o = smooth(0.22, 0.72, d);
-    if (photo) photo.style.opacity = o.toFixed(3);
-    if (pixel) pixel.style.transform = `scale(${(1.05 - 0.05 * smooth(0, 0.72, d)).toFixed(4)})`;
-    lignes.forEach((l, i) => l.toggleAttribute('data-vise', d >= SEUILS[i]));
-  }
-
-  function boucle(now) {
+  function dessine() {
     raf = 0;
-    const dt = avant ? Math.min(0.05, (now - avant) / 1000) : 0.016;
-    avant = now;
-    const cible = scrollY - haut;
-    ys += (cible - ys) * ease(dt, RETARD);
-    if (Math.abs(cible - ys) < 0.25) ys = cible;
-    dessine(ys);
-    if (ys !== cible && !document.hidden) raf = requestAnimationFrame(boucle);
-    else avant = 0;
+    const H = innerHeight;
+    const r = root.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > H) return;
+    // La photo vient sur les pixels pendant qu'on entre dans la section.
+    const d = clamp((H * 0.55 - r.top) / (H * 0.8), 0, 1);
+    if (photo) photo.style.opacity = smooth(0.15, 0.85, d).toFixed(3);
+    if (pixel) pixel.style.transform = `scale(${(1.05 - 0.05 * d).toFixed(4)})`;
+    for (const l of lignes) {
+      if (!l.hasAttribute('data-vise') && l.getBoundingClientRect().top < H * ENTREE) l.setAttribute('data-vise', '');
+    }
   }
-  const demande = () => { if (!raf && actif) raf = requestAnimationFrame(boucle); };
-  let minuteur = 0;
-  const auRedim = () => { clearTimeout(minuteur); minuteur = setTimeout(() => { if (actif) { mesure(); dessine(ys); } }, 120); };
+  const demande = () => { if (!raf && actif) raf = requestAnimationFrame(dessine); };
 
   function demarre() {
     if (actif || env.reduced || !photo) return;
     actif = true;
     root.dataset.scene = '';
-    mesure();
-    ys = scrollY - haut;
-    dessine(ys);
+    dessine();
     addEventListener('scroll', demande, { passive: true });
-    addEventListener('resize', auRedim);
+    addEventListener('resize', demande);
   }
 
   function arrete() {
     if (!actif) return;
     actif = false;
-    cancelAnimationFrame(raf); raf = 0; avant = 0;
+    cancelAnimationFrame(raf); raf = 0;
     removeEventListener('scroll', demande);
-    removeEventListener('resize', auRedim);
+    removeEventListener('resize', demande);
     delete root.dataset.scene;
-    root.style.removeProperty('--toi-course');
     photo?.removeAttribute('style'); pixel?.removeAttribute('style');
     for (const l of lignes) l.removeAttribute('data-vise');
   }
