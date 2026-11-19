@@ -521,6 +521,17 @@
   pointer-events: auto;
 }
 .ruban[data-scene] .ruban__regle li { flex: var(--l, 1) 1 0; min-width: 5px; }
+/* Une cible au doigt ou a la souris fait au moins 24 px (WCAG 2.5.8) :
+   sur grand ecran, la regle s'elargit pour que chaque trait les ait.
+   En dessous, elle n'est plus qu'un indicateur ; on passe d'un travail
+   a l'autre par le panneau, dont les fleches parcourent les dix-huit. */
+@media (min-width: 1100px) {
+  .ruban[data-scene] .ruban__regle { width: min(46vw, 600px); }
+  .ruban[data-scene] .ruban__regle li { min-width: 24px; }
+}
+@media (max-width: 1099px) {
+  .ruban[data-scene] .ruban__regle button { pointer-events: none; cursor: default; }
+}
 .ruban[data-scene] .ruban__regle button {
   display: block;
   position: relative;

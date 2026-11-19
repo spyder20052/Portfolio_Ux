@@ -285,6 +285,12 @@ export default defineSection('ruban', '[data-ruban]', (root) => {
     piste.style.setProperty('--hc', `${g.hc.toFixed(1)}px`);
     // La perspective est portee par le monde, la hauteur du ruban par
     // les deux : on les pose sur la section, qui les transmet.
+    // Sous 1100 px, la regle n'est qu'un indicateur (voir la feuille).
+    if (regle) {
+      const indicateur = !matchMedia('(min-width: 1100px)').matches;
+      regle.toggleAttribute('aria-hidden', indicateur);
+      for (const c of cartes) if (c.trait) c.trait.tabIndex = indicateur ? -1 : 0;
+    }
     root.style.setProperty('--ruban-p', `${g.P.toFixed(0)}px`);
     root.style.setProperty('--ruban-cy', `${g.cy.toFixed(1)}px`);
 
