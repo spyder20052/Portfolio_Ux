@@ -272,7 +272,7 @@ export default defineSection('hero', '[data-hero]', (hero) => {
     }
 
     const text = [...lines, rel(cta, sr)];
-    const chrome = ['.nav__brand', '[data-theme-toggle]', '.nav__cta']   // .nav__cta : visible seulement hors du hero
+    const chrome = ['.nav__brand', '.nav__liens', '[data-theme-toggle]', '.nav__cta']   // .nav__cta : visible seulement hors du hero
       .map((s) => document.querySelector(s))
       .filter(shown)
       .map((el) => rel(el, sr));

@@ -35,7 +35,10 @@ export async function initScroll() {
     const target = document.querySelector(id);
     if (!target) return;
     e.preventDefault();
-    const offset = -(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 0) * 16;
+    // Une section a sa propre marge haute (et le ruban doit arriver
+    // colle) : on y va pile. Ailleurs, on degage la barre.
+    const offset = target.matches('main > section') ? 0
+      : -(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 0) * 16;
     lenis.scrollTo(target, { offset });
   });
 

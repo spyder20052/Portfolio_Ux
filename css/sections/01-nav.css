@@ -42,7 +42,7 @@
   width: 100%;
   min-width: 0;
 }
-.nav__brand, .nav__cta, .nav__monde { pointer-events: auto; }
+.nav__brand, .nav__cta, .nav__monde, .nav__liens a { pointer-events: auto; }
 
 /* ── La signature ─────────────────────────────────────────────────
  * Elle parle avec la voix du titre. Au survol et au focus, les lettres
@@ -80,6 +80,65 @@
 .nav__brand:focus-visible .nav__l { transform: skewX(-12deg) translateY(-0.055em); }
 .nav__brand:hover .nav__dot,
 .nav__brand:focus-visible .nav__dot { transform: translateX(0.07em) scale(1.95); }
+
+/* ── Les sections ────────────────────────────────────────────────
+ * Trois liens, au centre : la page est une landing, on va droit a ce
+ * qu'on cherche. Celui de la section a l'ecran est souligne.        */
+.nav__liens { position: absolute; left: 50%; translate: -50% 0; }
+.nav__liens ul { display: flex; gap: clamp(1rem, 2.4vw, 2.2rem); margin: 0; padding: 0; list-style: none; }
+.nav__liens a {
+  position: relative;
+  display: inline-block;
+  padding-block: 0.6rem;
+  color: inherit;
+  font-size: var(--step--1);
+  text-decoration: none;
+}
+.nav__liens a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.35rem;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.45s var(--e-out);
+}
+.nav__liens a:is(:hover, :focus-visible, [aria-current])::after { transform: scaleX(1); }
+/* Au telephone, la barre n'a pas la place de laisser passer la chaine
+   du haut du hero : les liens n'arrivent qu'une fois le bouton du hero
+   sorti de l'ecran, comme l'action sur ordinateur. */
+@media (max-width: 560px) {
+  .nav__liens { position: static; translate: none; margin-inline: auto; }
+  .nav__liens ul { gap: 0.9rem; }
+  html.js:not([data-nav-cta]) .nav__liens { visibility: hidden; opacity: 0; }
+  .nav__liens { transition: opacity 0.35s var(--e-out), visibility 0s linear 0.35s; }
+  html[data-nav-cta] .nav__liens { transition: opacity 0.35s var(--e-out); }
+}
+
+/* ── Le fondu sous la barre ──────────────────────────────────────
+ * Pas de plaque (elle coupait la scene en deux sur la fin du hero) :
+ * un flou qui s'efface vers le bas, des que la page a quitte le haut,
+ * pour que le texte qui passe dessous ne se melange pas aux liens. Pas
+ * dans le ruban : il bouge sous la barre a chaque image, et c'est un
+ * monde plein, sans texte dessous.                                   */
+.nav::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -1.25rem;
+  z-index: -1;
+  background: color-mix(in srgb, var(--bg) 35%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  opacity: 0;
+  transition: opacity var(--t-base) var(--e-out);
+  pointer-events: none;
+}
+html:is([data-nav="solid"], [data-nav="hidden"]):not([data-plongee="dedans"]) .nav::before { opacity: 1; }
 
 /* ── Le groupe de droite ──────────────────────────────────────────*/
 .nav__actions {

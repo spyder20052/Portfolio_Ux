@@ -31,11 +31,23 @@ export default defineSection('nav', '[data-nav-root]', () => {
   const brand = document.querySelector('[data-brand]');
   if (brand) splitBrand(brand);
 
+  // Le lien de la section a l'ecran : celle qui passe au milieu.
+  const liens = [...document.querySelectorAll('[data-nav-lien]')];
+  const cibles = liens.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const vues = new IntersectionObserver((entrees) => {
+    for (const e of entrees) {
+      const a = liens.find((l) => l.getAttribute('href') === `#${e.target.id}`);
+      if (e.isIntersecting) a?.setAttribute('aria-current', 'true');
+      else a?.removeAttribute('aria-current');
+    }
+  }, { rootMargin: '-50% 0px -50% 0px' });
+  cibles.forEach((c) => vues.observe(c));
+
   const heroCta = document.querySelector('[data-hero-cta]');
-  if (!heroCta) return;
+  if (!heroCta) return () => vues.disconnect();
   const io = new IntersectionObserver(([e]) => {
     html.toggleAttribute('data-nav-cta', !e.isIntersecting);
   });
   io.observe(heroCta);
-  return () => { io.disconnect(); html.removeAttribute('data-nav-cta'); };
+  return () => { io.disconnect(); vues.disconnect(); html.removeAttribute('data-nav-cta'); };
 });

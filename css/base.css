@@ -98,3 +98,4 @@ img[data-fit="cover"]   { object-fit: cover; }
 /* Toute cible d'ancre se positionne sous la barre de navigation. */
 :target,
 [id] { scroll-margin-top: calc(var(--nav-h, 4.5rem) + var(--sp-4)); }
+main > section[id] { scroll-margin-top: 0; }   /* une section a sa propre marge haute ; le ruban doit arriver colle */
