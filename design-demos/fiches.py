@@ -31,15 +31,6 @@ def film(src, poster, w, h, alt, cap, webm=False): return dict(src=src, poster=p
 def boucle(base, poster, vignette, w, h, alt, cap): return dict(type='boucle', src=base, poster=poster, vignette=vignette, w=w, h=h, alt=alt, cap=cap)
 
 FICHES = [
- dict(d='nextgen', nom='NextGen', site=None, proto=FIGMA['nextgen'], film=None,
-  phrase="[[Web design]] [[2025]] est un site maquetté sur [[Figma]] : quatre univers en images — Landscapes {{v:cover}}, Cold {{v:gallery-01}}, Natural {{v:gallery-02}}, Flying {{v:hero}} — et un carrousel pour passer de l'un à l'autre. <<proto|Le prototype>>",
-  images=[I('cover','Landscapes'), I('gallery-01','Cold'), I('gallery-02','Natural'), I('hero','Flying'), I('gallery-03')]),
- dict(d='visual-3', nom='Campagnes BDE', site=None, proto=None, film=None,
-  phrase="[[Affiche]] [[2026]] — des affiches pour the ants, le BDE d'Epitech Bénin : la Movie Night du 28 mars {{v:gallery-01}} à Future Studio, popcorn et boisson offerts ; un sondage aux étudiants {{v:gallery-03}} ; un Hack & Snack {{v:plus-01}} et une compétition de jeu {{v:plus-02}} ; les vœux de l'année {{v:plus-03}}, Noël {{v:plus-09}} et le Carême {{v:hero}} ; et ma propre campagne {{v:gallery-02}}, candidat designer.",
-  images=[I('gallery-01','La Movie Night'), I('gallery-02','Ma campagne'), I('gallery-03','Le sondage'), I('plus-01','Hack & Snack'), I('plus-02','La compétition'), I('plus-03','Les vœux'), I('plus-09','Noël'), I('hero','Le Carême')]),
- dict(d='snaki', nom='Snaki', site=None, proto=None, film=None,
-  phrase="[[Identité visuelle]] [[2025]] est une marque de bubble tea : son identité, et les visuels de ses parfums — Menthe Latté {{v:cover}}, Sweet Tropik {{v:gallery-01}}, Straw Milo {{v:plus-04}}, Menthe Fraise {{v:plus-05}}.",
-  images=[I('cover','Menthe Latté'), I('gallery-01','Sweet Tropik'), I('plus-04','Straw Milo'), I('plus-05','Menthe Fraise')]),
  dict(d='curious', nom='Curious.', site='https://curious-kspynel.vercel.app', proto=None,
   film=film(f'{P}curious/presentation-1280', f'{P}curious/cover-medium.webp', 1600, 876, 'Le site Curious., filmé', 'Le site, filmé', webm=True),
   phrase="[[Landing page]] [[2026]] vend les mix Curious., Key Lime Pie {{v:dossier/sachet-lime}} et Cheese Cake {{v:dossier/sachet-cheese}}. Packaging, illustrations et lettrage sont de Sergio Laskin {{v:dossier/post-01}} ; l'adaptation web, les textes et le code sont de moi, en [["+NATIF+"]] : un yaourt en [[WebGL]] où le coulis s'enroule {{v:tourbillon-960}}, le panier dans la page, le clavier et le mouvement réduit respectés. <<site|Voir le site>>",
@@ -51,20 +42,29 @@ FICHES = [
   film=film(f'{P}koya/presentation-1280', f'{P}koya/cover-medium.webp', 1600, 781, 'Le site Kôya, filmé', 'Le site, filmé', webm=True),
   phrase="[[Site vitrine]] [[2026]] est le site d'un restaurant de cuisine béninoise à Haie Vive, [[Cotonou]] : poisson braisé, riz au gras, aloko, les créations de la maison {{v:cover}} — le concept {{v:plus-02}}, la carte {{v:plus-03}}, la réservation {{v:plus-04}} —, en [["+NATIF+"]]. <<site|Voir le site>>",
   images=[I('cover','L’accueil'), I('plus-02','Le concept'), I('plus-03','La carte'), I('plus-04','La réservation'), I('page','La page entière', longue=True)]),
+ dict(d='visual-1', nom='Vintage', site='https://www.vintage-benin.shop', proto=None,
+  film=film(f'{P}visual-1/presentation-1280', f'{P}visual-1/film-medium.webp', 1280, 720, 'Le film de Vintage, 32 secondes', 'Le film', webm=True),
+  phrase="[[Web design]] [[2026]] est une boutique de seconde main à Cotonou, en ligne : achetez, vendez et recommencez {{v:gallery-01}}. J'y suis [[CTO & lead developer]] depuis octobre 2025 — direction technique et conception [[UI/UX]] ; le site est en [[React]] et [[Tailwind]]. L'accueil, le colis {{v:gallery-02}}, les pépites {{v:gallery-03}}, et la page entière {{v:plus-01}}. <<site|Voir le site>>",
+  images=[I('gallery-01','L’accueil'), I('gallery-02','Le colis'), I('gallery-03','Explorer les pépites'), I('plus-01','La page entière', longue=True)]),
  dict(d='crispy', nom='Crispy', site=None, proto=FIGMA['crispy'],
   film=film(f'{P}crispy/presentation-1280', f'{P}crispy/film-medium.webp', 1280, 720, 'Le film de Mr Crispy : le menu tourne', 'Le film', webm=True),
   phrase="[[Identité visuelle]] [[2024]] — Mr Crispy, un restaurant : son identité et son site, maquettés sur [[Figma]] — trois accueils, burger {{v:gallery-01}}, pizza {{v:gallery-02}}, wrap {{v:gallery-03}}, et les vues mobiles {{v:cover}}. <<proto|Le prototype>>",
   images=[I('gallery-01','Burger'), I('gallery-02','Pizza'), I('gallery-03','Wrap'), I('cover','Sur mobile'), I('hero')]),
+ dict(d='nextgen', nom='NextGen', site=None, proto=FIGMA['nextgen'], film=None,
+  phrase="[[Web design]] [[2025]] est un site maquetté sur [[Figma]] : quatre univers en images — Landscapes {{v:cover}}, Cold {{v:gallery-01}}, Natural {{v:gallery-02}}, Flying {{v:hero}} — et un carrousel pour passer de l'un à l'autre. <<proto|Le prototype>>",
+  images=[I('cover','Landscapes'), I('gallery-01','Cold'), I('gallery-02','Natural'), I('hero','Flying'), I('gallery-03')]),
+ dict(d='visual-3', nom='Campagnes BDE', site=None, proto=None, film=None,
+  phrase="[[Affiche]] [[2026]] — des affiches pour the ants, le BDE d'Epitech Bénin : la Movie Night du 28 mars {{v:gallery-01}} à Future Studio, popcorn et boisson offerts ; un sondage aux étudiants {{v:gallery-03}} ; un Hack & Snack {{v:plus-01}} et une compétition de jeu {{v:plus-02}} ; les vœux de l'année {{v:plus-03}}, Noël {{v:plus-09}} et le Carême {{v:hero}} ; et ma propre campagne {{v:gallery-02}}, candidat designer.",
+  images=[I('gallery-01','La Movie Night'), I('gallery-02','Ma campagne'), I('gallery-03','Le sondage'), I('plus-01','Hack & Snack'), I('plus-02','La compétition'), I('plus-03','Les vœux'), I('plus-09','Noël'), I('hero','Le Carême')]),
+ dict(d='snaki', nom='Snaki', site=None, proto=None, film=None,
+  phrase="[[Identité visuelle]] [[2025]] est une marque de bubble tea : son identité, et les visuels de ses parfums — Menthe Latté {{v:cover}}, Sweet Tropik {{v:gallery-01}}, Straw Milo {{v:plus-04}}, Menthe Fraise {{v:plus-05}}.",
+  images=[I('cover','Menthe Latté'), I('gallery-01','Sweet Tropik'), I('plus-04','Straw Milo'), I('plus-05','Menthe Fraise')]),
  dict(d='zitawi', nom='Zitawi', site=None, proto=None, film=None,
   phrase="[[Branding]] [[2024]] — un restaurant : frites, burgers, pizzas {{v:cover}}, et ses cartes — sandwichs {{v:gallery-01}}, pizzas {{v:gallery-02}}, plats {{v:hero}}.",
   images=[I('cover','Le visuel'), I('gallery-01','Sandwichs'), I('gallery-02','Pizzas'), I('hero','Plats')]),
  dict(d='shooting-1', nom='In Haircare', site=None, proto=None, film=None,
   phrase="[[Direction artistique]] [[2026]] — un shooting pour une marque de soins capillaires, sans studio : des [[images générées]], dirigées comme un shooting — le tube Easy Care {{v:gallery-01}}, les portraits {{v:cover}} {{v:plus-01}}, trois modèles ensemble {{v:hero}}, et les tubes à plat {{v:plus-05}}.",
   images=[I('hero','Trois modèles'), I('gallery-01','Le tube Easy Care'), I('cover'), I('gallery-02'), I('gallery-03'), I('plus-01'), I('plus-02'), I('plus-03'), I('plus-04'), I('plus-05','Les tubes'), I('plus-06')]),
- dict(d='visual-1', nom='Vintage', site='https://www.vintage-benin.shop', proto=None,
-  film=film(f'{P}visual-1/presentation-1280', f'{P}visual-1/film-medium.webp', 1280, 720, 'Le film de Vintage, 32 secondes', 'Le film', webm=True),
-  phrase="[[Web design]] [[2026]] est une boutique de seconde main à Cotonou, en ligne : achetez, vendez et recommencez {{v:gallery-01}}. J'y suis [[CTO & lead developer]] depuis octobre 2025 — direction technique et conception [[UI/UX]] ; le site est en [[React]] et [[Tailwind]]. L'accueil, le colis {{v:gallery-02}}, les pépites {{v:gallery-03}}, et la page entière {{v:plus-01}}. <<site|Voir le site>>",
-  images=[I('gallery-01','L’accueil'), I('gallery-02','Le colis'), I('gallery-03','Explorer les pépites'), I('plus-01','La page entière', longue=True)]),
  dict(d='experiments-1', nom='Halloween BDE', site=None, proto=None, film=None,
   phrase="[[Affiche]] [[2024]] — la soirée Halloween de the ants, samedi 1er novembre à Cotonou, lieu mystère : deux teasers « coming soon » {{v:cover}} {{v:hero}}, l'affiche {{v:gallery-01}}, les deux DJ, Charity {{v:gallery-02}} et Alex Panda {{v:gallery-03}}, la billetterie {{v:plus-05}} et le ticket d'entrée {{v:plus-13}}.",
   images=[I('cover','Coming soon'), I('hero'), I('gallery-01','L’affiche'), I('gallery-02','DJ Charity'), I('gallery-03','DJ Alex Panda')] + plus(1, 12) + [I('plus-13','Le ticket d’entrée')]),
@@ -98,8 +98,8 @@ FICHES = [
 # ── Les cartes du ruban : teintes, mur, nature, dans l'ordre ──────
 html = (RACINE / 'index.html').read_text(encoding='utf-8')
 cartes = re.findall(r'<li class="carte" data-mur="([^"]+)" data-teintes="([^"]+)".*?<img src="([^"]+)"', html, re.S)
-natures = re.findall(r'<figcaption><b>[^<]+</b> <span>([^<]+)</span>', html)[:18]
-assert len(cartes) == 18 == len(FICHES) == len(natures), (len(cartes), len(FICHES), len(natures))
+natures = re.findall(r'<figcaption><b>[^<]+</b> <span>([^<]+)</span>', html)[:len(FICHES)]
+assert len(cartes) == len(FICHES) == len(natures), (len(cartes), len(FICHES), len(natures))
 
 def plus_coloree(cols):
     """La meme regle que le ruban (plusColoree) : la teinte la plus coloree."""
@@ -226,7 +226,7 @@ def rend(i, f, teintes, mur, image, nature):
     lis.append('          <li class="fiche__cale" aria-hidden="true"></li>')
     lien_attr = f' data-lien="{f["site"] or f["proto"]}"' if (f['site'] or f['proto']) else ''
     return f'''      <article class="fiche" id="{ident}" style="--teinte:{teinte}" data-titre="{f["nom"]}" data-nature="{typo(nature)}"{lien_attr}>
-        <p class="fiche__compte"><b>{n:02d}</b> / 18</p>{film_html}
+        <p class="fiche__compte"><b>{n:02d}</b> / {len(FICHES)}</p>{film_html}
         <div class="fiche__suite">
         <div class="fiche__phrase"><h3 class="fiche__nom" id="{ident}-nom">{f["nom"]}</h3> {phrase_html}</div>
         <ul class="fiche__images" data-fiche-images>
@@ -256,8 +256,9 @@ SECTION = f'''
     </section>
     <dialog class="fiche-boite" data-fiche-boite data-lenis-prevent aria-label="La fiche">
       <div class="fiche-boite__corps" data-fiche-corps></div>
-      <header class="fiche-boite__haut">
-        <p class="fiche-boite__compte"><span class="fiche-boite__roule" data-fiche-compte aria-hidden="true"></span> / 18</p>
+      <header class="fiche-boite__haut" data-fiche-haut>
+        <span class="fiche-boite__poignee" aria-hidden="true"></span>
+        <p class="fiche-boite__compte"><span class="fiche-boite__roule" data-fiche-compte aria-hidden="true"></span> / {len(FICHES)}</p>
         <button class="fiche-boite__fermer" type="button" data-fiche-fermer>Fermer<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
       </header>
       <nav class="fiche-boite__pied" aria-label="D’une fiche à l’autre">
@@ -294,7 +295,7 @@ def legende(m):
     return m.group(1) + f' <a class="carte__fiche" href="#fiche-{n[0]}">La fiche</a></figcaption>'
 debut = html.index('data-ruban-piste'); fin = html.index('</ul>', debut)
 piste = re.sub(r'(<figcaption>.*?)</figcaption>', legende, html[debut:fin], flags=re.S)
-assert n[0] == 18, n
+assert n[0] == len(FICHES), n
 html = html[:debut] + piste + html[fin:]
 # 3. Le bouton « La fiche » a cote du nom, dans la scene.
 ancre = '<span class="ruban__detail" data-ruban-detail aria-hidden="true"></span>'
