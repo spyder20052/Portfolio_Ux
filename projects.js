@@ -80,6 +80,27 @@ export const projects = [
         ]
     },
     {
+        id: "haute-bande",
+        title: "Haute Bande",
+        category: "Web Design / Voyage",
+        year: "2026",
+        description: "Site immersif d'un voyage de groupe, raconté comme un vol : on traverse le hublot, on survole onze escales, puis on atterrit sur la pré-inscription. Version de démonstration : la marque, le voyage et les prix sont fictifs.",
+        challenge: "Garder l'immersion d'un vol du premier écran au pied de page, sur téléphone comme sur ordinateur, sans sacrifier la vitesse sur une connexion faible.",
+        heroImage: "/assets/projects/haute-bande/hero.webp",
+        role: "Design & Développement",
+        client: "Marque fictive",
+        results: [
+            { label: "Escales", value: "11" },
+            { label: "Lighthouse desktop", value: "100" },
+            { label: "Rendus 3D", value: "03" }
+        ],
+        gallery: [
+            { type: "full", images: ["/assets/projects/haute-bande/gallery-01.webp"] },
+            { type: "duo", images: ["/assets/projects/haute-bande/gallery-02.webp", "/assets/projects/haute-bande/gallery-03.webp"] },
+            { type: "overlap-left", images: ["/assets/projects/haute-bande/gallery-04.webp", "/assets/projects/haute-bande/gallery-05.webp"] }
+        ]
+    },
+    {
         id: "future-studio",
         title: "Future Studio",
         category: "Graphic Design",
