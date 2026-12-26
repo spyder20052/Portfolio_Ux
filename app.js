@@ -393,6 +393,9 @@ function initShowcase() {
     'visual-concept-1': { title: 'Vintage', cat: 'Site Web · E-commerce', year: '2026', client: 'Vintage Bénin', role: 'Web Design & Direction Artistique',
       url: 'spynelkouton.me/vintage', desc: "Maquette du site Vintage Bénin : achat-vente de pièces uniques de seconde main. Une direction rétro, colorée et vivante.",
       imgs: ['/visuals/showcase/vintage.webp'] },
+    fissa: { title: 'Fissa', cat: 'Site Web · Glaces à l\'eau', year: '2026', client: 'Marque fictive', role: 'Design & Développement',
+      url: 'fissa-glaces.vercel.app', desc: "Une glace qui fond pour de vrai et qu'on croque au clic. En défilant, le jus du parfum suivant la nappe et gèle. Concept, marque fictive.",
+      imgs: ['/visuals/showcase/fissa.webp'] },
     aro: { title: 'ARÓ', cat: 'Site Web · Artisanat', year: '2026', client: 'Marque fictive', role: 'Design & Développement',
       url: 'aro-indigo.vercel.app', desc: "Un atelier de teinture à l'indigo où l'on plonge le tissu soi-même : il ressort vert, puis bleuit à l'air. Concept aux contenus fictifs.",
       imgs: ['/visuals/showcase/aro.webp'] },
@@ -400,7 +403,7 @@ function initShowcase() {
       url: 'haute-bande-andes.vercel.app', desc: "Un voyage de groupe raconté comme un vol : hublot, traversée des nuages, onze escales, puis la pré-inscription. Démonstration aux contenus fictifs.",
       imgs: ['/visuals/showcase/haute-bande.webp'] },
   };
-  const order = ['crispy', 'arbitra', 'scan360', 'nextgen', 'aro', 'haute-bande', 'astro', 'visual-concept-1'];
+  const order = ['crispy', 'arbitra', 'scan360', 'nextgen', 'fissa', 'aro', 'haute-bande', 'astro', 'visual-concept-1'];
   const items = order.map((id) => {
     const p = projects.find((x) => x.id === id) || {};
     const o = SC[id] || {};

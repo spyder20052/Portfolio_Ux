@@ -80,6 +80,23 @@ export const projects = [
         ]
     },
     {
+        id: "fissa",
+        title: "Fissa",
+        category: "Web Design / Glaces à l'eau",
+        year: "2026",
+        description: "Concept de site pour une marque de glaces à l'eau. La glace tient la place du « i » de Fissa : elle fond toute seule, plus vite sous le curseur, et se croque au clic. En défilant, le jus du parfum suivant tombe dessus, comble les bouchées et gèle. La marque est fictive.",
+        challenge: "Passer d'un parfum à l'autre sans jamais changer d'écran : une seule glace, un seul mouvement de caméra, et une main qui vient prendre à la fin celle que le visiteur a croquée. Utilisable aussi au clavier, et sans mouvement pour ceux qui le demandent.",
+        heroImage: "/assets/projects/fissa/hero.webp",
+        role: "Design & Développement",
+        client: "Marque fictive",
+        results: [],
+        gallery: [
+            { type: "full", images: ["/assets/projects/fissa/gallery-01.webp"] },
+            { type: "duo", images: ["/assets/projects/fissa/gallery-02.webp", "/assets/projects/fissa/gallery-04.webp"] },
+            { type: "overlap-left", images: ["/assets/projects/fissa/gallery-03.webp", "/assets/projects/fissa/gallery-05.webp"] }
+        ]
+    },
+    {
         id: "aro",
         title: "ARÓ",
         category: "Web Design / Artisanat",
