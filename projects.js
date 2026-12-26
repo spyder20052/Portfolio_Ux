@@ -80,6 +80,27 @@ export const projects = [
         ]
     },
     {
+        id: "aro",
+        title: "ARÓ",
+        category: "Web Design / Artisanat",
+        year: "2026",
+        description: "Concept de site pour un atelier d'adire, la teinture à l'indigo d'Abeokuta. On maintient pour plonger le tissu : il ressort vert, puis l'air le bleuit sous les yeux. La marque et l'atelier sont fictifs.",
+        challenge: "Montrer une vraie transformation, jamais un fondu : le tissu garde la mémoire de chaque bain, au doigt, à la souris comme au clavier, sans rien coûter au chargement.",
+        heroImage: "/assets/projects/aro/hero.webp",
+        role: "Design & Développement",
+        client: "Marque fictive",
+        results: [
+            { label: "Bains", value: "12" },
+            { label: "Lighthouse mobile", value: "97" },
+            { label: "Accessibilité", value: "100" }
+        ],
+        gallery: [
+            { type: "full", images: ["/assets/projects/aro/gallery-04.webp"] },
+            { type: "duo", images: ["/assets/projects/aro/gallery-01.webp", "/assets/projects/aro/gallery-05.webp"] },
+            { type: "overlap-left", images: ["/assets/projects/aro/gallery-02.webp", "/assets/projects/aro/gallery-03.webp"] }
+        ]
+    },
+    {
         id: "haute-bande",
         title: "Haute Bande",
         category: "Web Design / Voyage",
